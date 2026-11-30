@@ -1,9 +1,9 @@
 # CS419 seminar project overview
 
 **Version**: 1.0.0
-**Last updated:** 24/11/2026  
+**Last updated:** 30/11/2026  
 **Working topic:** ColPali: Efficient Document Retrieval with Vision Language Models  
-**Deadline window:** 10/12/2026–17/12/2026; exact presentation and submission dates remain unconfirmed.
+**Final deadline:** 27/12/2026. Final exam week is 20/12/2026–26/12/2026; complete project preparation by 19/12/2026 and deliver the presentation on 25/12/2026–26/12/2026.
 
 ## Purpose
 
@@ -63,7 +63,7 @@ Use `src/` for code/notebooks, `docs/summary/` for reading notes, `docs/results/
 
 ## Schedule and coordination
 
-Plan from 24/11/2026, finish research and experiments by 02/12, draft the report and slides by 06/12, and complete review and rehearsal by **09/12**. This internal readiness date protects against the earliest date in the 10–17 December window. Use the remaining window for the confirmed presentation/submission and necessary corrections.
+Lạc completed the shared paper summary on 30/11/2026. Finish research and experiments by 10/12, draft and integrate the report and slides by 17/12, and complete review and rehearsal by **19/12**. The presentation is scheduled for 25/12/2026–26/12/2026 during final-exam week; use 27/12/2026 as the final course deadline and confirm exact submission arrangements with the instructor.
 
 Each task has an owner, deadline, dependency, and reviewable deliverable. Work on branches named with task IDs, open a PR when ready, and communicate blockers before they threaten dependent tasks. Follow `snake_case` for new filenames and code identifiers while preserving official titles and existing supplied filenames. Do not copy the obsolete LoRA assignments into the new plan.
 

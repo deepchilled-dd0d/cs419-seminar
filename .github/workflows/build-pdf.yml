@@ -36,9 +36,8 @@ jobs:
                       -interaction=nonstopmode \
                       -halt-on-error \
                       -file-line-error \
-                      docs/presentation/presentation.tex \
-                      docs/report/main.tex \
-                      docs/summary/summary.tex
+                      docs/summary/summary.tex \
+                      docs/summary/evaluation_protocol.tex \
 
             - name: Upload PDF artifact
               uses: actions/upload-artifact@v7
@@ -48,6 +47,7 @@ jobs:
                       docs/presentation/presentation.pdf
                       docs/report/main.pdf
                       docs/summary/summary.pdf
+                      docs/summary/evaluation_protocol.pdf
                   if-no-files-found: error
                   retention-days: 60
 

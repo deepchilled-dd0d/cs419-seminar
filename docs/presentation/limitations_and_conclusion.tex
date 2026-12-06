@@ -1,0 +1,29 @@
+% Include after content slide 8 with \input{limitations_and_conclusion}.
+% Build from docs/presentation so the relative asset path resolves.
+
+\begin{frame}{Failure Analysis and Limitations}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+    \begin{itemize}
+      \item \textbf{BM25 misses.} Check whether the indexed text retains the relevant words or table labels.
+      \item \textbf{ColPali misses.} Inspect fine text, similar pages, and the relevance labels.
+      \item \textbf{Published result.} ColPali reached 45.6 Recall@1 on DocVQA (0--100 scale).
+    \end{itemize}
+    \column{0.40\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{../assets/colpali_hour_similarity.png}\par
+    \small In the paper's example, the query token \emph{hour} matches text and parts of a chart axis.
+  \end{columns}
+  \vfill
+  {\scriptsize Faysse et al. (ICLR 2025), Figure~3 and Table~6.}
+\end{frame}
+
+\begin{frame}{Conclusion and Possible Improvements}
+  \begin{itemize}
+    \item \textbf{Published finding.} ColPali averaged 81.3 nDCG@5 on ViDoRe. Unstructured + OCR + BM25 averaged 65.5 (0--100 scale).
+    \item \textbf{Resource trade-off.} Direct image encoding avoids the parsing pipeline used in the paper. The uncompressed ColPali embeddings take 257.5~KiB per page, and MaxSim adds query scoring work.
+    \item \textbf{Follow-up tests.} Try stronger OCR if extraction drops evidence. Test token pooling if storage is a constraint, with a separate check for dense text.
+  \end{itemize}
+  \vfill
+  {\scriptsize Faysse et al. (ICLR 2025), Table~2, \S5.2, Figure~3, and Table~4.}
+\end{frame}

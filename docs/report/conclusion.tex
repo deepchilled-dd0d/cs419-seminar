@@ -1,0 +1,6 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+ColPali turns page images into multiple vectors and uses MaxSim to match each query token to the most relevant page region. In the original ViDoRe evaluation, it achieved 81.3 average nDCG@5 versus 65.5 for Unstructured + OCR + BM25 on the authors' 0--100 scale. Direct image encoding also reduced indexing time compared with their captioning pipeline. The trade-off was a larger uncompressed index and more work for query matching (Faysse et al., 2025, Table~2, \S5.2, and Appendix~B.3--B.4).
+
+The planned Kaggle experiment will test how those trade-offs appear on one labelled subset with a simpler BM25 baseline. The relative quality, latency, and storage costs in the team's setup remain open until both saved runs are evaluated on the same candidates and queries. OCR changes and token pooling are follow-up experiments whose value depends on the errors and resource bottlenecks observed in that comparison.

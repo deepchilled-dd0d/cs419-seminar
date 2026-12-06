@@ -1,0 +1,14 @@
+\section{Limitations and Possible Improvements}
+\label{sec:limitations}
+
+\paragraph{Resource costs.}
+ColPali stores a vector for each image patch and each position in the image instruction. The reference representation contains 1,030 vectors with 128 components each. At two bytes per component, this uses 257.5~KiB per page before index overhead. Query encoding uses the language model, and exhaustive MaxSim scoring compares the query vectors with the stored vectors of every candidate page. The paper reports 0.39~s per page to index with ColPali and 7.22~s per page for the full Unstructured pipeline with captioning on an NVIDIA L4 setup. Those measurements characterize the authors' pipeline. The extraction method, hardware, and batching used for the seminar's BM25 baseline determine its own indexing cost (Faysse et al., 2025, \S5.2 and Appendix~B.3--B.4).
+
+\paragraph{Evaluation scope.}
+The seminar comparison is designed around a small labelled subset with identical candidates and queries for both systems. The observed quality gap can depend strongly on the selected distractors and the proportion of queries that rely on tables, charts, or page layout. In the academic ViDoRe tasks, a question's associated page supplies the gold label. An alternative page that satisfies a query may therefore count as a miss against the supplied labels. The metrics describe page ranking on the selected subset. Broader language coverage, large-corpus latency, and downstream answer quality require separate evidence (Faysse et al., 2025, \S3.1 and \S7).
+
+\paragraph{Failure analysis.}
+The authors report 45.6 Recall@1 on DocVQA on a 0--100 scale, indicating substantial room for improvement at the top rank (Faysse et al., 2025, Table~6). Diagnosing individual misses requires the rankings and page content. For BM25, check whether the indexed text retains the answer-bearing terms and whether higher-ranked pages share the same terms. For ColPali, inspect the gold and competing pages for small text, visually similar layouts, or missing cues before attributing a cause. The team rankings and extraction logs were unavailable when this section was drafted, so these remain checks for the seminar experiment.
+
+\paragraph{Possible improvements.}
+Where extraction drops relevant content, evaluate stronger OCR with the same BM25 settings and compare any gains with its extra ingestion cost. Where index storage dominates, compare the original ColPali embeddings with pooled embeddings. In the paper, pooling by a factor of three reduced stored vectors by 66.7\% while retaining 97.8\% of the original retrieval performance on average. The text-dense Shift task degraded more, which makes a breakdown by page type important. These follow-ups are proposed for the team's setup (Faysse et al., 2025, \S5.2 and Figure~3).

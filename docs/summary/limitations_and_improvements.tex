@@ -1,0 +1,40 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\title{ColPali Limitations and Possible Improvements}
+\author{Nhi}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Published evidence}
+
+On the original ten-task ViDoRe benchmark, ColPali averaged 81.3 nDCG@5, compared with 65.5 for Unstructured + OCR + BM25 (Table~2, p.~7). These values use the paper's 0--100 scale. Its Recall@1 on DocVQA was 45.6 (Table~6, p.~21), so many queries still missed the relevant page at rank one. This task-level result does not identify which page features caused the misses. Figure~3 (p.~9) illustrates a different kind of evidence: the query token \emph{hour} has high similarity with text and parts of a chart's horizontal axis. The figure shows token-to-patch matches for one page.
+
+\section{Limits of the method and benchmark}
+
+\begin{itemize}
+    \item \textbf{Index storage and query cost.} The uncompressed reference representation uses 1,030 vectors of dimension 128. At two bytes per component, this is 263,680 bytes (257.5~KiB) per page before index overhead. Query encoding takes about 30~ms for a 15-token query, and exhaustive MaxSim scoring adds work as the candidate pool grows. The paper measures online performance in a small-corpus setting (\S5.2, p.~8 and Appendix~B.3, p.~18).
+    \item \textbf{Indexing comparison.} ColPali took 0.39~s/page versus 7.22~s/page for the complete Unstructured pipeline with captioning on an NVIDIA L4 setup. Layout detection, OCR, and captioning account for almost all of that baseline's time. A simple text extraction plus BM25 baseline has a different ingestion cost (Appendix~B.4, pp.~18--19, Table~5).
+    \item \textbf{Coverage and labels.} ViDoRe evaluates English and French on 210--1,600 candidate pages per task. Academic tasks repurpose question-answering data and use the associated page as the gold page. Practical tasks use machine-generated queries filtered by human annotators. Other pages may also contain adequate evidence, so an unlabelled hit merits inspection. The benchmark measures page ranking (\S3.1, p.~4 and Appendix~A, pp.~16--17).
+    \item \textbf{Visual resolution.} The 224-resolution variant scored 56.5 nDCG@5, compared with 81.3 for the 448-resolution reference. This aggregate difference motivates inspecting small labels and dense layouts. Individual causes require query-level evidence (\S6, p.~9 and Table~7, p.~21).
+\end{itemize}
+
+\section{Interpretation of the planned comparison}
+
+The Kaggle experiment uses the same fixed candidates, queries, and relevance labels for both systems. Its small sample makes the results sensitive to which distractors are selected and how many queries require visual or layout cues. Any observed gap combines the effect of the ColPali checkpoint and MaxSim with the quality of the text available to BM25. Inspect extracted text, the gold page, and the top retrieved pages before attributing a miss to image resolution, term matching, layout, or incomplete labels. Record timing boundaries and hardware conditions before comparing resource use.
+
+\section{Proposed follow-up tests}
+
+\begin{enumerate}
+    \item \textbf{OCR audit.} When a gold page is missed by BM25, check whether the extracted text contains the evidence. If extraction is the likely cause, rerun BM25 with improved OCR on the same pages and compare the recovered ranks and added indexing cost.
+    \item \textbf{Token pooling.} Compare the reference index against pooling with a factor of three. The authors stored 66.7\% fewer vectors while retaining 97.8\% of their original retrieval performance on average. The text-dense Shift task degraded more, so record both overall and dense-text performance, alongside index bytes and query time (\S5.2 and Fig.~3, pp.~8--9).
+    \item \textbf{Candidate pool size.} Increase the number of distractor pages while keeping the labelled queries and gold pages fixed. Report quality and query scoring time at each size. This tests how sensitive the observed trade-off is to the candidate pool.
+\end{enumerate}
+
+\noindent\textbf{Source.} Faysse et al. (2025), \emph{ColPali: Efficient Document Retrieval with Vision Language Models}, ICLR 2025, \href{https://arxiv.org/abs/2407.01449v6}{arXiv:2407.01449v6}.
+
+\end{document}

@@ -30,7 +30,7 @@ ColPali extends PaliGemma-3B~\cite{paligemma} with a linear projection to $D=128
 \begin{enumerate}
     \item The page is resized to $448\times448$ and cut into $14\times14$-pixel patches, a $32\times32$ grid of 1{,}024 patches.
     \item The vision encoder SigLIP-So400m turns each patch into a 1{,}152-dimensional vector, and a linear connector maps it to Gemma's 2{,}048 dimensions.
-    \item The language model Gemma-2B reads the patch vectors followed by the short instruction ``Describe the image'', 6 extra positions in total (\S5.2). This puts image patches and text in a comparable space.
+    \item The language model Gemma-2B reads the patch vectors followed by the short instruction ``Describe the image'', 6 extra positions in total (\S5.2). Its attention is not causal here: it is full-block over this prefix (\S2.2, Appendix~E), so every position sees every other and image patches end up in a space comparable with text.
     \item The new projection layer maps every output to 128 dimensions, and each vector is L2-normalised (normalisation is in the official code~\cite{code}, not stated in \S4.1).
 \end{enumerate}
 The result is $E_d\in\mathbb{R}^{N_d\times128}$ with $N_d=1024+6=1030$.
@@ -59,7 +59,8 @@ Toy 2-D vectors, left unnormalised for readability. The query is $\mathbf q_1=(1
 \end{tabular}
 \end{center}
 
-A wins because it has a strong match for \emph{each} query vector. If every side is first averaged into one vector, the query is $(0.5,0.5)$, A is about $(0.53,0.47)$ and B is $(0.5,0.45)$: the dot products are 0.50 and 0.475, and with cosine similarity they are practically tied (0.998 and 0.999). The two good matches in A are blurred away.
+A wins because it has a strong match for \emph{each} query vector. If every side is first averaged into one vector, the query is $(0.5,0.5)$, A is about $(0.53,0.47)$ and B is $(0.5,0.45)$: the dot products are 0.50 and 0.475, and with cosine similarity they are practically tied (0.998 for A, 0.999 for B), using
+\[ \cos(\mathbf u,\mathbf v)=\frac{\mathbf u^{\top}\mathbf v}{\lVert\mathbf u\rVert\,\lVert\mathbf v\rVert}. \] The two good matches in A are blurred away.
 
 This is what the paper's ablation shows: BiPali, the same backbone with average pooling to a single vector, reaches 58.8 average nDCG@5 on ViDoRe, against 81.3 for ColPali (Table~2).
 

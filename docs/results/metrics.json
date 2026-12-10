@@ -1,0 +1,883 @@
+{
+  "task": "RE-06",
+  "subset": "full",
+  "protocol": {
+    "primary": "nDCG@5",
+    "secondary": "Recall@5",
+    "k": 5,
+    "gain": "binary, one gold page per query",
+    "ties": "score descending, page_id ascending",
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 419,
+    "recall_interval": "Wilson 95%"
+  },
+  "inputs": {
+    "manifest_version": "1.0.0",
+    "dataset_revision": "a2f2f358463b03b84506849460ab5094a358526c",
+    "rankings": {
+      "bm25": "docs/results/rankings_bm25.json",
+      "colpali": "docs/results/rankings_colpali.json"
+    },
+    "run_metadata": {
+      "bm25": "docs/results/run_metadata_bm25.json",
+      "colpali": "docs/results/run_metadata_colpali.json"
+    }
+  },
+  "self_check": {
+    "worked_example": {
+      "gold_ranks": [
+        1,
+        2,
+        4,
+        7,
+        5
+      ],
+      "ndcg_per_query": [
+        1.0,
+        0.6309,
+        0.4307,
+        0.0,
+        0.3869
+      ],
+      "mean_ndcg@5": 0.4897,
+      "mean_recall@5": 0.8,
+      "passed": true
+    },
+    "wilson_20_of_25": [
+      0.609,
+      0.911
+    ],
+    "passed": true
+  },
+  "hand_check": [
+    {
+      "system": "colpali",
+      "query_id": "q008",
+      "gold_rank": 4,
+      "ndcg@5": 0.4307,
+      "recall@5": 1.0,
+      "hand_value": [
+        4,
+        0.4307,
+        1.0
+      ],
+      "match": true
+    },
+    {
+      "system": "bm25",
+      "query_id": "q008",
+      "gold_rank": 91,
+      "ndcg@5": 0.0,
+      "recall@5": 0.0,
+      "hand_value": [
+        91,
+        0.0,
+        0.0
+      ],
+      "match": true
+    },
+    {
+      "system": "bm25",
+      "query_id": "q012",
+      "gold_rank": 34,
+      "ndcg@5": 0.0,
+      "recall@5": 0.0,
+      "hand_value": [
+        34,
+        0.0,
+        0.0
+      ],
+      "match": true
+    },
+    {
+      "system": "bm25",
+      "query_id": "q001",
+      "gold_rank": 1,
+      "ndcg@5": 1.0,
+      "recall@5": 1.0,
+      "hand_value": [
+        1,
+        1.0,
+        1.0
+      ],
+      "match": true
+    }
+  ],
+  "provenance_checks": [
+    {
+      "check": "bm25: subset == full",
+      "ok": true,
+      "detail": "full"
+    },
+    {
+      "check": "bm25: dataset revision pinned in manifest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "bm25: dataset file sha256 pinned in manifest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "bm25: run_class",
+      "ok": true,
+      "detail": "official"
+    },
+    {
+      "check": "colpali: subset == full",
+      "ok": true,
+      "detail": "full"
+    },
+    {
+      "check": "colpali: dataset revision pinned in manifest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "colpali: dataset file sha256 pinned in manifest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "colpali: run_class",
+      "ok": true,
+      "detail": "official"
+    },
+    {
+      "check": "same manifest version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "same code commit",
+      "ok": true,
+      "detail": "20857542 / 20857542"
+    },
+    {
+      "check": "same platform",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "same machine type (cpu count, RAM)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "BM25 OCR timing measured in this run (not from cache)",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "quality": {
+    "bm25": {
+      "n_queries": 25,
+      "ndcg@5": 0.92,
+      "ndcg@5_ci95_bootstrap": [
+        0.8,
+        1.0
+      ],
+      "recall@5": 0.92,
+      "recall@5_ci95_wilson": [
+        0.7503389087653979,
+        0.9777795989158738
+      ],
+      "mrr": 0.9216160310277957,
+      "recall@1": 0.92,
+      "recall@10": 0.92,
+      "queries_gold_not_in_top5": [
+        "q008",
+        "q012"
+      ],
+      "gold_rank_median": 1.0
+    },
+    "colpali": {
+      "n_queries": 25,
+      "ndcg@5": 0.9772270623229358,
+      "ndcg@5_ci95_bootstrap": [
+        0.9316811869688071,
+        1.0
+      ],
+      "recall@5": 1.0,
+      "recall@5_ci95_wilson": [
+        0.866807747239609,
+        1.0
+      ],
+      "mrr": 0.97,
+      "recall@1": 0.96,
+      "recall@10": 1.0,
+      "queries_gold_not_in_top5": [],
+      "gold_rank_median": 1.0
+    },
+    "comparison": {
+      "delta_ndcg@5_colpali_minus_bm25": 0.05722706232293572,
+      "delta_ci95_paired_bootstrap": [
+        0.0,
+        0.15445412464587144
+      ],
+      "bootstrap_resamples": 10000,
+      "seed": 419,
+      "queries_colpali_better": [
+        "q008",
+        "q012"
+      ],
+      "queries_bm25_better": [],
+      "queries_equal": [
+        "q001",
+        "q002",
+        "q003",
+        "q004",
+        "q005",
+        "q006",
+        "q007",
+        "q009",
+        "q010",
+        "q011",
+        "q013",
+        "q014",
+        "q015",
+        "q016",
+        "q017",
+        "q018",
+        "q019",
+        "q020",
+        "q021",
+        "q022",
+        "q023",
+        "q024",
+        "q025"
+      ],
+      "delta_recall@5": 0.08
+    }
+  },
+  "modality_strata_descriptive": {
+    "layout_heavy": {
+      "n_queries": 5,
+      "query_ids": [
+        "q005",
+        "q006",
+        "q012",
+        "q024",
+        "q025"
+      ],
+      "bm25": {
+        "ndcg@5": 0.8,
+        "recall@5": 0.8
+      },
+      "colpali": {
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "table_chart_figure": {
+      "n_queries": 10,
+      "query_ids": [
+        "q001",
+        "q002",
+        "q007",
+        "q008",
+        "q011",
+        "q015",
+        "q018",
+        "q019",
+        "q020",
+        "q021"
+      ],
+      "bm25": {
+        "ndcg@5": 0.9,
+        "recall@5": 0.9
+      },
+      "colpali": {
+        "ndcg@5": 0.9430676558073394,
+        "recall@5": 1.0
+      }
+    },
+    "text": {
+      "n_queries": 10,
+      "query_ids": [
+        "q003",
+        "q004",
+        "q009",
+        "q010",
+        "q013",
+        "q014",
+        "q016",
+        "q017",
+        "q022",
+        "q023"
+      ],
+      "bm25": {
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      },
+      "colpali": {
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    }
+  },
+  "per_query": {
+    "q001": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q002": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q003": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q004": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q005": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q006": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q007": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q008": {
+      "flags": [
+        "context_dependent"
+      ],
+      "bm25": {
+        "gold_rank": 91,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.01098901098901099
+      },
+      "colpali": {
+        "gold_rank": 4,
+        "ndcg@5": 0.43067655807339306,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.25
+      }
+    },
+    "q009": {
+      "flags": [
+        "context_dependent"
+      ],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q010": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q011": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q012": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 34,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.029411764705882353
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q013": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q014": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q015": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q016": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q017": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q018": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q019": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q020": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q021": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q022": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q023": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q024": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "q025": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    }
+  },
+  "efficiency": {
+    "bm25": {
+      "run_class": "official",
+      "subset": "full",
+      "deviations_from_protocol": [],
+      "platform": "kaggle",
+      "kaggle_kernel_run_type": "Interactive",
+      "started_utc": "2026-12-10T13:52:07+00:00",
+      "git_commit": "20857542a7294aa820c2ff5419e9529c76cebc03",
+      "git_dirty": true,
+      "cpu_count": 4,
+      "ram_gib": 31.3,
+      "gpus": [],
+      "timing_device": "cpu",
+      "ocr_engine": "tesseract 5.3.4",
+      "ocr_extraction_failures": [],
+      "indexing_seconds_per_page_total": 2.4606471615600043,
+      "indexing_ocr_seconds_per_page_mean": 2.460370106120004,
+      "indexing_ocr_seconds_per_page_std": 1.0253431607256174,
+      "indexing_ocr_timing_valid": true,
+      "indexing_ocr_repetitions": 1,
+      "indexing_tokenize_and_build_seconds_mean": 0.02682537600003343,
+      "query_seconds_mean": 0.0005649175280004784,
+      "query_seconds_p95": 0.0007504459999836399,
+      "query_n_measurements": 125,
+      "index_bytes": 247472,
+      "index_bytes_ocr_text": 187340,
+      "index_kib_per_page": 2.41671875,
+      "peak_gpu_memory": null,
+      "ties_gold_tied_queries": [
+        "q008"
+      ]
+    },
+    "colpali": {
+      "run_class": "official",
+      "subset": "full",
+      "deviations_from_protocol": [
+        "float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol"
+      ],
+      "platform": "kaggle",
+      "kaggle_kernel_run_type": "Interactive",
+      "started_utc": "2026-12-10T13:46:09+00:00",
+      "git_commit": "20857542a7294aa820c2ff5419e9529c76cebc03",
+      "git_dirty": true,
+      "cpu_count": 4,
+      "ram_gib": 31.3,
+      "gpus": [
+        {
+          "name": "Tesla T4",
+          "total_gib": 14.56,
+          "free_gib": 8.09
+        },
+        {
+          "name": "Tesla T4",
+          "total_gib": 14.56,
+          "free_gib": 14.46
+        }
+      ],
+      "timing_device": null,
+      "model_config": "fp16-full",
+      "dtype": "fp16",
+      "quantization": null,
+      "page_batch_size": 4,
+      "model_device": "cuda:1",
+      "indexing_seconds_per_page_mean": 0.35533503293666663,
+      "indexing_total_seconds_mean": 35.53350329366666,
+      "indexing_total_seconds_std": 0.6172067261682446,
+      "indexing_repetitions": 3,
+      "query_encode_seconds_mean": 0.029163727887999813,
+      "query_score_seconds_mean": 0.0007977710559962361,
+      "query_seconds_mean": 0.029961498943996048,
+      "query_seconds_p95": 0.031176127000037468,
+      "query_n_measurements": 125,
+      "index_bytes": 26368000,
+      "index_kib_per_page": 257.5,
+      "paper_index_kib_per_page": 257.5,
+      "peak_gpu_memory_indexing_max_allocated_gib": 6.343,
+      "peak_gpu_memory_query_max_allocated_gib": 5.572,
+      "maxsim_crosscheck_max_relative_difference": 0.00023217294074129313,
+      "ties_gold_tied_queries": []
+    }
+  }
+}

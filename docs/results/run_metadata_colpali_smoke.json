@@ -1,0 +1,205 @@
+{
+  "system": "colpali",
+  "subset": "smoke",
+  "n_queries": 3,
+  "n_pages": 10,
+  "run_class": "dev_smoke",
+  "deviations_from_protocol": [
+    "float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol",
+    "subset 'smoke' instead of 'full'; must be labelled as such"
+  ],
+  "started_utc": "2026-12-10T13:43:12+00:00",
+  "notebook_version": "",
+  "git": {
+    "commit": "20857542a7294aa820c2ff5419e9529c76cebc03",
+    "dirty": true
+  },
+  "manifest": {
+    "version": "1.0.0",
+    "dataset_revision": "a2f2f358463b03b84506849460ab5094a358526c",
+    "dataset_file_sha256": "2b690d4b00123ca92700c84ef6ac091f4f10473b3b90c5551e0ad897db98d7cd",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "kaggle",
+    "kaggle_kernel_run_type": "Interactive",
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "cpu_count": 4,
+    "ram_gib": 31.3,
+    "disk_free_gib_at_cache": 2512.9,
+    "torch": "2.11.0+cu130",
+    "cuda_runtime": "13.0",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      }
+    ],
+    "libs": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.1.3",
+      "pyarrow": "23.0.1",
+      "huggingface_hub": "1.33.0",
+      "psutil": "5.9.5"
+    }
+  },
+  "model": {
+    "checkpoint": "vidore/colpali-v1.3-hf",
+    "revision": "133a9eb02947310513f52f8f0d39d622e0eab8dc",
+    "query_prefix": "Query: ",
+    "prefix_check_decoded": "<bos>Query: probe<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>\n",
+    "config": "fp16-full",
+    "quantization": null,
+    "dtype": "fp16",
+    "compute_dtype": "fp16",
+    "device": "cuda:0",
+    "page_batch_size": 4,
+    "protocol_batch_size": 4,
+    "model_load_seconds_excluded_from_timing": 61.64174984999997,
+    "transformers": "5.20.2",
+    "torch": "2.11.0+cu130",
+    "use_hub_kernels_env": "NO"
+  },
+  "config_selection": {
+    "attempts": [
+      {
+        "config": "fp16-full",
+        "batch_size": 4,
+        "outcome": "ok"
+      }
+    ],
+    "hf_cache": {
+      "hf_home": null,
+      "reason": "default cache has >= 8.0 GiB free"
+    },
+    "plan_skipped": []
+  },
+  "timing": {
+    "indexing": {
+      "repetitions": 3,
+      "warmup_pages": 4,
+      "total_seconds": {
+        "n": 3,
+        "mean": 3.0662307689999957,
+        "std": 0.022152267291914746,
+        "median": 3.0744506510000065,
+        "p95": 3.088301156,
+        "min": 3.035940499999981,
+        "max": 3.088301156
+      },
+      "per_page_seconds_mean": 0.30662307689999957,
+      "boundary": "decoded page images -> processor + forward pass -> embeddings on device (model load and JPEG decode excluded)",
+      "peak_gpu_memory_per_repetition": [
+        {
+          "max_allocated_gib": 6.264,
+          "max_reserved_gib": 6.334
+        },
+        {
+          "max_allocated_gib": 6.267,
+          "max_reserved_gib": 6.334
+        },
+        {
+          "max_allocated_gib": 6.269,
+          "max_reserved_gib": 6.334
+        }
+      ],
+      "embedding_drift_between_repetitions_max_abs": 0.0
+    },
+    "query": {
+      "passes": 5,
+      "warmup_queries": 3,
+      "batch_size": 1,
+      "n_measurements": 15,
+      "encode_seconds": {
+        "n": 15,
+        "mean": 0.028440979200005736,
+        "std": 0.00019646626830138562,
+        "median": 0.028403680999986136,
+        "p95": 0.02878452999999581,
+        "min": 0.028089233999992302,
+        "max": 0.02878452999999581
+      },
+      "score_seconds": {
+        "n": 15,
+        "mean": 0.00030001626666944505,
+        "std": 1.85541683072567e-05,
+        "median": 0.0003028160000440039,
+        "p95": 0.00033547800001088035,
+        "min": 0.0002661849999867627,
+        "max": 0.00033547800001088035
+      },
+      "total_seconds": {
+        "n": 15,
+        "mean": 0.028740995466675183,
+        "std": 0.00019970130036271099,
+        "median": 0.028710167999975056,
+        "p95": 0.029093464000027325,
+        "min": 0.028390365000007023,
+        "max": 0.029093464000027325
+      },
+      "peak_gpu_memory": {
+        "max_allocated_gib": 5.473,
+        "max_reserved_gib": 6.334
+      },
+      "queries_whose_ranking_changed_between_passes": 0,
+      "boundary": "query string -> encode -> MaxSim over the pool -> sorted ranking"
+    }
+  },
+  "index_size": {
+    "vectors_per_page": 1030,
+    "dimension": 128,
+    "dtype": "torch.float16",
+    "in_memory_bytes": 2636800,
+    "on_disk_bytes": 2638461,
+    "kib_per_page": 257.5,
+    "paper_kib_per_page": 257.5,
+    "file": "src/artifacts/colpali_index_smoke.pt"
+  },
+  "maxsim_crosscheck_vs_processor_score_retrieval": {
+    "max_relative_difference": 0.00018570551765151322,
+    "queries_checked": 2
+  },
+  "ties": {
+    "queries_with_gold_tied": 0,
+    "query_ids": []
+  },
+  "gold_ranks": {
+    "q001": 1,
+    "q003": 1,
+    "q005": 1
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 1.0,
+    "recall@5": 1.0,
+    "n_queries": 3
+  },
+  "outputs": {
+    "rankings": "docs/results/rankings_colpali_smoke.json",
+    "log": "docs/results/logs/colpali_smoke_run.txt"
+  }
+}

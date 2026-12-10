@@ -1,0 +1,161 @@
+{
+  "system": "bm25",
+  "subset": "full",
+  "n_queries": 25,
+  "n_pages": 100,
+  "run_class": "official",
+  "deviations_from_protocol": [],
+  "started_utc": "2026-12-10T13:52:07+00:00",
+  "notebook_version": null,
+  "git": {
+    "commit": "20857542a7294aa820c2ff5419e9529c76cebc03",
+    "dirty": true
+  },
+  "manifest": {
+    "version": "1.0.0",
+    "dataset_revision": "a2f2f358463b03b84506849460ab5094a358526c",
+    "dataset_file_sha256": "2b690d4b00123ca92700c84ef6ac091f4f10473b3b90c5551e0ad897db98d7cd",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "kaggle",
+    "kaggle_kernel_run_type": "Interactive",
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "cpu_count": 4,
+    "ram_gib": 31.3,
+    "disk_free_gib_at_cache": 2512.9,
+    "torch": "2.11.0+cpu",
+    "cuda_runtime": null,
+    "gpus": [],
+    "libs": {
+      "torch": "2.11.0+cpu",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.1.3",
+      "pyarrow": "23.0.1",
+      "huggingface_hub": "1.33.0",
+      "psutil": "5.9.5"
+    }
+  },
+  "ocr": {
+    "engine": "tesseract 5.3.4",
+    "pytesseract": "0.3.13",
+    "config": "--oem 1 --psm 3",
+    "lang": "eng",
+    "sequential": true,
+    "fresh_pages": 100,
+    "cache_hit_pages": 0,
+    "cache_file": "docs/results/ocr_text_tesseract.json",
+    "min_tokens_for_success": 20,
+    "extraction_failures": []
+  },
+  "bm25": {
+    "library": "rank_bm25",
+    "version": "0.2.2",
+    "class": "BM25Okapi",
+    "k1": 1.5,
+    "b": 0.75,
+    "epsilon": 0.25,
+    "tokenizer": "[^\\W_]+ on lower-cased text",
+    "unit": "whole page",
+    "corpus_size": 100,
+    "average_idf": 3.8147616153316233,
+    "terms_with_negative_raw_idf": 14,
+    "negative_idf_handling": "rank_bm25 replaces idf<0 by epsilon * average_idf"
+  },
+  "timing": {
+    "indexing": {
+      "ocr_seconds_total": 246.03701061200042,
+      "ocr_seconds_per_page": {
+        "n": 100,
+        "mean": 2.460370106120004,
+        "std": 1.0253431607256174,
+        "median": 2.3453386855000247,
+        "p95": 4.210384516999966,
+        "min": 0.6849988940000458,
+        "max": 5.412192083000036
+      },
+      "ocr_repetitions": 1,
+      "ocr_timing_valid": true,
+      "tokenize_and_build_seconds": {
+        "n": 3,
+        "mean": 0.02682537600003343,
+        "std": 0.0008132309581995687,
+        "median": 0.02702638100004151,
+        "p95": 0.027705544000014015,
+        "min": 0.025744203000044763,
+        "max": 0.027705544000014015
+      },
+      "tokenize_and_build_repetitions": 3,
+      "per_page_seconds_total": 2.4606471615600043,
+      "boundary": "page images in memory -> OCR text -> tokens -> BM25 index (model/data loading excluded)"
+    },
+    "query": {
+      "n_measurements": 125,
+      "passes": 5,
+      "batch_size": 1,
+      "seconds": {
+        "n": 125,
+        "mean": 0.0005649175280004784,
+        "std": 0.00014861169750292463,
+        "median": 0.0005527280000023893,
+        "p95": 0.0007504459999836399,
+        "min": 0.0003652760000250055,
+        "max": 0.0012063560000115103
+      },
+      "boundary": "query string -> complete ranking of the pool (tokenize + score + sort)"
+    },
+    "device": "cpu"
+  },
+  "index_size_bytes": {
+    "ocr_text_utf8": 187340,
+    "bm25_pickle": 247472
+  },
+  "ties": {
+    "queries_with_gold_tied": 1,
+    "query_ids": [
+      "q008"
+    ]
+  },
+  "gold_ranks": {
+    "q001": 1,
+    "q002": 1,
+    "q003": 1,
+    "q004": 1,
+    "q005": 1,
+    "q006": 1,
+    "q007": 1,
+    "q008": 91,
+    "q009": 1,
+    "q010": 1,
+    "q011": 1,
+    "q012": 34,
+    "q013": 1,
+    "q014": 1,
+    "q015": 1,
+    "q016": 1,
+    "q017": 1,
+    "q018": 1,
+    "q019": 1,
+    "q020": 1,
+    "q021": 1,
+    "q022": 1,
+    "q023": 1,
+    "q024": 1,
+    "q025": 1
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 0.92,
+    "recall@5": 0.92,
+    "n_queries": 25
+  },
+  "outputs": {
+    "rankings": "docs/results/rankings_bm25.json",
+    "log": "docs/results/logs/bm25_run.txt"
+  }
+}

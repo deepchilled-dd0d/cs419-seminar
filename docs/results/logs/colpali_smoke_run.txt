@@ -1,0 +1,15 @@
+2026-12-10 13:41:47,629 INFO hardware / plan:
+platform: kaggle | python 3.13.16 | RAM 31.3 GiB | CPUs 4
+GPU 0: Tesla T4 | 14.56 GiB total, 14.46 GiB free | cc 7.5 | native bf16: False
+GPU 1: Tesla T4 | 14.56 GiB total, 14.46 GiB free | cc 7.5 | native bf16: False
+  try fp16-full            weights ~5.9 GiB, batch sizes [4, 2, 1]
+  try bf16-full-emulated   weights ~5.9 GiB, batch sizes [4, 2, 1]
+  try int8                 weights ~3.7 GiB, batch sizes [2, 1]
+  try nf4                  weights ~2.8 GiB, batch sizes [2, 1]
+2026-12-10 13:41:47,630 INFO Hugging Face cache: default cache has >= 8.0 GiB free
+2026-12-10 13:41:47,631 INFO loading pinned page images (hash-checked)...
+2026-12-10 13:42:12,706 INFO loading vidore/colpali-v1.3-hf@133a9eb0 as fp16-full ...
+2026-12-10 13:43:01,212 INFO selected fp16-full with page batch size 4
+2026-12-10 13:43:01,213 INFO run_class=dev_smoke; deviations: ['float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol', "subset 'smoke' instead of 'full'; must be labelled as such"]
+2026-12-10 13:43:12,362 INFO sanity only (official metric = RE-06): {'ndcg@5': 1.0, 'recall@5': 1.0, 'n_queries': 3}
+2026-12-10 13:43:12,363 INFO wrote /kaggle/working/cs419-seminar/docs/results/rankings_colpali_smoke.json and /kaggle/working/cs419-seminar/docs/results/run_metadata_colpali_smoke.json

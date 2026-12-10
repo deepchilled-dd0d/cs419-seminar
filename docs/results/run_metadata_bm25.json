@@ -5,10 +5,10 @@
   "n_pages": 100,
   "run_class": "official",
   "deviations_from_protocol": [],
-  "started_utc": "2026-12-10T13:07:25+00:00",
+  "started_utc": "2026-12-10T13:52:07+00:00",
   "notebook_version": null,
   "git": {
-    "commit": "a6f490707bd636c64098d0829ce5ba8f71b0bfd4",
+    "commit": "20857542a7294aa820c2ff5419e9529c76cebc03",
     "dirty": true
   },
   "manifest": {
@@ -18,44 +18,32 @@
     "seed": 419
   },
   "environment": {
-    "platform": "local",
-    "kaggle_kernel_run_type": null,
-    "os": "Windows-11-10.0.26300-SP0",
-    "python": "3.13.11",
-    "cpu_count": 20,
-    "ram_gib": 29.7,
-    "disk_free_gib_at_cache": 23.7,
-    "torch": "2.11.0+cu128",
-    "cuda_runtime": "12.8",
-    "gpus": [
-      {
-        "index": 0,
-        "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
-        "total_gib": 6.0,
-        "free_gib": 5.04,
-        "compute_capability": [
-          8,
-          6
-        ],
-        "bf16_native": true
-      }
-    ],
+    "platform": "kaggle",
+    "kaggle_kernel_run_type": "Interactive",
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "cpu_count": 4,
+    "ram_gib": 31.3,
+    "disk_free_gib_at_cache": 2512.9,
+    "torch": "2.11.0+cpu",
+    "cuda_runtime": null,
+    "gpus": [],
     "libs": {
-      "torch": "2.11.0+cu128",
-      "transformers": "5.27.0",
-      "accelerate": "1.16.0",
+      "torch": "2.11.0+cpu",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
       "bitsandbytes": "0.50.2",
       "rank_bm25": "0.2.2",
       "pytesseract": "0.3.13",
       "pillow": "13.0.0",
-      "numpy": "2.5.5",
-      "pyarrow": "26.0.1",
-      "huggingface_hub": "2.6.0",
-      "psutil": "7.2.2"
+      "numpy": "2.1.3",
+      "pyarrow": "23.0.1",
+      "huggingface_hub": "1.33.0",
+      "psutil": "5.9.5"
     }
   },
   "ocr": {
-    "engine": "tesseract v5.5.3.20260724",
+    "engine": "tesseract 5.3.4",
     "pytesseract": "0.3.13",
     "config": "--oem 1 --psm 3",
     "lang": "eng",
@@ -76,35 +64,35 @@
     "tokenizer": "[^\\W_]+ on lower-cased text",
     "unit": "whole page",
     "corpus_size": 100,
-    "average_idf": 3.817513993303879,
+    "average_idf": 3.8147616153316233,
     "terms_with_negative_raw_idf": 14,
     "negative_idf_handling": "rank_bm25 replaces idf<0 by epsilon * average_idf"
   },
   "timing": {
     "indexing": {
-      "ocr_seconds_total": 127.00718660000166,
+      "ocr_seconds_total": 246.03701061200042,
       "ocr_seconds_per_page": {
         "n": 100,
-        "mean": 1.2700718660000165,
-        "std": 0.5260641506430088,
-        "median": 1.1931733999999778,
-        "p95": 2.0368423999998413,
-        "min": 0.47003489999951853,
-        "max": 4.260080299999572
+        "mean": 2.460370106120004,
+        "std": 1.0253431607256174,
+        "median": 2.3453386855000247,
+        "p95": 4.210384516999966,
+        "min": 0.6849988940000458,
+        "max": 5.412192083000036
       },
       "ocr_repetitions": 1,
       "ocr_timing_valid": true,
       "tokenize_and_build_seconds": {
         "n": 3,
-        "mean": 0.026790366666621896,
-        "std": 0.010452812222342386,
-        "median": 0.023930399999699148,
-        "p95": 0.040780500000437314,
-        "min": 0.01566019999972923,
-        "max": 0.040780500000437314
+        "mean": 0.02682537600003343,
+        "std": 0.0008132309581995687,
+        "median": 0.02702638100004151,
+        "p95": 0.027705544000014015,
+        "min": 0.025744203000044763,
+        "max": 0.027705544000014015
       },
       "tokenize_and_build_repetitions": 3,
-      "per_page_seconds_total": 1.270479671000021,
+      "per_page_seconds_total": 2.4606471615600043,
       "boundary": "page images in memory -> OCR text -> tokens -> BM25 index (model/data loading excluded)"
     },
     "query": {
@@ -113,24 +101,26 @@
       "batch_size": 1,
       "seconds": {
         "n": 125,
-        "mean": 0.0009030135999710182,
-        "std": 0.0036469677152267347,
-        "median": 0.000541499999599182,
-        "p95": 0.0012200000001030276,
-        "min": 0.00018600000021251617,
-        "max": 0.04137670000000071
+        "mean": 0.0005649175280004784,
+        "std": 0.00014861169750292463,
+        "median": 0.0005527280000023893,
+        "p95": 0.0007504459999836399,
+        "min": 0.0003652760000250055,
+        "max": 0.0012063560000115103
       },
       "boundary": "query string -> complete ranking of the pool (tokenize + score + sort)"
     },
     "device": "cpu"
   },
   "index_size_bytes": {
-    "ocr_text_utf8": 187057,
-    "bm25_pickle": 247271
+    "ocr_text_utf8": 187340,
+    "bm25_pickle": 247472
   },
   "ties": {
-    "queries_with_gold_tied": 0,
-    "query_ids": []
+    "queries_with_gold_tied": 1,
+    "query_ids": [
+      "q008"
+    ]
   },
   "gold_ranks": {
     "q001": 1,
@@ -140,7 +130,7 @@
     "q005": 1,
     "q006": 1,
     "q007": 1,
-    "q008": 80,
+    "q008": 91,
     "q009": 1,
     "q010": 1,
     "q011": 1,

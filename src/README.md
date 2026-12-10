@@ -96,6 +96,14 @@ Pins live in the run metadata; the manifest is not edited, so `src/build_evaluat
 
 Versions of that verification: Python 3.13, torch 2.11.0+cu128, transformers 5.27.0, bitsandbytes 0.50.2, rank_bm25 0.2.2.
 
+## Scoring the rankings (RE-06)
+
+```
+python src/evaluate_retrieval.py     # self-check + hand check + nDCG@5 / Recall@5 / CIs -> docs/results/metrics.json
+```
+
+It needs only `numpy`. Results and discussion: `docs/results/comparison.md`.
+
 ## Protocol details implemented
 
 Same 100 pages/25 queries/labels for both systems; complete rankings; warm-up of 4 pages and 3 queries (discarded);

@@ -14,17 +14,20 @@ Shared code: `retrieval_common.py` (manifest, hash-checked images, ranking conve
 
 ## Run it
 
-Every command works from the repository root. Subsets are the pre-registered ones from the manifest (1.1.0):
-`paper_energy` (**100 queries / 977 pages, the ColPali paper's setting**), `full` (25 / 100), `reduced` (25 / 50) and
-`smoke` (3 / 10, pipeline check only).
+Every command works from the repository root. **Tasks** (protocol amendment 1.2.0) are ViDoRe practical tasks in the
+paper's setting (all 100 queries over all ~970 unique pages): `energy`, `government_reports`, `healthcare_industry`,
+`artificial_intelligence`. Use `--task <name>` (and `--mode smoke` for a 3-query / 10-page check). Energy also has the
+original subsets of its manifest (`--subset full | reduced | smoke`, 25 queries); `--task energy` = `--subset paper_energy`.
+Per-task manifests: `docs/results/manifests/<task>_manifest.json` (built by `src/build_task_manifest.py`).
 
 ```bash
 pip install -r src/requirements.txt          # install PyTorch first, see below
 python src/run_colpali.py --plan-only        # show detected hardware and the plan, load nothing
 python src/run_bm25.py    --subset smoke
 python src/run_colpali.py --subset smoke
-python src/run_bm25.py    --subset paper_energy
-python src/run_colpali.py --subset paper_energy   # official run: use an fp16/bf16 GPU (Kaggle/Colab T4 or better)
+python src/run_bm25.py    --task government_reports --mode smoke
+python src/run_bm25.py    --task government_reports
+python src/run_colpali.py --task government_reports   # official run: use an fp16/bf16 GPU (Kaggle/Colab T4 or better)
 ```
 
 * **Local (Windows/Linux):** install PyTorch for your CUDA first (<https://pytorch.org/get-started/locally/>), then
@@ -36,10 +39,11 @@ python src/run_colpali.py --subset paper_energy   # official run: use an fp16/bf
   Sessions are temporary: the last cell zips `docs/results/` for download. Put the Kaggle notebook version in
   `NOTEBOOK_VERSION` so it is recorded.
 * **Notebooks vs CLI:** the notebooks only call the same functions as the CLIs.
-* **One official run (Kaggle, GPU T4, Internet on):** run `colpali_evaluation.ipynb` then `bm25_evaluation.ipynb` with
-  `SUBSET = "paper_energy"` (try `"smoke"` first, 1-2 minutes). Expected time on a T4: ColPali about 25-30 minutes (6 GB model
-  download, 3 indexing repetitions of 977 pages); BM25 about 10-20 minutes (OCR of 977 pages on 4 CPUs, in parallel).
-  Each notebook ends with a zip that contains only its own result files; unzip both into `docs/results/`.
+* **One official run (Kaggle, GPU T4, Internet on):** run `colpali_evaluation.ipynb` then `bm25_evaluation.ipynb`. They loop
+  over `TASKS` (default: the three tasks added in 1.2.0; Energy is already done) with `MODE = "paper"`; try `MODE = "smoke"`
+  first (a few minutes). Expected time on a T4 for the three tasks: ColPali about 1 hour (6 GB model download once,
+  3 indexing repetitions of ~970 pages per task), BM25 about 45 minutes (OCR of ~2,900 pages on 4 CPUs). Each notebook
+  ends with one zip that contains only its own result files (and the per-task OCR caches); unzip both into `docs/results/`.
 
 ## Automatic hardware adaptation (ColPali)
 
@@ -94,9 +98,10 @@ exactly (manifest 1.1.0 only *appended* the `paper_energy` subset to 1.0.0).
 
 | Check | Result |
 | --- | --- |
-| Unit tests (`python -m unittest discover -s src/tests`) | 30 pass: hardware plan with fake profiles, ranking convention, protocol worked example, manifest 1.1.0 (only appended, subset sizes), BM25 toy case, chunking and max-pooling, MaxSim vs naive loop, metric code |
+| Unit tests (`python -m unittest discover -s src/tests`) | 38 pass (incl. task manifests and plumbing): hardware plan with fake profiles, ranking convention, protocol worked example, manifest 1.1.0 (only appended, subset sizes), BM25 toy case, chunking and max-pooling, MaxSim vs naive loop, metric code |
 | Kaggle, Tesla T4, `full` (25 / 100), 10/12/2026 | ColPali auto-selected `fp16-full`, batch 4, no NaN, `official`; BM25 with Tesseract 5.3.4 `official`. Results in `docs/results/` |
 | Local, `paper_energy` (100 / 977), 11/12/2026, **dev only** | BM25 (both variants, Tesseract 5.5.3, 8 OCR workers): 977 pages OCR'd in 178 s, 2.25 chunks/page; ColPali forced to `nf4` on the 6 GB laptop GPU (int8 overflowed into shared memory there): 0.47 s/page, peak 3.4 GiB, MaxSim cross-check rel. diff 0.003; `evaluate_retrieval.py --subset paper_energy` runs and all checks pass. These numbers are not reported anywhere |
+| Local, three added tasks, 11/12/2026, **dev only** | manifests reproduce byte for byte; BM25 `paper_<task>` runs (965-972 pages, 2.4-2.7 chunks/page); both notebooks looped over the three tasks in `smoke` mode, ColPali kept the same config (int8, batch 2) for every task, so GPU memory is released between tasks; `--aggregate` checked on Energy plus dev data |
 | Both notebooks executed end to end (`smoke`) | OK |
 | Kaggle, Tesla T4, `paper_energy` (100 / 977), 10/12/2026 (UTC) | ColPali `fp16-full`, batch 4, first attempt, no NaN, 0.31 s/page, peak 6.8 GiB; BM25 Tesseract 5.3.4 with 4 OCR workers, 0.84 s/page wall; all three runs `official`. Scored in `docs/results/metrics_paper_energy.json`, discussed in `docs/results/comparison.md` |
 
@@ -107,11 +112,15 @@ Versions of the local verification: Python 3.13, torch 2.11.0+cu128, transformer
 ```
 python src/evaluate_retrieval.py                          # 25 / 100 subset -> docs/results/metrics.json
 python src/evaluate_retrieval.py --subset paper_energy    # 100 / 977 -> docs/results/metrics_paper_energy.json
+python src/evaluate_retrieval.py --task healthcare_industry   # one more task -> metrics_paper_healthcare_industry.json
+python src/evaluate_retrieval.py --aggregate              # every task with results -> metrics_all_tasks.json
 ```
 
 It needs only `numpy`. It scores every system whose rankings exist (`bm25`, `bm25_chunk`, `colpali`), runs the self-check,
 the hand check (`full` only) and a closed-form check on every query, and compares ColPali with each BM25 variant
-(paired bootstrap). Results and discussion: `docs/results/comparison.md`.
+(paired bootstrap). `--aggregate` reports each task and the macro average over tasks (each task weighted equally,
+like the paper's "Avg." column) with a bootstrap that resamples queries within each task, next to the paper's Table 2
+values for the same tasks. Results and discussion: `docs/results/comparison.md`.
 
 ## Protocol details implemented
 

@@ -20,7 +20,27 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = REPO_ROOT / "docs" / "results"
 MANIFEST_PATH = RESULTS_DIR / "evaluation_manifest.json"
-SUBSETS = ("smoke", "reduced", "full", "paper_energy")
+SUBSETS = ("smoke", "reduced", "full", "paper_energy")   # subsets of the Energy manifest
+TASK_MANIFEST_DIR = RESULTS_DIR / "manifests"
+#: ViDoRe practical tasks run in the paper-aligned setting (amendment 1.2.0). Energy lives in the main manifest.
+PAPER_TASKS = ("energy", "government_reports", "healthcare_industry", "artificial_intelligence")
+
+
+def resolve_task(task, mode="paper"):
+    """``(manifest_path, subset)`` for a task; mode ``paper`` = all queries x all pages, ``smoke`` = pipeline check."""
+    if task not in PAPER_TASKS:
+        raise ValueError(f"unknown task {task!r}; choose from {PAPER_TASKS}")
+    if mode not in ("paper", "smoke"):
+        raise ValueError("mode must be 'paper' or 'smoke'")
+    if task == "energy":
+        return MANIFEST_PATH, {"paper": "paper_energy", "smoke": "smoke"}[mode]
+    return TASK_MANIFEST_DIR / f"{task}_manifest.json", f"{mode}_{task}"
+
+
+def ocr_cache_name(manifest, default="ocr_text_tesseract.json"):
+    """One OCR cache file per task manifest (the Energy manifest keeps the original name)."""
+    task = manifest.get("task_id")
+    return default if not task else default.replace(".json", f"_{task}.json")
 
 
 # ------------------------------------------------------------------------------ manifest

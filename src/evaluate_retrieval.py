@@ -12,6 +12,8 @@ section "Metrics and ranking conventions"). It uses the general DCG/IDCG formula
 
     python src/evaluate_retrieval.py              # self-check, then evaluate, then write metrics.json
     python src/evaluate_retrieval.py --subset paper_energy   # 100 queries x 977 pages (ColPali paper setting)
+    python src/evaluate_retrieval.py --task government_reports  # another ViDoRe task, paper setting
+    python src/evaluate_retrieval.py --aggregate               # all tasks: per task + macro average -> metrics_all_tasks.json
     python src/evaluate_retrieval.py --subset smoke
     python src/evaluate_retrieval.py --check-only
 """
@@ -24,6 +26,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import retrieval_common as rc  # noqa: E402  (only for file locations; no metric code is shared)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RESULTS = REPO_ROOT / "docs" / "results"
@@ -386,17 +391,151 @@ def load_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+# ------------------------------------------------------------------------------- all tasks
+#: ColPali paper, Table 2 (nDCG@5 x 100): "Unstructured + OCR / BM25" and "ColPali" rows, practical English tasks.
+PAPER_TABLE2 = {
+    "energy": {"bm25_unstructured_ocr": 85.9, "colpali": 91.0},
+    "government_reports": {"bm25_unstructured_ocr": 83.9, "colpali": 92.7},
+    "healthcare_industry": {"bm25_unstructured_ocr": 87.2, "colpali": 94.4},
+    "artificial_intelligence": {"bm25_unstructured_ocr": 92.8, "colpali": 96.2},
+}
+
+
+def stratified_bootstrap_indices(sizes, resamples=BOOTSTRAP_RESAMPLES, seed=SEED):
+    """Per task, resampled query indices (queries are resampled *within* each task, as tasks are fixed)."""
+    rng = np.random.default_rng(seed)
+    return [rng.integers(0, n, size=(resamples, n)) for n in sizes]
+
+
+def aggregate(results, out):
+    """Macro average over tasks (the paper's 'Avg.' column style) with stratified bootstrap intervals."""
+    tasks, per_task = [], {}
+    for task in rc.PAPER_TASKS:
+        manifest_path, subset = rc.resolve_task(task, "paper")
+        if not Path(manifest_path).exists():
+            continue
+        manifest = load_json(manifest_path)
+        found = {n: results / f"rankings_{n}_{subset}.json" for n in ALL_SYSTEMS}
+        found = {n: p for n, p in found.items() if p.exists()}
+        if "colpali" not in found or not any(n.startswith("bm25") for n in found):
+            print(f"{task}: rankings missing, skipped ({sorted(found)})")
+            continue
+        sub = manifest["subsets"][subset]
+        qids, pids = sub["query_ids"], sub["page_ids"]
+        rankings = {n: load_json(p) for n, p in found.items()}
+        problems = [x for n in rankings for x in validate_ranking(n, rankings[n], qids, pids)]
+        closed = {n: closed_form_check(rankings[n], manifest["qrels"], qids) for n in rankings}
+        if problems or not all(c["passed"] for c in closed.values()):
+            print(f"{task}: INVALID", problems[:5], closed)
+            return 1
+        metas = {n: load_json(results / f"run_metadata_{n}_{subset}.json") for n in rankings}
+        rows = {n: per_query_table(n, rankings[n], manifest["qrels"], qids) for n in rankings}
+        per_task[task] = {"subset": subset, "query_ids": qids, "n_pages": len(pids), "rows": rows,
+                          "run_class": {n: m["run_class"] for n, m in metas.items()},
+                          "git_commit": {n: (m["git"]["commit"] or "")[:8] for n, m in metas.items()}}
+        tasks.append(task)
+    if not tasks:
+        print("no task has complete rankings")
+        return 1
+    systems = [n for n in ALL_SYSTEMS if all(n in per_task[t]["rows"] for t in tasks)]
+    boot = stratified_bootstrap_indices([len(per_task[t]["query_ids"]) for t in tasks])
+
+    def per_query_vector(task, system, metric):
+        rows = per_task[task]["rows"][system]
+        return np.array([rows[q][metric] for q in per_task[task]["query_ids"]])
+
+    def macro(system, metric):
+        vals = [per_query_vector(t, system, metric) for t in tasks]
+        point = float(np.mean([v.mean() for v in vals]))
+        dist = np.mean([v[b].mean(axis=1) for v, b in zip(vals, boot)], axis=0)
+        return point, percentile_ci(dist)
+
+    def macro_delta(a, b):
+        vals = [per_query_vector(t, b, "ndcg@5") - per_query_vector(t, a, "ndcg@5") for t in tasks]
+        point = float(np.mean([v.mean() for v in vals]))
+        dist = np.mean([v[bi].mean(axis=1) for v, bi in zip(vals, boot)], axis=0)
+        d = np.concatenate(vals)
+        return {"a": a, "b": b, "delta_ndcg@5_b_minus_a": point, "delta_ci95_stratified_bootstrap": list(percentile_ci(dist)),
+                "queries_b_better": int((d > 1e-12).sum()), "queries_a_better": int((d < -1e-12).sum()),
+                "queries_equal": int((np.abs(d) <= 1e-12).sum()),
+                "tasks_where_b_mean_higher": [t for t, v in zip(tasks, vals) if v.mean() > 1e-12]}
+
+    per_task_out = {}
+    for t in tasks:
+        n = len(per_task[t]["query_ids"])
+        idx = bootstrap_indices(n)
+        summ = {s: summarize_system(per_task[t]["rows"][s], per_task[t]["query_ids"], idx) for s in systems}
+        per_task_out[t] = {
+            "subset": per_task[t]["subset"], "n_queries": n, "n_pages": per_task[t]["n_pages"],
+            "run_class": per_task[t]["run_class"], "git_commit": per_task[t]["git_commit"],
+            **{s: {k: summ[s][k] for k in ("ndcg@5", "ndcg@5_ci95_bootstrap", "recall@5", "recall@5_ci95_wilson", "mrr")}
+               for s in systems},
+            "paper_table2_ndcg@5_x100": PAPER_TABLE2.get(t),
+        }
+        for b in ("bm25", "bm25_chunk"):
+            if b in systems:
+                c = compare_systems(per_task[t]["rows"][b], per_task[t]["rows"]["colpali"], per_task[t]["query_ids"], idx, b, "colpali")
+                per_task_out[t][f"colpali_vs_{b}"] = {k: c[k] for k in ("delta_ndcg@5_b_minus_a", "delta_ci95_paired_bootstrap")}
+    macro_out = {}
+    for s in systems:
+        nd, nd_ci = macro(s, "ndcg@5")
+        rc5, rc_ci = macro(s, "recall@5")
+        macro_out[s] = {"ndcg@5": nd, "ndcg@5_ci95_stratified_bootstrap": list(nd_ci),
+                        "recall@5": rc5, "recall@5_ci95_stratified_bootstrap": list(rc_ci)}
+    comparisons = {f"colpali_vs_{b}": macro_delta(b, "colpali") for b in ("bm25", "bm25_chunk") if b in systems}
+    if "bm25" in systems and "bm25_chunk" in systems:
+        comparisons["bm25_chunk_vs_bm25"] = macro_delta("bm25", "bm25_chunk")
+    paper = [PAPER_TABLE2[t] for t in tasks if t in PAPER_TABLE2]
+    result = {
+        "task": "RE-06", "tasks": tasks, "systems": systems,
+        "aggregation": "macro average over tasks (each task weighted equally, like the paper's Avg. column); intervals: "
+                       "95% percentile bootstrap resampling queries within each task (10,000 resamples, seed 419)",
+        "macro": macro_out, "comparisons": comparisons, "per_task": per_task_out,
+        "paper_table2_macro_over_these_tasks_x100": {
+            "bm25_unstructured_ocr": float(np.mean([p["bm25_unstructured_ocr"] for p in paper])),
+            "colpali": float(np.mean([p["colpali"] for p in paper]))} if len(paper) == len(tasks) else None,
+        "all_runs_official": all(c == "official" for t in tasks for c in per_task[t]["run_class"].values()),
+    }
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {out}")
+    print(f"{'task':26s}" + "".join(f"{s:>12s}" for s in systems) + "   paper BM25 / ColPali")
+    for t in tasks:
+        p = PAPER_TABLE2.get(t, {})
+        print(f"{t:26s}" + "".join(f"{100 * per_task_out[t][s]['ndcg@5']:12.1f}" for s in systems)
+              + f"   {p.get('bm25_unstructured_ocr', '-')} / {p.get('colpali', '-')}")
+    print(f"{'macro average':26s}" + "".join(f"{100 * macro_out[s]['ndcg@5']:12.1f}" for s in systems))
+    for name, c in comparisons.items():
+        lo, hi = c["delta_ci95_stratified_bootstrap"]
+        print(f"{name:24s} delta {c['delta_ndcg@5_b_minus_a']:+.4f} [{lo:+.4f}, {hi:+.4f}]  "
+              f"better/worse/equal {c['queries_b_better']}/{c['queries_a_better']}/{c['queries_equal']}")
+    if not result["all_runs_official"]:
+        print("NOTE: not all runs are official (dev runs included); do not report these numbers")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--subset", default="full", choices=("smoke", "reduced", "full", "paper_energy"))
+    ap.add_argument("--subset", default="full", help="subset of the manifest (default: full)")
+    ap.add_argument("--manifest", default=str(MANIFEST), help="manifest file (default: the Energy manifest)")
+    ap.add_argument("--task", choices=rc.PAPER_TASKS, help="shortcut for --manifest/--subset (paper setting)")
+    ap.add_argument("--mode", choices=("paper", "smoke"), default="paper", help="with --task")
+    ap.add_argument("--aggregate", action="store_true",
+                    help="combine all tasks whose paper-setting rankings exist -> metrics_all_tasks.json")
     ap.add_argument("--results-dir", default=str(RESULTS))
     ap.add_argument("--out", default=None, help="default: <results-dir>/metrics.json (suffix _<subset> if not full)")
     ap.add_argument("--check-only", action="store_true", help="run the self-check and the hand check, write nothing")
     args = ap.parse_args(argv)
 
     results = Path(args.results_dir)
+    if args.aggregate:
+        return aggregate(results, Path(args.out) if args.out else results / "metrics_all_tasks.json")
+    if args.task:
+        args.manifest, args.subset = rc.resolve_task(args.task, args.mode)
     suffix = "" if args.subset == "full" else f"_{args.subset}"
-    manifest = load_json(MANIFEST)
+    manifest = load_json(args.manifest)
+    if args.subset not in manifest["subsets"]:
+        print(f"subset {args.subset!r} is not in {args.manifest}; choose from {sorted(manifest['subsets'])}")
+        return 1
     sub = manifest["subsets"][args.subset]
     query_ids, page_ids = sub["query_ids"], sub["page_ids"]
     qrels = manifest["qrels"]

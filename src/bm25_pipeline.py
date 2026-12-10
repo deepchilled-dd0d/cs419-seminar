@@ -234,7 +234,7 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
     page_ids = [p["page_id"] for p in pages]
 
     cmd = find_tesseract()
-    cache_path = (Path(out_dir) if out_dir else rc.RESULTS_DIR) / CACHE_NAME
+    cache_path = (Path(out_dir) if out_dir else rc.RESULTS_DIR) / rc.ocr_cache_name(manifest, CACHE_NAME)
     texts, fresh, ocr_wall, hits, header = run_ocr(pages, raw_by_id, cmd, cache_path, force=force_ocr,
                                                    workers=workers, log=log)
     log(f"OCR done: {len(fresh)} fresh pages in {ocr_wall:.0f}s, {hits} from cache ({header['engine']})")
@@ -258,7 +258,7 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
                 "lang": OCR_LANG, "workers": workers, "fresh_pages": len(fresh), "cache_hit_pages": hits,
                 "cache_file": rc.rel_path(cache_path), "min_tokens_for_success": MIN_TOKENS,
                 "extraction_failures": failures}
-    deviations = [] if subset in hardware.OFFICIAL_SUBSETS else [
+    deviations = [] if hardware.is_official_subset(subset) else [
         f"subset '{subset}' instead of the full subset; must be labelled as such"]
     if workers > 1:
         deviations.append(f"{workers} OCR workers, each Tesseract limited to one thread: per-page OCR time is a "
@@ -271,7 +271,7 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
         rankings, bm25 = res["rankings"], res["index"].bm25
         rc.write_json(paths["rankings"], rc.rankings_to_json(rankings))
         meta = rc.run_header(name, subset, manifest, profile,
-                             run_class="official" if subset in hardware.OFFICIAL_SUBSETS else f"dev_{subset}",
+                             run_class="official" if hardware.is_official_subset(subset) else f"dev_{subset}",
                              deviations=deviations, notebook_version=notebook_version)
         meta.update({
             "ocr": ocr_meta,

@@ -190,6 +190,8 @@ def select_and_load(plan, probe_images, queries_probe, forced_id=None, forced_ba
 def run(subset="full", out_dir=None, index_reps=3, batch_size=None, force_config=None, allow_cpu=False,
         notebook_version=None, manifest_path=rc.MANIFEST_PATH, parquet_path=None, plan_only=False):
     hf = hardware.choose_hf_home()          # must happen before transformers / huggingface_hub are used
+    if "torch" in __import__("sys").modules:
+        _free_gpu()                         # a previous task's model in the same process must not shrink the plan
     paths = rc.result_paths("colpali", subset, out_dir)
     logger = rc.setup_logger(paths["log"], "colpali")
     log = logger.info

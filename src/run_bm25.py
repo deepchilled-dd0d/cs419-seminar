@@ -11,8 +11,12 @@ import retrieval_common as rc  # noqa: E402
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--subset", choices=rc.SUBSETS, default="full",
-                    help="pre-registered subset from the manifest (default: full)")
+    ap.add_argument("--subset", default="full",
+                    help="subset of the manifest (Energy: smoke | reduced | full | paper_energy; default: full)")
+    ap.add_argument("--manifest", default=str(rc.MANIFEST_PATH), help="manifest file (default: the Energy manifest)")
+    ap.add_argument("--task", choices=rc.PAPER_TASKS,
+                    help="shortcut for --manifest/--subset: a ViDoRe practical task in the paper setting")
+    ap.add_argument("--mode", choices=("paper", "smoke"), default="paper", help="with --task: paper (default) or smoke")
     ap.add_argument("--out-dir", help="write results here instead of docs/results")
     ap.add_argument("--index-reps", type=int, default=3, help="repetitions of tokenize+index build")
     ap.add_argument("--force-ocr", action="store_true", help="ignore the OCR cache and re-OCR every page")
@@ -23,7 +27,9 @@ def main(argv=None):
     ap.add_argument("--parquet", help="local copy of the pinned parquet file (skips download)")
     ap.add_argument("--notebook-version", help="free text recorded in the run metadata (e.g. Kaggle version)")
     a = ap.parse_args(argv)
-    return bm25_pipeline.run(subset=a.subset, out_dir=a.out_dir, index_reps=a.index_reps, force_ocr=a.force_ocr,
+    if a.task:
+        a.manifest, a.subset = rc.resolve_task(a.task, a.mode)
+    return bm25_pipeline.run(subset=a.subset, manifest_path=a.manifest, out_dir=a.out_dir, index_reps=a.index_reps, force_ocr=a.force_ocr,
                              notebook_version=a.notebook_version, parquet_path=a.parquet,
                              ocr_workers=a.ocr_workers, variants=tuple(a.variants))
 

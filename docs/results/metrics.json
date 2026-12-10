@@ -1,6 +1,11 @@
 {
   "task": "RE-06",
   "subset": "full",
+  "systems": [
+    "bm25",
+    "colpali"
+  ],
+  "primary_bm25": "bm25",
   "protocol": {
     "primary": "nDCG@5",
     "secondary": "Recall@5",
@@ -12,7 +17,7 @@
     "recall_interval": "Wilson 95%"
   },
   "inputs": {
-    "manifest_version": "1.0.0",
+    "manifest_version": "1.1.0",
     "dataset_revision": "a2f2f358463b03b84506849460ab5094a358526c",
     "rankings": {
       "bm25": "docs/results/rankings_bm25.json",
@@ -103,6 +108,18 @@
       "match": true
     }
   ],
+  "closed_form_check": {
+    "bm25": {
+      "queries_checked": 25,
+      "mismatches": [],
+      "passed": true
+    },
+    "colpali": {
+      "queries_checked": 25,
+      "mismatches": [],
+      "passed": true
+    }
+  },
   "provenance_checks": [
     {
       "check": "bm25: subset == full",
@@ -118,6 +135,11 @@
       "check": "bm25: dataset file sha256 pinned in manifest",
       "ok": true,
       "detail": ""
+    },
+    {
+      "check": "bm25: manifest version compatible with this subset",
+      "ok": true,
+      "detail": "1.0.0 (subset unchanged since then)"
     },
     {
       "check": "bm25: run_class",
@@ -140,32 +162,32 @@
       "detail": ""
     },
     {
+      "check": "colpali: manifest version compatible with this subset",
+      "ok": true,
+      "detail": "1.0.0 (subset unchanged since then)"
+    },
+    {
       "check": "colpali: run_class",
       "ok": true,
       "detail": "official"
     },
     {
-      "check": "same manifest version",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "same code commit",
+      "check": "bm25 vs colpali: same code commit",
       "ok": true,
       "detail": "20857542 / 20857542"
     },
     {
-      "check": "same platform",
+      "check": "bm25 vs colpali: same platform",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "same machine type (cpu count, RAM)",
+      "check": "bm25 vs colpali: same machine type (cpu count, RAM)",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "BM25 OCR timing measured in this run (not from cache)",
+      "check": "bm25: OCR timing measured in this run (not from cache)",
       "ok": true,
       "detail": ""
     }
@@ -210,45 +232,49 @@
       "queries_gold_not_in_top5": [],
       "gold_rank_median": 1.0
     },
-    "comparison": {
-      "delta_ndcg@5_colpali_minus_bm25": 0.05722706232293572,
-      "delta_ci95_paired_bootstrap": [
-        0.0,
-        0.15445412464587144
-      ],
-      "bootstrap_resamples": 10000,
-      "seed": 419,
-      "queries_colpali_better": [
-        "q008",
-        "q012"
-      ],
-      "queries_bm25_better": [],
-      "queries_equal": [
-        "q001",
-        "q002",
-        "q003",
-        "q004",
-        "q005",
-        "q006",
-        "q007",
-        "q009",
-        "q010",
-        "q011",
-        "q013",
-        "q014",
-        "q015",
-        "q016",
-        "q017",
-        "q018",
-        "q019",
-        "q020",
-        "q021",
-        "q022",
-        "q023",
-        "q024",
-        "q025"
-      ],
-      "delta_recall@5": 0.08
+    "comparisons": {
+      "colpali_vs_bm25": {
+        "a": "bm25",
+        "b": "colpali",
+        "delta_ndcg@5_b_minus_a": 0.05722706232293572,
+        "delta_ci95_paired_bootstrap": [
+          0.0,
+          0.15445412464587144
+        ],
+        "bootstrap_resamples": 10000,
+        "seed": 419,
+        "queries_b_better": [
+          "q008",
+          "q012"
+        ],
+        "queries_a_better": [],
+        "queries_equal": [
+          "q001",
+          "q002",
+          "q003",
+          "q004",
+          "q005",
+          "q006",
+          "q007",
+          "q009",
+          "q010",
+          "q011",
+          "q013",
+          "q014",
+          "q015",
+          "q016",
+          "q017",
+          "q018",
+          "q019",
+          "q020",
+          "q021",
+          "q022",
+          "q023",
+          "q024",
+          "q025"
+        ],
+        "delta_recall@5_b_minus_a": 0.08
+      }
     }
   },
   "modality_strata_descriptive": {
@@ -818,6 +844,10 @@
       "indexing_ocr_seconds_per_page_mean": 2.460370106120004,
       "indexing_ocr_seconds_per_page_std": 1.0253431607256174,
       "indexing_ocr_timing_valid": true,
+      "indexing_ocr_workers": 1,
+      "indexing_ocr_wall_seconds": null,
+      "indexing_ocr_wall_seconds_per_page": null,
+      "chunks_per_page_mean": null,
       "indexing_ocr_repetitions": 1,
       "indexing_tokenize_and_build_seconds_mean": 0.02682537600003343,
       "query_seconds_mean": 0.0005649175280004784,

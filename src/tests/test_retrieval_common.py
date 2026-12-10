@@ -46,11 +46,33 @@ class RankingTests(unittest.TestCase):
 class ManifestTests(unittest.TestCase):
     def test_subsets_match_the_protocol(self):
         m = rc.load_manifest()
-        for name, nq, np_ in (("smoke", 3, 10), ("reduced", 25, 50), ("full", 25, 100)):
+        for name, nq, np_ in (("smoke", 3, 10), ("reduced", 25, 50), ("full", 25, 100), ("paper_energy", 100, 977)):
             queries, pages = rc.select_subset(m, name)
             self.assertEqual((len(queries), len(pages)), (nq, np_))
             ids = {p["page_id"] for p in pages}
             self.assertTrue(all(next(iter(m["qrels"][q["query_id"]])) in ids for q in queries))
+
+
+    def test_manifest_1_1_only_appended(self):
+        m = rc.load_manifest()
+        self.assertEqual(m["manifest_version"], "1.1.0")
+        self.assertEqual(len(m["queries"]), 125)
+        self.assertEqual(len(m["qrels"]), 125)
+        self.assertEqual(len(m["candidate_pool"]), 977)
+        self.assertEqual([q["query_id"] for q in m["queries"][:25]], [f"q{i:03d}" for i in range(1, 26)])
+        self.assertEqual(sum(1 for p in m["candidate_pool"] if p["role"] == "gold"), 25)
+        self.assertEqual(sum(1 for p in m["candidate_pool"] if p["role"] == "distractor"), 75)
+        # original 100-page pool comes first, unchanged order
+        self.assertTrue(all(p["role"] != "paper_pool" for p in m["candidate_pool"][:100]))
+
+    def test_paper_energy_uses_every_query_row_and_unique_page(self):
+        m = rc.load_manifest()
+        queries, pages = rc.select_subset(m, "paper_energy")
+        self.assertEqual(len({q["query"] for q in queries}), 100)
+        self.assertEqual(len({p["page_id"] for p in pages}), 977)
+        for q in queries:                       # every query has exactly one gold page, and it is in the pool
+            (gold,) = m["qrels"][q["query_id"]]
+            self.assertEqual(gold, q["gold_page_id"])
 
 
 class Bm25Tests(unittest.TestCase):
@@ -69,10 +91,37 @@ class Bm25Tests(unittest.TestCase):
         docs = {"p1": "nuclear reactor accident at chernobyl", "p2": "solar panels thermal image of the plant",
                 "p3": "pipeline constraints natural gas storage", "p4": "wind turbines and offshore farms"}
         ids = list(docs)
-        bm = self.bp.build_index([self.bp.tokenize(t) for t in docs.values()])
-        ranked = self.bp.score_query(bm, ids, "chernobyl accident")
+        index = self.bp.Index({pid: [text] for pid, text in docs.items()}, ids)
+        ranked = index.rank("chernobyl accident")
         self.assertEqual(ranked[0][0], "p1")
         self.assertEqual(len(ranked), 4)
+
+    def test_chunk_variant_scores_a_page_by_its_best_chunk(self):
+        units = {"a": ["intro about nothing", "the chernobyl accident reactor"],
+                 "b": ["solar panels", "wind turbines"],
+                 "c": [""]}                                  # no text: stays in the pool with score 0
+        index = self.bp.Index(units, ["a", "b", "c"])
+        ranked = dict(index.rank("chernobyl accident"))
+        flat = self.bp.Index({"x": [units["a"][1]], "y": [units["b"][0]], "z": [units["b"][1]]}, ["x", "y", "z"])
+        self.assertGreater(ranked["a"], 0.0)
+        self.assertEqual(ranked["b"], 0.0)
+        self.assertEqual(ranked["c"], 0.0)
+        # page score == max over its chunk scores
+        scores = index.bm25.get_scores(self.bp.tokenize("chernobyl accident"))
+        self.assertAlmostEqual(ranked["a"], float(max(scores[0], scores[1])))
+        self.assertEqual(len(index.rank("chernobyl accident")), 3)
+        self.assertEqual(len(flat.page_ids), 3)
+
+    def test_make_chunks_is_paragraph_aligned_and_lossless(self):
+        text = "alpha beta\n\ngamma delta\n\n\nepsilon zeta eta\n\n" + ("long " * 40).strip()
+        chunks = self.bp.make_chunks(text, max_chars=30)
+        paragraphs = self.bp.split_paragraphs(text)
+        self.assertEqual(len(paragraphs), 4)
+        self.assertEqual(self.bp.tokenize(" ".join(chunks)), self.bp.tokenize(text))     # nothing lost or reordered
+        self.assertTrue(all(len(c) <= 30 for c in chunks[:-1] if "\n\n" in c))          # only single long paragraphs exceed
+        self.assertEqual(self.bp.make_chunks("", 30), [""])
+        self.assertEqual(self.bp.make_chunks("  \n\n ", 30), [""])
+        self.assertEqual(len(self.bp.make_chunks("short text", 1200)), 1)
 
 
 class MaxSimTests(unittest.TestCase):

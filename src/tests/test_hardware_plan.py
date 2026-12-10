@@ -67,6 +67,8 @@ class PlanTests(unittest.TestCase):
         t4 = hw.plan_colpali(profile(gpu(0, "T4", 15.0, 14.5, (7, 5))))["candidates"][0]
         self.assertEqual(hw.run_class(t4, "full"), "official")
         self.assertEqual(hw.run_class(t4, "reduced"), "dev_reduced")
+        self.assertEqual(hw.run_class(t4, "paper_energy"), "official")
+        self.assertEqual(len(hw.deviations_for(t4, 4, "paper_energy")), 1)  # a complete subset is not a deviation
         self.assertEqual(len(hw.deviations_for(t4, 4, "full")), 1)  # only the fp16 note
 
     def test_never_plans_a_batch_larger_than_the_protocol(self):

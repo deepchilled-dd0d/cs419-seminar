@@ -34,7 +34,7 @@ class MetricTests(unittest.TestCase):
     def test_identical_systems_have_zero_difference(self):
         rows = {f"q{i}": {"ndcg@5": 1.0 / (i + 1), "recall@5": 1.0} for i in range(5)}
         out = ev.compare_systems(rows, rows, list(rows), ev.bootstrap_indices(5, 200))
-        self.assertEqual(out["delta_ndcg@5_colpali_minus_bm25"], 0.0)
+        self.assertEqual(out["delta_ndcg@5_b_minus_a"], 0.0)
         self.assertEqual(out["delta_ci95_paired_bootstrap"], [0.0, 0.0])
 
 

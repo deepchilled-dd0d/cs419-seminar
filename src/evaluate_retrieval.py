@@ -11,6 +11,7 @@ section "Metrics and ranking conventions"). It uses the general DCG/IDCG formula
 "one gold page" shortcut, so the shortcut in the protocol is itself checked by the self-check.
 
     python src/evaluate_retrieval.py              # self-check, then evaluate, then write metrics.json
+    python src/evaluate_retrieval.py --subset paper_energy   # 100 queries x 977 pages (ColPali paper setting)
     python src/evaluate_retrieval.py --subset smoke
     python src/evaluate_retrieval.py --check-only
 """
@@ -27,7 +28,8 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RESULTS = REPO_ROOT / "docs" / "results"
 MANIFEST = RESULTS / "evaluation_manifest.json"
-SYSTEMS = ("bm25", "colpali")
+#: bm25 = whole-page BM25 (protocol baseline); bm25_chunk = paper-like chunks + max-pooling; colpali = ColPali.
+ALL_SYSTEMS = ("bm25", "bm25_chunk", "colpali")
 K = 5
 BOOTSTRAP_RESAMPLES = 10_000
 SEED = 419
@@ -194,6 +196,22 @@ HAND_CHECKED = {
 }
 
 
+def closed_form_check(rankings, qrels, query_ids):
+    """For every query: the general DCG/IDCG code must equal 1/log2(r+1) (r <= 5, else 0) with r found by a plain scan.
+
+    Cheap independent recomputation that works for any subset (the hand check only covers four real rankings).
+    """
+    mismatches = []
+    for q in query_ids:
+        ids = [e["page_id"] for e in rankings[q]]
+        (gold,) = qrels[q]
+        r = ids.index(gold) + 1
+        expected = 1 / math.log2(r + 1) if r <= K else 0.0
+        if abs(ndcg_at_k(ids, qrels[q]) - expected) > 1e-12 or recall_at_k(ids, qrels[q]) != (1.0 if r <= K else 0.0):
+            mismatches.append(q)
+    return {"queries_checked": len(query_ids), "mismatches": mismatches, "passed": not mismatches}
+
+
 # --------------------------------------------------------------------------------- evaluation
 def per_query_table(system, rankings, qrels, query_ids):
     rows = {}
@@ -229,19 +247,20 @@ def summarize_system(rows, query_ids, boot_idx):
     }
 
 
-def compare_systems(a_rows, b_rows, query_ids, boot_idx):
-    """Paired comparison B - A (A = BM25, B = ColPali) on per-query nDCG@5."""
+def compare_systems(a_rows, b_rows, query_ids, boot_idx, a_name="a", b_name="b"):
+    """Paired comparison B - A on per-query nDCG@5 (same bootstrap draws for every comparison)."""
     d = np.array([b_rows[q]["ndcg@5"] - a_rows[q]["ndcg@5"] for q in query_ids])
     boot = d[boot_idx].mean(axis=1)
     lo, hi = percentile_ci(boot)
     return {
-        "delta_ndcg@5_colpali_minus_bm25": float(d.mean()),
+        "a": a_name, "b": b_name,
+        "delta_ndcg@5_b_minus_a": float(d.mean()),
         "delta_ci95_paired_bootstrap": [lo, hi],
         "bootstrap_resamples": int(boot_idx.shape[0]), "seed": SEED,
-        "queries_colpali_better": [q for q, x in zip(query_ids, d) if x > 1e-12],
-        "queries_bm25_better": [q for q, x in zip(query_ids, d) if x < -1e-12],
+        "queries_b_better": [q for q, x in zip(query_ids, d) if x > 1e-12],
+        "queries_a_better": [q for q, x in zip(query_ids, d) if x < -1e-12],
         "queries_equal": [q for q, x in zip(query_ids, d) if abs(x) <= 1e-12],
-        "delta_recall@5": float(np.mean([b_rows[q]["recall@5"] - a_rows[q]["recall@5"] for q in query_ids])),
+        "delta_recall@5_b_minus_a": float(np.mean([b_rows[q]["recall@5"] - a_rows[q]["recall@5"] for q in query_ids])),
     }
 
 
@@ -251,6 +270,8 @@ def modality_strata(manifest, rows_by_system, query_ids):
     strata = {}
     for q in query_ids:
         (gold,) = manifest["qrels"][q]
+        if "primary_modality" not in pool[gold]:      # only the 25 sampled gold pages were tagged by hand
+            return {}
         strata.setdefault(pool[gold]["primary_modality"], []).append(q)
     out = {}
     for name, qs in sorted(strata.items()):
@@ -274,7 +295,7 @@ def efficiency(meta):
         "gpus": [{k: g[k] for k in ("name", "total_gib", "free_gib") if k in g} for g in env["gpus"]],
         "timing_device": t.get("device"),
     }
-    if meta["system"] == "bm25":
+    if meta["system"].startswith("bm25"):
         out.update({
             "ocr_engine": meta["ocr"]["engine"], "ocr_extraction_failures": meta["ocr"]["extraction_failures"],
             "indexing_seconds_per_page_total": t["indexing"]["per_page_seconds_total"],
@@ -282,6 +303,10 @@ def efficiency(meta):
             "indexing_ocr_seconds_per_page_mean": (t["indexing"]["ocr_seconds_per_page"] or {}).get("mean"),
             "indexing_ocr_seconds_per_page_std": (t["indexing"]["ocr_seconds_per_page"] or {}).get("std"),
             "indexing_ocr_timing_valid": t["indexing"]["ocr_timing_valid"],
+            "indexing_ocr_workers": t["indexing"].get("ocr_workers", 1),
+            "indexing_ocr_wall_seconds": t["indexing"].get("ocr_wall_seconds"),
+            "indexing_ocr_wall_seconds_per_page": t["indexing"].get("ocr_wall_seconds_per_page"),
+            "chunks_per_page_mean": (meta.get("chunking") or {}).get("chunks_per_page_mean"),
             "indexing_ocr_repetitions": t["indexing"]["ocr_repetitions"],
             "indexing_tokenize_and_build_seconds_mean": t["indexing"]["tokenize_and_build_seconds"]["mean"],
             "query_seconds_mean": t["query"]["seconds"]["mean"], "query_seconds_p95": t["query"]["seconds"]["p95"],
@@ -328,14 +353,23 @@ def provenance_checks(manifest, metas, subset_name):
         add(f"{s}: subset == {subset_name}", m["subset"] == subset_name, m["subset"])
         add(f"{s}: dataset revision pinned in manifest", m["manifest"]["dataset_revision"] == ds["revision"])
         add(f"{s}: dataset file sha256 pinned in manifest", m["manifest"]["dataset_file_sha256"] == ds["file_sha256"])
+        run_version = m["manifest"]["version"]
+        # 1.1.0 only appended 'paper_energy'; subsets that already existed in 1.0.0 are byte-identical in both versions
+        same_subset = run_version == manifest["manifest_version"] or (
+            run_version == "1.0.0" and subset_name in ("smoke", "reduced", "full"))
+        add(f"{s}: manifest version compatible with this subset", same_subset,
+            run_version if run_version == manifest["manifest_version"] else f"{run_version} (subset unchanged since then)")
         add(f"{s}: run_class", m["run_class"] == "official", m["run_class"])
-    a, b = metas["bm25"], metas["colpali"]
-    add("same manifest version", a["manifest"]["version"] == b["manifest"]["version"])
-    add("same code commit", a["git"]["commit"] == b["git"]["commit"], f'{a["git"]["commit"][:8]} / {b["git"]["commit"][:8]}')
-    add("same platform", a["environment"]["platform"] == b["environment"]["platform"])
-    add("same machine type (cpu count, RAM)", (a["environment"]["cpu_count"], a["environment"]["ram_gib"])
-        == (b["environment"]["cpu_count"], b["environment"]["ram_gib"]))
-    add("BM25 OCR timing measured in this run (not from cache)", a["timing"]["indexing"]["ocr_timing_valid"])
+    b = metas["colpali"]
+    for name, a in metas.items():
+        if name == "colpali":
+            continue
+        add(f"{name} vs colpali: same code commit", a["git"]["commit"] == b["git"]["commit"],
+            f'{(a["git"]["commit"] or "?")[:8]} / {(b["git"]["commit"] or "?")[:8]}')
+        add(f"{name} vs colpali: same platform", a["environment"]["platform"] == b["environment"]["platform"])
+        add(f"{name} vs colpali: same machine type (cpu count, RAM)", (a["environment"]["cpu_count"], a["environment"]["ram_gib"])
+            == (b["environment"]["cpu_count"], b["environment"]["ram_gib"]))
+        add(f"{name}: OCR timing measured in this run (not from cache)", a["timing"]["indexing"]["ocr_timing_valid"])
     return checks
 
 
@@ -345,7 +379,7 @@ def load_json(path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--subset", default="full", choices=("smoke", "reduced", "full"))
+    ap.add_argument("--subset", default="full", choices=("smoke", "reduced", "full", "paper_energy"))
     ap.add_argument("--results-dir", default=str(RESULTS))
     ap.add_argument("--out", default=None, help="default: <results-dir>/metrics.json (suffix _<subset> if not full)")
     ap.add_argument("--check-only", action="store_true", help="run the self-check and the hand check, write nothing")
@@ -362,61 +396,78 @@ def main(argv=None):
     print(f"self-check passed: worked example mean nDCG@5 {sc['worked_example']['mean_ndcg@5']}, "
           f"Recall@5 {sc['worked_example']['mean_recall@5']}")
 
-    rankings = {s: load_json(results / f"rankings_{s}{suffix}.json") for s in SYSTEMS}
-    metas = {s: load_json(results / f"run_metadata_{s}{suffix}.json") for s in SYSTEMS}
+    systems = [n for n in ALL_SYSTEMS if (results / f"rankings_{n}{suffix}.json").exists()]
+    if "colpali" not in systems or not any(n.startswith("bm25") for n in systems):
+        print(f"need rankings of colpali and at least one BM25 variant for subset {args.subset}; found {systems}")
+        return 1
+    bm25_systems = [n for n in systems if n.startswith("bm25")]
+    primary_bm25 = "bm25_chunk" if "bm25_chunk" in systems else "bm25"
+    rankings = {n: load_json(results / f"rankings_{n}{suffix}.json") for n in systems}
+    metas = {n: load_json(results / f"run_metadata_{n}{suffix}.json") for n in systems}
 
-    problems = [p for s in SYSTEMS for p in validate_ranking(s, rankings[s], query_ids, page_ids)]
+    problems = [p for n in systems for p in validate_ranking(n, rankings[n], query_ids, page_ids)]
     if problems:
         print("INVALID RANKINGS:", *problems[:20], sep="\n  ")
         return 1
-    print(f"rankings valid: {len(query_ids)} queries x {len(page_ids)} pages for both systems")
+    print(f"rankings valid: {len(query_ids)} queries x {len(page_ids)} pages for {', '.join(systems)}")
 
     hand = []
     if args.subset == "full":
-        hand = hand_check(manifest, rankings, HAND_CHECKED)
+        hand = hand_check(manifest, rankings, {k: v for k, v in HAND_CHECKED.items() if k[0] in rankings})
         bad = [h for h in hand if not h["match"]]
         print(f"hand check: {len(hand) - len(bad)}/{len(hand)} real rankings agree with the values computed by hand")
         if bad:
             print("HAND CHECK MISMATCH:", *bad, sep="\n  ")
             return 1
+    closed = {n: closed_form_check(rankings[n], qrels, query_ids) for n in systems}
+    if not all(c["passed"] for c in closed.values()):
+        print("CLOSED-FORM CHECK FAILED:", closed)
+        return 1
+    print(f"closed-form check: general nDCG@5/Recall@5 code equals 1/log2(r+1) on all {len(query_ids)} queries of every system")
     if args.check_only:
         return 0
 
-    rows = {s: per_query_table(s, rankings[s], qrels, query_ids) for s in SYSTEMS}
+    rows = {n: per_query_table(n, rankings[n], qrels, query_ids) for n in systems}
     boot_idx = bootstrap_indices(len(query_ids))
-    summary = {s: summarize_system(rows[s], query_ids, boot_idx) for s in SYSTEMS}
-    comparison = compare_systems(rows["bm25"], rows["colpali"], query_ids, boot_idx)
+    summary = {n: summarize_system(rows[n], query_ids, boot_idx) for n in systems}
+    comparisons = {f"colpali_vs_{n}": compare_systems(rows[n], rows["colpali"], query_ids, boot_idx, n, "colpali")
+                   for n in bm25_systems}
+    if len(bm25_systems) == 2:
+        comparisons["bm25_chunk_vs_bm25"] = compare_systems(rows["bm25"], rows["bm25_chunk"], query_ids, boot_idx,
+                                                                 "bm25", "bm25_chunk")
 
     queries = {q["query_id"]: q for q in manifest["queries"]}
     metrics = {
         "task": "RE-06",
         "subset": args.subset,
+        "systems": systems,
+        "primary_bm25": primary_bm25,
         "protocol": {"primary": "nDCG@5", "secondary": "Recall@5", "k": K, "gain": "binary, one gold page per query",
                      "ties": "score descending, page_id ascending", "bootstrap_resamples": BOOTSTRAP_RESAMPLES,
                      "bootstrap_seed": SEED, "recall_interval": "Wilson 95%"},
         "inputs": {"manifest_version": manifest["manifest_version"], "dataset_revision": manifest["dataset"]["revision"],
-                   "rankings": {s: f"docs/results/rankings_{s}{suffix}.json" for s in SYSTEMS},
-                   "run_metadata": {s: f"docs/results/run_metadata_{s}{suffix}.json" for s in SYSTEMS}},
+                   "rankings": {n: f"docs/results/rankings_{n}{suffix}.json" for n in systems},
+                   "run_metadata": {n: f"docs/results/run_metadata_{n}{suffix}.json" for n in systems}},
         "self_check": sc,
         "hand_check": hand,
+        "closed_form_check": closed,
         "provenance_checks": provenance_checks(manifest, metas, args.subset),
-        "quality": {"bm25": summary["bm25"], "colpali": summary["colpali"], "comparison": comparison},
+        "quality": {**{n: summary[n] for n in systems}, "comparisons": comparisons},
         "modality_strata_descriptive": modality_strata(manifest, rows, query_ids),
-        "per_query": {q: {"flags": queries[q]["flags"],
-                          "bm25": rows["bm25"][q], "colpali": rows["colpali"][q]} for q in query_ids},
-        "efficiency": {s: efficiency(metas[s]) for s in SYSTEMS},
+        "per_query": {q: {"flags": queries[q]["flags"], **{n: rows[n][q] for n in systems}} for q in query_ids},
+        "efficiency": {n: efficiency(metas[n]) for n in systems},
     }
     out = Path(args.out) if args.out else results / f"metrics{suffix}.json"
     out.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {out}")
-    for s in SYSTEMS:
-        r = summary[s]
-        print(f"{s:8s} nDCG@5 {r['ndcg@5']:.4f} [{r['ndcg@5_ci95_bootstrap'][0]:.4f}, {r['ndcg@5_ci95_bootstrap'][1]:.4f}]  "
-              f"Recall@5 {r['recall@5']:.2f} [{r['recall@5_ci95_wilson'][0]:.2f}, {r['recall@5_ci95_wilson'][1]:.2f}]  "
+    for n in systems:
+        r = summary[n]
+        print(f"{n:11s} nDCG@5 {r['ndcg@5']:.4f} [{r['ndcg@5_ci95_bootstrap'][0]:.4f}, {r['ndcg@5_ci95_bootstrap'][1]:.4f}]  "
+              f"Recall@5 {r['recall@5']:.3f} [{r['recall@5_ci95_wilson'][0]:.3f}, {r['recall@5_ci95_wilson'][1]:.3f}]  "
               f"MRR {r['mrr']:.4f}")
-    c = comparison
-    print(f"delta nDCG@5 (ColPali - BM25) {c['delta_ndcg@5_colpali_minus_bm25']:+.4f} "
-          f"[{c['delta_ci95_paired_bootstrap'][0]:+.4f}, {c['delta_ci95_paired_bootstrap'][1]:+.4f}]")
+    for name, c in comparisons.items():
+        print(f"{name:24s} delta nDCG@5 ({c['b']} - {c['a']}) {c['delta_ndcg@5_b_minus_a']:+.4f} "
+              f"[{c['delta_ci95_paired_bootstrap'][0]:+.4f}, {c['delta_ci95_paired_bootstrap'][1]:+.4f}]")
     failed = [p for p in metrics["provenance_checks"] if not p["ok"]]
     if failed:
         print("provenance checks NOT satisfied:", *[f"{p['check']} ({p['detail']})" for p in failed], sep="\n  ")

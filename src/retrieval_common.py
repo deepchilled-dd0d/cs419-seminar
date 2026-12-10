@@ -20,7 +20,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = REPO_ROOT / "docs" / "results"
 MANIFEST_PATH = RESULTS_DIR / "evaluation_manifest.json"
-SUBSETS = ("smoke", "reduced", "full")
+SUBSETS = ("smoke", "reduced", "full", "paper_energy")
 
 
 # ------------------------------------------------------------------------------ manifest
@@ -83,23 +83,36 @@ def fetch_parquet(manifest):
     return path
 
 
-def load_page_images(manifest, pages, parquet_path=None):
-    """Return ``{page_id: PIL.Image (RGB)}``; every image is checked against its manifest hash."""
-    import io
+def load_page_bytes(manifest, pages, parquet_path=None):
+    """Return ``{page_id: encoded image bytes}``; every image is checked against its manifest hash.
 
+    Encoded bytes are ~0.3 MB per page; decoded RGB pages are ~11 MB, so 977 pages would need ~11 GB.
+    """
     import pyarrow.parquet as pq
-    from PIL import Image
 
     parquet_path = parquet_path or fetch_parquet(manifest)
     column = pq.ParquetFile(parquet_path).read(columns=["image"]).column("image")
-    images = {}
+    raw_by_id = {}
     for p in pages:
         raw = column[p["parquet_row"]].as_py()["bytes"]
         digest = hashlib.sha256(raw).hexdigest()
         if digest != p["image_sha256"]:
             raise RuntimeError(f"image hash mismatch for {p['page_id']}: {digest}")
-        images[p["page_id"]] = Image.open(io.BytesIO(raw)).convert("RGB")
-    return images
+        raw_by_id[p["page_id"]] = raw
+    return raw_by_id
+
+
+def decode_image(raw):
+    import io
+
+    from PIL import Image
+
+    return Image.open(io.BytesIO(raw)).convert("RGB")
+
+
+def load_page_images(manifest, pages, parquet_path=None):
+    """Return ``{page_id: PIL.Image (RGB)}`` (all decoded, see ``load_page_bytes`` for the memory cost)."""
+    return {pid: decode_image(raw) for pid, raw in load_page_bytes(manifest, pages, parquet_path).items()}
 
 
 # ------------------------------------------------------------------------------ rankings

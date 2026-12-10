@@ -6,7 +6,7 @@ metadata (versions, hardware, timings, memory, index size, extraction failures) 
 
 | System | What it does | Where |
 | --- | --- | --- |
-| A: BM25 | Tesseract OCR of each page image, one BM25 document per page (`rank_bm25.BM25Okapi`, k1=1.5, b=0.75) | `bm25_pipeline.py`, `run_bm25.py`, `bm25_evaluation.ipynb` |
+| A: BM25 | Tesseract OCR of each page image, then two variants from one OCR pass: `bm25` = one document per page, `bm25_chunk` = paragraph-aligned chunks (<= 1200 chars) with page score = max over chunks, like the paper's text pipeline (`rank_bm25.BM25Okapi`, k1=1.5, b=0.75) | `bm25_pipeline.py`, `run_bm25.py`, `bm25_evaluation.ipynb` |
 | B: ColPali | `vidore/colpali-v1.3-hf` on the page images, MaxSim over the full multi-vector page embedding | `colpali_pipeline.py`, `run_colpali.py`, `colpali_evaluation.ipynb` |
 
 Shared code: `retrieval_common.py` (manifest, hash-checked images, ranking convention, timers, metadata),
@@ -14,27 +14,32 @@ Shared code: `retrieval_common.py` (manifest, hash-checked images, ranking conve
 
 ## Run it
 
-Every command works from the repository root. Subsets are the pre-registered ones from the manifest:
-`smoke` (3 queries / 10 pages, pipeline check only), `reduced` (25 / 50) and `full` (25 / 100).
+Every command works from the repository root. Subsets are the pre-registered ones from the manifest (1.1.0):
+`paper_energy` (**100 queries / 977 pages, the ColPali paper's setting**), `full` (25 / 100), `reduced` (25 / 50) and
+`smoke` (3 / 10, pipeline check only).
 
 ```bash
 pip install -r src/requirements.txt          # install PyTorch first, see below
 python src/run_colpali.py --plan-only        # show detected hardware and the plan, load nothing
 python src/run_bm25.py    --subset smoke
 python src/run_colpali.py --subset smoke
-python src/run_bm25.py    --subset full
-python src/run_colpali.py --subset full      # official run: use an fp16/bf16 GPU (Kaggle/Colab T4 or better)
+python src/run_bm25.py    --subset paper_energy
+python src/run_colpali.py --subset paper_energy   # official run: use an fp16/bf16 GPU (Kaggle/Colab T4 or better)
 ```
 
 * **Local (Windows/Linux):** install PyTorch for your CUDA first (<https://pytorch.org/get-started/locally/>), then
   `requirements.txt`. BM25 needs the Tesseract program (Windows: UB-Mannheim installer; the runner also looks in
   `C:\Program Files\Tesseract-OCR`, or set `TESSERACT_CMD`).
 * **Kaggle / Colab:** open the notebook (upload it or `File > Import` from GitHub), turn **Internet on** and pick a GPU
-  (T4 is enough for the official ColPali run). The first cell clones this repository (branch `feat/RE-05` until it is merged;
+  (T4 is enough for the official ColPali run). The first cell clones this repository (branch `fix/paper_setup_alignment` until it is merged; change `REPO_BRANCH` if needed;
   for a private repository add a `GITHUB_TOKEN` secret). The notebooks install `tesseract-ocr` with `apt` when needed.
   Sessions are temporary: the last cell zips `docs/results/` for download. Put the Kaggle notebook version in
   `NOTEBOOK_VERSION` so it is recorded.
 * **Notebooks vs CLI:** the notebooks only call the same functions as the CLIs.
+* **One official run (Kaggle, GPU T4, Internet on):** run `colpali_evaluation.ipynb` then `bm25_evaluation.ipynb` with
+  `SUBSET = "paper_energy"` (try `"smoke"` first, 1-2 minutes). Expected time on a T4: ColPali about 25-30 minutes (6 GB model
+  download, 3 indexing repetitions of 977 pages); BM25 about 10-20 minutes (OCR of 977 pages on 4 CPUs, in parallel).
+  Each notebook ends with a zip that contains only its own result files; unzip both into `docs/results/`.
 
 ## Automatic hardware adaptation (ColPali)
 
@@ -66,7 +71,7 @@ The Hugging Face cache is moved automatically to the drive with most free space 
 
 ### Official vs dev runs
 
-`run_class` in the metadata says what a run is: `official` = full precision on the `full` subset; `dev_quantized`,
+`run_class` in the metadata says what a run is: `official` = full precision on a complete subset (`full` or `paper_energy`); `dev_quantized`,
 `dev_cpu`, `dev_smoke`, `dev_reduced` = development runs. **Quantization changes the embeddings, so a quantized
 run's rankings are not interchangeable with an fp16/bf16 run** and its timings are not comparable with other
 hardware. Timings are only comparable between runs in the same session on the same GPU.
@@ -74,41 +79,46 @@ hardware. Timings are only comparable between runs in the same session on the sa
 ## Outputs (`docs/results/`)
 
 `rankings_<system>.json` is `{query_id: [{"page_id", "score"}, ...]}`, always the complete pool, sorted by score
-descending with ties broken by `page_id` ascending. Non-`full` subsets get a suffix (`rankings_bm25_smoke.json`), so they
-never overwrite an official file. `run_metadata_<system>.json` holds the pinned versions (checkpoint revision, OCR engine,
+descending with ties broken by `page_id` ascending. Subsets other than `full` get a suffix (`rankings_bm25_chunk_paper_energy.json`, `rankings_bm25_smoke.json`), so they
+never overwrite another subset's file. `<system>` is `bm25`, `bm25_chunk` or `colpali`. `run_metadata_<system>.json` holds the pinned versions (checkpoint revision, OCR engine,
 packages), hardware, parameters, timings with their boundaries, peak GPU memory, index size, extraction failures, tie
 statistics, per-query gold ranks and the deviations. `ocr_text_tesseract.json` caches the OCR text (keyed by image hash and
 engine version) so BM25 can be re-scored without re-running OCR; `logs/` has the run logs. ColPali embeddings go to the
 git-ignored `src/artifacts/`. The `sanity_metrics_not_official` field is only a quick check: the official nDCG@5 and
 Recall@5 come from RE-06's `evaluate_retrieval.py`.
 
-Pins live in the run metadata; the manifest is not edited, so `src/build_evaluation_manifest.py` keeps reproducing it exactly.
+Pins live in the run metadata; the manifest holds no run-time pins, so `src/build_evaluation_manifest.py` keeps reproducing it
+exactly (manifest 1.1.0 only *appended* the `paper_energy` subset to 1.0.0).
 
 ## What has been verified (and what has not)
 
 | Check | Result |
 | --- | --- |
-| Unit tests (`python -m unittest discover -s src/tests`) | 19 pass (hardware plan with fake profiles, ranking convention, protocol worked example, BM25 toy case, MaxSim vs naive loop) |
-| BM25 `full` on CPU (Tesseract 5.5.3), local | all 100 pages OCR'd (0 extraction failures), ~1.7 s/page, complete rankings for 25 queries |
-| ColPali `smoke` on RTX 3050 6 GB, local | auto-selected `int8`, page batch 2 (`dev_quantized`); 257.5 KiB/page = paper; peak 4.2 GiB; MaxSim equals `processor.score_retrieval` (rel. diff 0.002); query prefix verified on token ids |
+| Unit tests (`python -m unittest discover -s src/tests`) | 30 pass: hardware plan with fake profiles, ranking convention, protocol worked example, manifest 1.1.0 (only appended, subset sizes), BM25 toy case, chunking and max-pooling, MaxSim vs naive loop, metric code |
+| Kaggle, Tesla T4, `full` (25 / 100), 10/12/2026 | ColPali auto-selected `fp16-full`, batch 4, no NaN, `official`; BM25 with Tesseract 5.3.4 `official`. Results in `docs/results/` |
+| Local, `paper_energy` (100 / 977), 11/12/2026, **dev only** | BM25 (both variants, Tesseract 5.5.3, 8 OCR workers): 977 pages OCR'd in 178 s, 2.25 chunks/page; ColPali forced to `nf4` on the 6 GB laptop GPU (int8 overflowed into shared memory there): 0.47 s/page, peak 3.4 GiB, MaxSim cross-check rel. diff 0.003; `evaluate_retrieval.py --subset paper_energy` runs and all checks pass. These numbers are not reported anywhere |
 | Both notebooks executed end to end (`smoke`) | OK |
-| **Not verified:** Kaggle/Colab T4 (fp16 / emulated bf16 path), ColPali `reduced`/`full`, any non-quantized run | needs one run on a T4/L4 session |
+| **Not verified yet:** the official `paper_energy` run on Kaggle (T4) | run both notebooks once |
 
-Versions of that verification: Python 3.13, torch 2.11.0+cu128, transformers 5.27.0, bitsandbytes 0.50.2, rank_bm25 0.2.2.
+Versions of the local verification: Python 3.13, torch 2.11.0+cu128, transformers 5.27.0, bitsandbytes 0.50.2, rank_bm25 0.2.2.
 
 ## Scoring the rankings (RE-06)
 
 ```
-python src/evaluate_retrieval.py     # self-check + hand check + nDCG@5 / Recall@5 / CIs -> docs/results/metrics.json
+python src/evaluate_retrieval.py                          # 25 / 100 subset -> docs/results/metrics.json
+python src/evaluate_retrieval.py --subset paper_energy    # 100 / 977 -> docs/results/metrics_paper_energy.json
 ```
 
-It needs only `numpy`. Results and discussion: `docs/results/comparison.md`.
+It needs only `numpy`. It scores every system whose rankings exist (`bm25`, `bm25_chunk`, `colpali`), runs the self-check,
+the hand check (`full` only) and a closed-form check on every query, and compares ColPali with each BM25 variant
+(paired bootstrap). Results and discussion: `docs/results/comparison.md`.
 
 ## Protocol details implemented
 
 Same 100 pages/25 queries/labels for both systems; complete rankings; warm-up of 4 pages and 3 queries (discarded);
 indexing repeated 3x (OCR is measured once, from a fresh pass, and flagged `ocr_timing_valid: false` if the text came from
-the cache); 5 query passes at batch size 1 with encode and scoring timed separately; `torch.cuda.synchronize()` before
+the cache; it runs in parallel on several single-threaded Tesseract processes, so `ocr_seconds_per_page` is a latency under
+load and `ocr_wall_seconds_per_page` is the throughput, see `ocr_workers`; JPEG decoding is excluded); 5 query passes at batch size 1 with encode and scoring timed separately; `torch.cuda.synchronize()` before
 every timer read; peak GPU memory reset per phase; index size in memory and on disk (paper: 257.5 KiB/page; 1030 vectors x 128 x 2 bytes).
 The ColPali query prefix `"Query: "` (what the checkpoint was trained with; the processor default is `"Question: "`) is set
 explicitly and checked on the encoded token ids at run time.
@@ -122,4 +132,8 @@ explicitly and checked on the encoded token ids at run time.
 * `Tesseract not found`: set `TESSERACT_CMD`, or `apt-get install -y tesseract-ocr` on Kaggle/Colab.
 * Out of disk: the HF cache needs ~8 GB; set `HF_HOME` to a bigger drive.
 * `No ColPali configuration fits this machine`: GPU has < ~3.6 GiB free (the 4-bit model needs ~2.8 GiB plus headroom); use Kaggle/Colab.
-* fp16 on T4/P100 is untested on this model by the authors of this note: if NaNs occur, the runner falls back to emulated bf16 and says so.
+* fp16 on a Kaggle Tesla T4 gave finite embeddings and a correct MaxSim cross-check for this model (run of 10/12/2026). If NaNs ever
+  occur, the runner falls back to emulated bf16 and says so.
+* RAM: ColPali keeps all decoded pages in memory (about 11 MB each, ~11 GB for 977 pages); Kaggle (31 GB) and a 16 GB+ laptop are fine.
+* Why `colpali-v1.2-hf` is not offered: its card says it was trained with a five-token `<unused0>` query buffer while the
+  `transformers` processor appends ten `<pad>` tokens, so a faithful run needs its own query path (not implemented).

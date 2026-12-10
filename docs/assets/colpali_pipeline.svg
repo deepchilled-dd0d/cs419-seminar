@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" font-family="Arial, Helvetica, sans-serif" role="img">
+  <title>ColPali pipeline: offline page indexing and online query scoring</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+  </defs>
+  <style>
+    .b{fill:#e8f0fe;stroke:#1a56b0;stroke-width:1.5}
+    .q{fill:#fff2dd;stroke:#b26a00;stroke-width:1.5}
+    .s{fill:#e6f4ea;stroke:#1e7a3a;stroke-width:1.5}
+    .l{stroke:#333;stroke-width:1.8;fill:none;marker-end:url(#a)}
+    text{fill:#111;text-anchor:middle;font-size:16px}
+    .h{font-size:19px;font-weight:bold;text-anchor:start}
+    .m{font-size:13px;fill:#444}
+  </style>
+  <rect width="1200" height="500" fill="#fff"/>
+
+  <text class="h" x="20" y="36">Offline: index every page once</text>
+  <rect class="b" x="20" y="70" width="140" height="80" rx="8"/><text x="90" y="105">Page image</text><text class="m" x="90" y="128">448 × 448</text>
+  <rect class="b" x="215" y="70" width="170" height="80" rx="8"/><text x="300" y="100">SigLIP</text><text x="300" y="120">vision encoder</text><text class="m" x="300" y="139">32 × 32 = 1024 patches</text>
+  <rect class="b" x="440" y="70" width="140" height="80" rx="8"/><text x="510" y="105">Linear</text><text x="510" y="125">connector</text>
+  <rect class="b" x="635" y="70" width="170" height="80" rx="8"/><text x="720" y="105">Gemma-2B</text><text class="m" x="720" y="128">+ “Describe the image”</text>
+  <rect class="b" x="860" y="70" width="140" height="80" rx="8"/><text x="930" y="105">Projection</text><text class="m" x="930" y="128">→ 128-d, L2 norm</text>
+  <rect class="s" x="1050" y="70" width="130" height="80" rx="8"/><text x="1115" y="100">Index</text><text class="m" x="1115" y="121">E_d per page</text><text class="m" x="1115" y="139">1030 × 128</text>
+  <path class="l" d="M160 110H213"/><path class="l" d="M385 110H438"/><path class="l" d="M580 110H633"/><path class="l" d="M805 110H858"/><path class="l" d="M1000 110H1048"/>
+  <text class="m" x="412" y="60">1024 × 1152</text><text class="m" x="607" y="60">1024 × 2048</text><text class="m" x="832" y="60">1030 × 2048</text>
+
+  <line x1="20" y1="205" x2="1180" y2="205" stroke="#bbb" stroke-dasharray="6 6"/>
+
+  <text class="h" x="20" y="250">Online: for each query</text>
+  <rect class="q" x="20" y="290" width="140" height="80" rx="8"/><text x="90" y="335">Text query</text>
+  <rect class="q" x="215" y="290" width="365" height="80" rx="8"/><text x="397" y="325">Tokenizer</text><text class="m" x="397" y="348">+ 5 &lt;unused0&gt; augmentation tokens</text>
+  <rect class="q" x="635" y="290" width="170" height="80" rx="8"/><text x="720" y="325">Gemma-2B</text><text class="m" x="720" y="348">same weights</text>
+  <rect class="q" x="860" y="290" width="140" height="80" rx="8"/><text x="930" y="325">Projection</text><text class="m" x="930" y="348">E_q: N_q × 128</text>
+  <path class="l" d="M160 330H213"/><path class="l" d="M580 330H633"/><path class="l" d="M805 330H858"/>
+
+  <rect class="s" x="860" y="410" width="320" height="75" rx="8"/><text x="1020" y="440">MaxSim: s(q,d) = Σᵢ maxⱼ qᵢ·dⱼ</text><text class="m" x="1020" y="465">score every page → rank → top-k</text>
+  <path class="l" d="M930 370V408"/>
+  <path class="l" d="M1115 150V408"/>
+</svg>

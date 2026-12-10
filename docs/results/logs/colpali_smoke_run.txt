@@ -1,0 +1,13 @@
+2026-12-10 20:07:48,487 INFO hardware / plan:
+platform: local | python 3.13.11 | RAM 29.7 GiB | CPUs 20
+GPU 0: NVIDIA GeForce RTX 3050 6GB Laptop GPU | 6.0 GiB total, 5.04 GiB free | cc 8.6 | native bf16: True
+  try int8                 weights ~3.7 GiB, batch sizes [2, 1]
+  try nf4                  weights ~2.8 GiB, batch sizes [2, 1]
+  skipped (cannot fit): bf16-full
+2026-12-10 20:07:48,488 INFO Hugging Face cache: set by user -> D:\AI_Models\huggingface
+2026-12-10 20:07:48,489 INFO loading pinned page images (hash-checked)...
+2026-12-10 20:08:07,394 INFO loading vidore/colpali-v1.3-hf@133a9eb0 as int8 ...
+2026-12-10 20:08:46,800 INFO selected int8 with page batch size 2
+2026-12-10 20:08:46,801 INFO run_class=dev_quantized; deviations: ['int8 quantization (bitsandbytes) instead of full precision; embeddings differ from the reference, results are dev-only', "page batch size 2 instead of the protocol's 4 (limited by free memory)", "subset 'smoke' instead of 'full'; must be labelled as such"]
+2026-12-10 20:09:15,090 INFO sanity only (official metric = RE-06): {'ndcg@5': 1.0, 'recall@5': 1.0, 'n_queries': 3}
+2026-12-10 20:09:15,091 INFO wrote E:\HCMUS\Third Year\HK1\CS419 - IR\seminar\cs419-seminar\docs\results\rankings_colpali_smoke.json and E:\HCMUS\Third Year\HK1\CS419 - IR\seminar\cs419-seminar\docs\results\run_metadata_colpali_smoke.json

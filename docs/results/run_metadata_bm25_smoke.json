@@ -1,0 +1,143 @@
+{
+  "system": "bm25",
+  "subset": "smoke",
+  "n_queries": 3,
+  "n_pages": 10,
+  "run_class": "dev_smoke",
+  "deviations_from_protocol": [
+    "subset 'smoke' instead of 'full'; must be labelled as such"
+  ],
+  "started_utc": "2026-12-10T13:07:36+00:00",
+  "notebook_version": null,
+  "git": {
+    "commit": "a6f490707bd636c64098d0829ce5ba8f71b0bfd4",
+    "dirty": true
+  },
+  "manifest": {
+    "version": "1.0.0",
+    "dataset_revision": "a2f2f358463b03b84506849460ab5094a358526c",
+    "dataset_file_sha256": "2b690d4b00123ca92700c84ef6ac091f4f10473b3b90c5551e0ad897db98d7cd",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "local",
+    "kaggle_kernel_run_type": null,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.11",
+    "cpu_count": 20,
+    "ram_gib": 29.7,
+    "disk_free_gib_at_cache": 23.7,
+    "torch": "2.11.0+cu128",
+    "cuda_runtime": "12.8",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "total_gib": 6.0,
+        "free_gib": 5.04,
+        "compute_capability": [
+          8,
+          6
+        ],
+        "bf16_native": true
+      }
+    ],
+    "libs": {
+      "torch": "2.11.0+cu128",
+      "transformers": "5.27.0",
+      "accelerate": "1.16.0",
+      "bitsandbytes": "0.50.2",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.5.5",
+      "pyarrow": "26.0.1",
+      "huggingface_hub": "2.6.0",
+      "psutil": "7.2.2"
+    }
+  },
+  "ocr": {
+    "engine": "tesseract v5.5.3.20260724",
+    "pytesseract": "0.3.13",
+    "config": "--oem 1 --psm 3",
+    "lang": "eng",
+    "sequential": true,
+    "fresh_pages": 0,
+    "cache_hit_pages": 10,
+    "cache_file": "docs/results/ocr_text_tesseract.json",
+    "min_tokens_for_success": 20,
+    "extraction_failures": []
+  },
+  "bm25": {
+    "library": "rank_bm25",
+    "version": "0.2.2",
+    "class": "BM25Okapi",
+    "k1": 1.5,
+    "b": 0.75,
+    "epsilon": 0.25,
+    "tokenizer": "[^\\W_]+ on lower-cased text",
+    "unit": "whole page",
+    "corpus_size": 10,
+    "average_idf": 1.7293785828272066,
+    "terms_with_negative_raw_idf": 9,
+    "negative_idf_handling": "rank_bm25 replaces idf<0 by epsilon * average_idf"
+  },
+  "timing": {
+    "indexing": {
+      "ocr_seconds_total": null,
+      "ocr_seconds_per_page": null,
+      "ocr_repetitions": 1,
+      "ocr_timing_valid": false,
+      "tokenize_and_build_seconds": {
+        "n": 3,
+        "mean": 0.007799433332972209,
+        "std": 0.003141187898772328,
+        "median": 0.00659540000015113,
+        "p95": 0.012104599999474885,
+        "min": 0.004698299999290612,
+        "max": 0.012104599999474885
+      },
+      "tokenize_and_build_repetitions": 3,
+      "per_page_seconds_total": null,
+      "boundary": "page images in memory -> OCR text -> tokens -> BM25 index (model/data loading excluded)"
+    },
+    "query": {
+      "n_measurements": 15,
+      "passes": 5,
+      "batch_size": 1,
+      "seconds": {
+        "n": 15,
+        "mean": 0.00030105999988639575,
+        "std": 0.0001461503920256611,
+        "median": 0.00033209999946848257,
+        "p95": 0.0004900000003544847,
+        "min": 0.00010409999958937988,
+        "max": 0.0004900000003544847
+      },
+      "boundary": "query string -> complete ranking of the pool (tokenize + score + sort)"
+    },
+    "device": "cpu"
+  },
+  "index_size_bytes": {
+    "ocr_text_utf8": 19781,
+    "bm25_pickle": 34965
+  },
+  "ties": {
+    "queries_with_gold_tied": 0,
+    "query_ids": []
+  },
+  "gold_ranks": {
+    "q001": 1,
+    "q003": 1,
+    "q005": 1
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 1.0,
+    "recall@5": 1.0,
+    "n_queries": 3
+  },
+  "outputs": {
+    "rankings": "docs/results/rankings_bm25_smoke.json",
+    "log": "docs/results/logs/bm25_smoke_run.txt"
+  }
+}

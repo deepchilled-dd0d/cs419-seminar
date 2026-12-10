@@ -1,0 +1,171 @@
+{
+  "system": "bm25",
+  "subset": "full",
+  "n_queries": 25,
+  "n_pages": 100,
+  "run_class": "official",
+  "deviations_from_protocol": [],
+  "started_utc": "2026-12-10T13:07:25+00:00",
+  "notebook_version": null,
+  "git": {
+    "commit": "a6f490707bd636c64098d0829ce5ba8f71b0bfd4",
+    "dirty": true
+  },
+  "manifest": {
+    "version": "1.0.0",
+    "dataset_revision": "a2f2f358463b03b84506849460ab5094a358526c",
+    "dataset_file_sha256": "2b690d4b00123ca92700c84ef6ac091f4f10473b3b90c5551e0ad897db98d7cd",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "local",
+    "kaggle_kernel_run_type": null,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.11",
+    "cpu_count": 20,
+    "ram_gib": 29.7,
+    "disk_free_gib_at_cache": 23.7,
+    "torch": "2.11.0+cu128",
+    "cuda_runtime": "12.8",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "total_gib": 6.0,
+        "free_gib": 5.04,
+        "compute_capability": [
+          8,
+          6
+        ],
+        "bf16_native": true
+      }
+    ],
+    "libs": {
+      "torch": "2.11.0+cu128",
+      "transformers": "5.27.0",
+      "accelerate": "1.16.0",
+      "bitsandbytes": "0.50.2",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.5.5",
+      "pyarrow": "26.0.1",
+      "huggingface_hub": "2.6.0",
+      "psutil": "7.2.2"
+    }
+  },
+  "ocr": {
+    "engine": "tesseract v5.5.3.20260724",
+    "pytesseract": "0.3.13",
+    "config": "--oem 1 --psm 3",
+    "lang": "eng",
+    "sequential": true,
+    "fresh_pages": 100,
+    "cache_hit_pages": 0,
+    "cache_file": "docs/results/ocr_text_tesseract.json",
+    "min_tokens_for_success": 20,
+    "extraction_failures": []
+  },
+  "bm25": {
+    "library": "rank_bm25",
+    "version": "0.2.2",
+    "class": "BM25Okapi",
+    "k1": 1.5,
+    "b": 0.75,
+    "epsilon": 0.25,
+    "tokenizer": "[^\\W_]+ on lower-cased text",
+    "unit": "whole page",
+    "corpus_size": 100,
+    "average_idf": 3.817513993303879,
+    "terms_with_negative_raw_idf": 14,
+    "negative_idf_handling": "rank_bm25 replaces idf<0 by epsilon * average_idf"
+  },
+  "timing": {
+    "indexing": {
+      "ocr_seconds_total": 127.00718660000166,
+      "ocr_seconds_per_page": {
+        "n": 100,
+        "mean": 1.2700718660000165,
+        "std": 0.5260641506430088,
+        "median": 1.1931733999999778,
+        "p95": 2.0368423999998413,
+        "min": 0.47003489999951853,
+        "max": 4.260080299999572
+      },
+      "ocr_repetitions": 1,
+      "ocr_timing_valid": true,
+      "tokenize_and_build_seconds": {
+        "n": 3,
+        "mean": 0.026790366666621896,
+        "std": 0.010452812222342386,
+        "median": 0.023930399999699148,
+        "p95": 0.040780500000437314,
+        "min": 0.01566019999972923,
+        "max": 0.040780500000437314
+      },
+      "tokenize_and_build_repetitions": 3,
+      "per_page_seconds_total": 1.270479671000021,
+      "boundary": "page images in memory -> OCR text -> tokens -> BM25 index (model/data loading excluded)"
+    },
+    "query": {
+      "n_measurements": 125,
+      "passes": 5,
+      "batch_size": 1,
+      "seconds": {
+        "n": 125,
+        "mean": 0.0009030135999710182,
+        "std": 0.0036469677152267347,
+        "median": 0.000541499999599182,
+        "p95": 0.0012200000001030276,
+        "min": 0.00018600000021251617,
+        "max": 0.04137670000000071
+      },
+      "boundary": "query string -> complete ranking of the pool (tokenize + score + sort)"
+    },
+    "device": "cpu"
+  },
+  "index_size_bytes": {
+    "ocr_text_utf8": 187057,
+    "bm25_pickle": 247271
+  },
+  "ties": {
+    "queries_with_gold_tied": 0,
+    "query_ids": []
+  },
+  "gold_ranks": {
+    "q001": 1,
+    "q002": 1,
+    "q003": 1,
+    "q004": 1,
+    "q005": 1,
+    "q006": 1,
+    "q007": 1,
+    "q008": 80,
+    "q009": 1,
+    "q010": 1,
+    "q011": 1,
+    "q012": 34,
+    "q013": 1,
+    "q014": 1,
+    "q015": 1,
+    "q016": 1,
+    "q017": 1,
+    "q018": 1,
+    "q019": 1,
+    "q020": 1,
+    "q021": 1,
+    "q022": 1,
+    "q023": 1,
+    "q024": 1,
+    "q025": 1
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 0.92,
+    "recall@5": 0.92,
+    "n_queries": 25
+  },
+  "outputs": {
+    "rankings": "docs/results/rankings_bm25.json",
+    "log": "docs/results/logs/bm25_run.txt"
+  }
+}

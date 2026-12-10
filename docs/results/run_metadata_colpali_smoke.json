@@ -1,0 +1,197 @@
+{
+  "system": "colpali",
+  "subset": "smoke",
+  "n_queries": 3,
+  "n_pages": 10,
+  "run_class": "dev_quantized",
+  "deviations_from_protocol": [
+    "int8 quantization (bitsandbytes) instead of full precision; embeddings differ from the reference, results are dev-only",
+    "page batch size 2 instead of the protocol's 4 (limited by free memory)",
+    "subset 'smoke' instead of 'full'; must be labelled as such"
+  ],
+  "started_utc": "2026-12-10T13:09:14+00:00",
+  "notebook_version": null,
+  "git": {
+    "commit": "a6f490707bd636c64098d0829ce5ba8f71b0bfd4",
+    "dirty": true
+  },
+  "manifest": {
+    "version": "1.0.0",
+    "dataset_revision": "a2f2f358463b03b84506849460ab5094a358526c",
+    "dataset_file_sha256": "2b690d4b00123ca92700c84ef6ac091f4f10473b3b90c5551e0ad897db98d7cd",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "local",
+    "kaggle_kernel_run_type": null,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.11",
+    "cpu_count": 20,
+    "ram_gib": 29.7,
+    "disk_free_gib_at_cache": 23.7,
+    "torch": "2.11.0+cu128",
+    "cuda_runtime": "12.8",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "total_gib": 6.0,
+        "free_gib": 5.04,
+        "compute_capability": [
+          8,
+          6
+        ],
+        "bf16_native": true
+      }
+    ],
+    "libs": {
+      "torch": "2.11.0+cu128",
+      "transformers": "5.27.0",
+      "accelerate": "1.16.0",
+      "bitsandbytes": "0.50.2",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.5.5",
+      "pyarrow": "26.0.1",
+      "huggingface_hub": "2.6.0",
+      "psutil": "7.2.2"
+    }
+  },
+  "model": {
+    "checkpoint": "vidore/colpali-v1.3-hf",
+    "revision": "133a9eb02947310513f52f8f0d39d622e0eab8dc",
+    "query_prefix": "Query: ",
+    "prefix_check_decoded": "<bos>Query: probe<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>\n",
+    "config": "int8",
+    "quantization": "int8",
+    "dtype": "bf16",
+    "compute_dtype": "bf16",
+    "device": "cuda:0",
+    "page_batch_size": 2,
+    "protocol_batch_size": 4,
+    "model_load_seconds_excluded_from_timing": 52.4179979999999,
+    "transformers": "5.27.0",
+    "torch": "2.11.0+cu128",
+    "use_hub_kernels_env": "NO"
+  },
+  "config_selection": {
+    "attempts": [
+      {
+        "config": "int8",
+        "batch_size": 2,
+        "outcome": "ok"
+      }
+    ],
+    "hf_cache": {
+      "hf_home": "D:\\AI_Models\\huggingface",
+      "reason": "set by user"
+    },
+    "plan_skipped": [
+      "bf16-full"
+    ]
+  },
+  "timing": {
+    "indexing": {
+      "repetitions": 3,
+      "warmup_pages": 4,
+      "total_seconds": {
+        "n": 3,
+        "mean": 7.376325566666613,
+        "std": 0.40236800481776247,
+        "median": 7.6115630000003875,
+        "p95": 7.707424499998524,
+        "min": 6.809989200000928,
+        "max": 7.707424499998524
+      },
+      "per_page_seconds_mean": 0.7376325566666613,
+      "boundary": "decoded page images -> processor + forward pass -> embeddings on device (model load and JPEG decode excluded)",
+      "peak_gpu_memory_per_repetition": [
+        {
+          "max_allocated_gib": 4.216,
+          "max_reserved_gib": 4.471
+        },
+        {
+          "max_allocated_gib": 4.218,
+          "max_reserved_gib": 4.471
+        },
+        {
+          "max_allocated_gib": 4.223,
+          "max_reserved_gib": 4.471
+        }
+      ],
+      "embedding_drift_between_repetitions_max_abs": 0.0
+    },
+    "query": {
+      "passes": 5,
+      "warmup_queries": 3,
+      "batch_size": 1,
+      "n_measurements": 15,
+      "encode_seconds": {
+        "n": 15,
+        "mean": 0.11921412666670221,
+        "std": 0.006954503188067882,
+        "median": 0.11838959999840881,
+        "p95": 0.1343151000000944,
+        "min": 0.1102881000006164,
+        "max": 0.1343151000000944
+      },
+      "score_seconds": {
+        "n": 15,
+        "mean": 0.00032093999992260556,
+        "std": 8.013432733888498e-05,
+        "median": 0.00029549999999289867,
+        "p95": 0.0005903000001126202,
+        "min": 0.00025970000024244655,
+        "max": 0.0005903000001126202
+      },
+      "total_seconds": {
+        "n": 15,
+        "mean": 0.11953506666662482,
+        "std": 0.006963031802217365,
+        "median": 0.11868509999840171,
+        "p95": 0.13458910000008473,
+        "min": 0.11056959999950777,
+        "max": 0.13458910000008473
+      },
+      "peak_gpu_memory": {
+        "max_allocated_gib": 3.7,
+        "max_reserved_gib": 4.471
+      },
+      "queries_whose_ranking_changed_between_passes": 0,
+      "boundary": "query string -> encode -> MaxSim over the pool -> sorted ranking"
+    }
+  },
+  "index_size": {
+    "vectors_per_page": 1030,
+    "dimension": 128,
+    "dtype": "torch.bfloat16",
+    "in_memory_bytes": 2636800,
+    "on_disk_bytes": 2638461,
+    "kib_per_page": 257.5,
+    "paper_kib_per_page": 257.5,
+    "file": "src/artifacts/colpali_index_smoke.pt"
+  },
+  "maxsim_crosscheck_vs_processor_score_retrieval": {
+    "max_relative_difference": 0.00171801692340523,
+    "queries_checked": 2
+  },
+  "ties": {
+    "queries_with_gold_tied": 0,
+    "query_ids": []
+  },
+  "gold_ranks": {
+    "q001": 1,
+    "q003": 1,
+    "q005": 1
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 1.0,
+    "recall@5": 1.0,
+    "n_queries": 3
+  },
+  "outputs": {
+    "rankings": "docs/results/rankings_colpali_smoke.json",
+    "log": "docs/results/logs/colpali_smoke_run.txt"
+  }
+}

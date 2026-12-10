@@ -1,0 +1,5 @@
+2026-12-10 20:07:34,818 INFO BM25 run: subset=smoke (3 queries, 10 pages) on local
+2026-12-10 20:07:34,819 INFO loading pinned page images (hash-checked)...
+2026-12-10 20:07:36,605 INFO OCR done: 0 fresh pages, 10 from cache (tesseract v5.5.3.20260724)
+2026-12-10 20:07:36,988 INFO sanity only (official metric = RE-06): {'ndcg@5': 1.0, 'recall@5': 1.0, 'n_queries': 3}
+2026-12-10 20:07:36,989 INFO wrote E:\HCMUS\Third Year\HK1\CS419 - IR\seminar\cs419-seminar\docs\results\rankings_bm25_smoke.json and E:\HCMUS\Third Year\HK1\CS419 - IR\seminar\cs419-seminar\docs\results\run_metadata_bm25_smoke.json

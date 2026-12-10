@@ -186,13 +186,22 @@ def hand_check(manifest, rankings_by_system, expected):
     return out
 
 
-# Values worked out by hand from the raw rankings (see "Hand-checked rankings" in comparison.md).
+# Values worked out by hand from the raw rankings (see "Hand-checked rankings" in comparison.md), per subset.
 # (system, query) -> (gold rank, nDCG@5, Recall@5)
 HAND_CHECKED = {
-    ("colpali", "q008"): (4, 0.4307, 1.0),   # 1 / log2(5)
-    ("bm25", "q008"): (91, 0.0, 0.0),
-    ("bm25", "q012"): (34, 0.0, 0.0),
-    ("bm25", "q001"): (1, 1.0, 1.0),
+    "full": {
+        ("colpali", "q008"): (4, 0.4307, 1.0),       # 1 / log2(5)
+        ("bm25", "q008"): (91, 0.0, 0.0),
+        ("bm25", "q012"): (34, 0.0, 0.0),
+        ("bm25", "q001"): (1, 1.0, 1.0),
+    },
+    "paper_energy": {
+        ("colpali", "pe092"): (5, 0.3869, 1.0),      # 1 / log2(6), gold exactly at the cut-off
+        ("colpali", "pe090"): (14, 0.0, 0.0),
+        ("bm25_chunk", "pe006"): (4, 0.4307, 1.0),
+        ("bm25", "pe034"): (3, 0.5, 1.0),
+        ("bm25", "pe038"): (894, 0.0, 0.0),         # score 0, inside a tie of 165 zero-score pages
+    },
 }
 
 
@@ -412,8 +421,8 @@ def main(argv=None):
     print(f"rankings valid: {len(query_ids)} queries x {len(page_ids)} pages for {', '.join(systems)}")
 
     hand = []
-    if args.subset == "full":
-        hand = hand_check(manifest, rankings, {k: v for k, v in HAND_CHECKED.items() if k[0] in rankings})
+    if args.subset in HAND_CHECKED:
+        hand = hand_check(manifest, rankings, {k: v for k, v in HAND_CHECKED[args.subset].items() if k[0] in rankings})
         bad = [h for h in hand if not h["match"]]
         print(f"hand check: {len(hand) - len(bad)}/{len(hand)} real rankings agree with the values computed by hand")
         if bad:

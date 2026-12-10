@@ -98,7 +98,7 @@ exactly (manifest 1.1.0 only *appended* the `paper_energy` subset to 1.0.0).
 | Kaggle, Tesla T4, `full` (25 / 100), 10/12/2026 | ColPali auto-selected `fp16-full`, batch 4, no NaN, `official`; BM25 with Tesseract 5.3.4 `official`. Results in `docs/results/` |
 | Local, `paper_energy` (100 / 977), 11/12/2026, **dev only** | BM25 (both variants, Tesseract 5.5.3, 8 OCR workers): 977 pages OCR'd in 178 s, 2.25 chunks/page; ColPali forced to `nf4` on the 6 GB laptop GPU (int8 overflowed into shared memory there): 0.47 s/page, peak 3.4 GiB, MaxSim cross-check rel. diff 0.003; `evaluate_retrieval.py --subset paper_energy` runs and all checks pass. These numbers are not reported anywhere |
 | Both notebooks executed end to end (`smoke`) | OK |
-| **Not verified yet:** the official `paper_energy` run on Kaggle (T4) | run both notebooks once |
+| Kaggle, Tesla T4, `paper_energy` (100 / 977), 10/12/2026 (UTC) | ColPali `fp16-full`, batch 4, first attempt, no NaN, 0.31 s/page, peak 6.8 GiB; BM25 Tesseract 5.3.4 with 4 OCR workers, 0.84 s/page wall; all three runs `official`. Scored in `docs/results/metrics_paper_energy.json`, discussed in `docs/results/comparison.md` |
 
 Versions of the local verification: Python 3.13, torch 2.11.0+cu128, transformers 5.27.0, bitsandbytes 0.50.2, rank_bm25 0.2.2.
 

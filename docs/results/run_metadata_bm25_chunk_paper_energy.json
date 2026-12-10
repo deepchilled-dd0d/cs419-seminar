@@ -1,0 +1,378 @@
+{
+  "system": "bm25_chunk",
+  "subset": "paper_energy",
+  "n_queries": 100,
+  "n_pages": 977,
+  "run_class": "official",
+  "deviations_from_protocol": [
+    "4 OCR workers, each Tesseract limited to one thread: per-page OCR time is a single-thread latency under parallel load; indexing time is OCR wall time / pages"
+  ],
+  "started_utc": "2026-12-10T19:30:46+00:00",
+  "notebook_version": null,
+  "git": {
+    "commit": "5bdecf0738b0584a34f1d0040285bd45e6bf95a9",
+    "dirty": true
+  },
+  "manifest": {
+    "version": "1.1.0",
+    "dataset_revision": "a2f2f358463b03b84506849460ab5094a358526c",
+    "dataset_file_sha256": "2b690d4b00123ca92700c84ef6ac091f4f10473b3b90c5551e0ad897db98d7cd",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "kaggle",
+    "kaggle_kernel_run_type": "Interactive",
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "cpu_count": 4,
+    "ram_gib": 31.3,
+    "disk_free_gib_at_cache": 2512.9,
+    "torch": "2.11.0+cu130",
+    "cuda_runtime": "13.0",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      }
+    ],
+    "libs": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.1.3",
+      "pyarrow": "23.0.1",
+      "huggingface_hub": "1.33.0",
+      "psutil": "5.9.5"
+    }
+  },
+  "ocr": {
+    "engine": "tesseract 5.3.4",
+    "pytesseract": "0.3.13",
+    "config": "--oem 1 --psm 3",
+    "lang": "eng",
+    "workers": 4,
+    "fresh_pages": 977,
+    "cache_hit_pages": 0,
+    "cache_file": "docs/results/ocr_text_tesseract.json",
+    "min_tokens_for_success": 20,
+    "extraction_failures": [
+      {
+        "page_id": "194e13bd-e21e-4268-96f2-d17719d9432c_p0017",
+        "n_tokens": 8
+      },
+      {
+        "page_id": "194e13bd-e21e-4268-96f2-d17719d9432c_p0068",
+        "n_tokens": 13
+      },
+      {
+        "page_id": "1fb1a5b4-dc92-4b2c-a492-e645d641bd2b_p0001",
+        "n_tokens": 16
+      },
+      {
+        "page_id": "1fb1a5b4-dc92-4b2c-a492-e645d641bd2b_p0058",
+        "n_tokens": 5
+      },
+      {
+        "page_id": "1fb1a5b4-dc92-4b2c-a492-e645d641bd2b_p0097",
+        "n_tokens": 14
+      },
+      {
+        "page_id": "1fb1a5b4-dc92-4b2c-a492-e645d641bd2b_p0153",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "259ed437-1e56-472b-9a2e-620dc124aea3_p0200",
+        "n_tokens": 6
+      },
+      {
+        "page_id": "2c3fd04f-8d04-4638-be08-30d6959698d0_p0033",
+        "n_tokens": 13
+      },
+      {
+        "page_id": "2c3fd04f-8d04-4638-be08-30d6959698d0_p0043",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "3c1052da-262e-4231-b532-13a7798ae3a8_p0006",
+        "n_tokens": 4
+      },
+      {
+        "page_id": "4e0978ef-c1c9-4887-a451-31f9ad2b5002_p0002",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "54f79286-ae61-4973-924b-e3911f5ae5bc_p0002",
+        "n_tokens": 5
+      },
+      {
+        "page_id": "5b202385-dd1f-456d-a7dd-401fe78f2856_p0006",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "82487b47-fc1d-4bdd-9c00-3f7308ee4ea7_p0002",
+        "n_tokens": 3
+      },
+      {
+        "page_id": "82a7bccc-46b8-44b2-88fa-79aa3e909a42_p0008",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "88e0e72a-8ca0-4828-ad89-e4241bfa8096_p0110",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "9707cd2d-3e02-4a48-a5b5-b31040517606_p0190",
+        "n_tokens": 14
+      },
+      {
+        "page_id": "ac6c6d88-1148-440f-a28a-29dab2703d76_p0022",
+        "n_tokens": 8
+      },
+      {
+        "page_id": "b37f86f0-3706-4e3e-90e9-31be43a475d8_p0022",
+        "n_tokens": 19
+      },
+      {
+        "page_id": "d21725c4-40e5-4ac5-81a9-8e094d8e1691_p0009",
+        "n_tokens": 18
+      },
+      {
+        "page_id": "d2aed42e-f707-4790-8fc1-a82a34564599_p0001",
+        "n_tokens": 13
+      },
+      {
+        "page_id": "d65eee21-2c65-4e58-95cd-54ce7aa890a1_p0012",
+        "n_tokens": 8
+      },
+      {
+        "page_id": "d65eee21-2c65-4e58-95cd-54ce7aa890a1_p0062",
+        "n_tokens": 9
+      },
+      {
+        "page_id": "d65eee21-2c65-4e58-95cd-54ce7aa890a1_p0092",
+        "n_tokens": 10
+      },
+      {
+        "page_id": "d674bc51-708b-4305-a4f4-4ead6f6ed842_p0292",
+        "n_tokens": 18
+      },
+      {
+        "page_id": "d674bc51-708b-4305-a4f4-4ead6f6ed842_p0804",
+        "n_tokens": 0
+      }
+    ]
+  },
+  "bm25": {
+    "library": "rank_bm25",
+    "version": "0.2.2",
+    "class": "BM25Okapi",
+    "k1": 1.5,
+    "b": 0.75,
+    "epsilon": 0.25,
+    "tokenizer": "[^\\W_]+ on lower-cased text",
+    "unit": "chunk (<= 1200 chars), page = max over chunks",
+    "corpus_size": 2201,
+    "average_idf": 6.600748226350783,
+    "terms_with_negative_raw_idf": 7,
+    "negative_idf_handling": "rank_bm25 replaces idf<0 by epsilon * average_idf"
+  },
+  "chunking": {
+    "max_chars": 1200,
+    "unit": "paragraph-aligned greedy chunks (paragraphs = blank-line separated blocks of the Tesseract output)",
+    "page_score": "max over the page's chunk scores",
+    "total_chunks": 2201,
+    "chunks_per_page_mean": 2.2528147389969293,
+    "chunks_per_page_max": 6,
+    "paper_chunks_per_page": 2.1
+  },
+  "timing": {
+    "indexing": {
+      "ocr_seconds_total": 3271.5044165010013,
+      "ocr_wall_seconds": 824.631503048,
+      "ocr_workers": 4,
+      "ocr_seconds_per_page": {
+        "n": 977,
+        "mean": 3.348520385364382,
+        "std": 1.5722148188594909,
+        "median": 3.133715653999957,
+        "p95": 5.94344138200006,
+        "min": 0.46693001599999207,
+        "max": 16.808936185999983
+      },
+      "ocr_wall_seconds_per_page": 0.8440445271729785,
+      "ocr_repetitions": 1,
+      "ocr_timing_valid": true,
+      "tokenize_and_build_seconds": {
+        "n": 3,
+        "mean": 0.21115040100001656,
+        "std": 0.004565169157330823,
+        "median": 0.21265728200000922,
+        "p95": 0.21583370000007562,
+        "min": 0.2049602209999648,
+        "max": 0.21583370000007562
+      },
+      "tokenize_and_build_repetitions": 3,
+      "per_page_seconds_total": 0.8442543124554759,
+      "boundary": "encoded page bytes -> decode (untimed) -> OCR text -> tokens -> BM25 index; OCR is shared by both BM25 variants (model/data loading excluded)"
+    },
+    "query": {
+      "n_measurements": 500,
+      "passes": 5,
+      "batch_size": 1,
+      "seconds": {
+        "n": 500,
+        "mean": 0.008443235666000646,
+        "std": 0.0023696378068995224,
+        "median": 0.008135135999964405,
+        "p95": 0.012278287999833992,
+        "min": 0.003915529999972023,
+        "max": 0.018171081999980743
+      },
+      "boundary": "query string -> complete ranking of the pool (tokenize + score + page max + sort)"
+    },
+    "device": "cpu"
+  },
+  "index_size_bytes": {
+    "ocr_text_utf8": 1832552,
+    "bm25_pickle": 2224264
+  },
+  "ties": {
+    "queries_with_gold_tied": 1,
+    "query_ids": [
+      "pe038"
+    ]
+  },
+  "gold_ranks": {
+    "pe001": 1,
+    "pe002": 1,
+    "pe003": 1,
+    "pe004": 2,
+    "pe005": 1,
+    "pe006": 4,
+    "pe007": 18,
+    "pe008": 1,
+    "pe009": 2,
+    "pe010": 1,
+    "pe011": 1,
+    "pe012": 1,
+    "pe013": 1,
+    "pe014": 1,
+    "pe015": 1,
+    "pe016": 1,
+    "pe017": 1,
+    "pe018": 1,
+    "pe019": 1,
+    "pe020": 541,
+    "pe021": 1,
+    "pe022": 1,
+    "pe023": 1,
+    "pe024": 1,
+    "pe025": 1,
+    "pe026": 1,
+    "pe027": 1,
+    "pe028": 1,
+    "pe029": 1,
+    "pe030": 1,
+    "pe031": 1,
+    "pe032": 1,
+    "pe033": 1,
+    "pe034": 5,
+    "pe035": 1,
+    "pe036": 1,
+    "pe037": 1,
+    "pe038": 894,
+    "pe039": 1,
+    "pe040": 1,
+    "pe041": 1,
+    "pe042": 1,
+    "pe043": 1,
+    "pe044": 1,
+    "pe045": 1,
+    "pe046": 1,
+    "pe047": 1,
+    "pe048": 1,
+    "pe049": 13,
+    "pe050": 92,
+    "pe051": 1,
+    "pe052": 1,
+    "pe053": 1,
+    "pe054": 7,
+    "pe055": 1,
+    "pe056": 1,
+    "pe057": 1,
+    "pe058": 1,
+    "pe059": 3,
+    "pe060": 1,
+    "pe061": 1,
+    "pe062": 1,
+    "pe063": 1,
+    "pe064": 1,
+    "pe065": 16,
+    "pe066": 1,
+    "pe067": 1,
+    "pe068": 1,
+    "pe069": 8,
+    "pe070": 1,
+    "pe071": 2,
+    "pe072": 1,
+    "pe073": 1,
+    "pe074": 1,
+    "pe075": 1,
+    "pe076": 1,
+    "pe077": 1,
+    "pe078": 1,
+    "pe079": 1,
+    "pe080": 1,
+    "pe081": 6,
+    "pe082": 1,
+    "pe083": 1,
+    "pe084": 1,
+    "pe085": 1,
+    "pe086": 1,
+    "pe087": 1,
+    "pe088": 1,
+    "pe089": 2,
+    "pe090": 794,
+    "pe091": 4,
+    "pe092": 5,
+    "pe093": 2,
+    "pe094": 1,
+    "pe095": 1,
+    "pe096": 1,
+    "pe097": 1,
+    "pe098": 1,
+    "pe099": 1,
+    "pe100": 1
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 0.8529,
+    "recall@5": 0.9,
+    "n_queries": 100
+  },
+  "outputs": {
+    "rankings": "docs/results/rankings_bm25_chunk_paper_energy.json",
+    "log": "docs/results/logs/bm25_paper_energy_run.txt"
+  }
+}

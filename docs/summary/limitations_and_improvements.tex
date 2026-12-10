@@ -3,12 +3,24 @@
 \usepackage[margin=1in]{geometry}
 \usepackage[hidelinks]{hyperref}
 
-\title{ColPali Limitations and Possible Improvements}
+\title{ColPali Limitations and Possible Improvements\\[0.2em]\large RE-07 Retrieval Failure Analysis}
 \author{Nhi}
 \date{}
 
 \begin{document}
 \maketitle
+
+\section{Team results on ViDoRe Energy}
+
+On the frozen 100-page pool, BM25 scored 0.9200 nDCG@5 and 0.92 Recall@5. ColPali v1.3 reached 0.9772 and 1.00. Both systems returned the labelled page in the top five for 23 of 25 queries. Only ColPali succeeded for the other two. ColPali placed 24 labelled pages first and one fourth, giving a Recall@5 Wilson 95\% interval of $[0.867,1.000]$. ColPali's nDCG@5 advantage was 0.0572 with paired bootstrap 95\% interval $[0,0.1545]$.
+
+\begin{itemize}
+    \item \textbf{q008, sideways emissions table.} BM25 ranked the labelled page 91st and ColPali ranked it fourth. The archived OCR produced 181 tokens with zero query-token overlap. Seventeen pages, including the labelled page, shared the score of zero, so the page-ID rule determined its position within the tie. The table is sideways in the source JPEG and names CO$_2$, CH$_4$, and N$_2$O. The question refers to \emph{the table} without identifying it, and the manifest's seven-gas answer extends beyond the three visible in the table. Three competing pages with emissions text, composition tables, or a mobility chart outranked the labelled page in ColPali.
+    \item \textbf{q012, directory layout.} BM25 ranked the labelled page 34th and ColPali ranked it first. The original page aligns \emph{Twardy, L.} with the Polish Power Grid Company and a Warsaw, Poland address. OCR recovered the surname and country but grouped the names separately from the addresses. The surname was the only exact query token in the OCR. BM25's highest-ranked page covers plastic pollution. The layout explains how readers can associate the person with the country. Identifying which features drove ColPali's first rank requires further attribution.
+    \item \textbf{q001, preserved chart annotation.} Both systems ranked the OPEC page first. Its chart note states the 2014--2023 average of 2.8 million barrels per day. OCR retained the date range and value, giving BM25 relevant text on a visually rich page.
+\end{itemize}
+
+The page IDs, original images, and competing results are documented in \path{docs/results/error_analysis.md}. Rebuilding BM25 from the saved OCR cache reproduced all 25 rankings. Evaluation used the frozen page labels throughout.
 
 \section{Published evidence}
 
@@ -17,22 +29,25 @@ On the original ten-task ViDoRe benchmark, ColPali averaged 81.3 nDCG@5, compare
 \section{Limits of the method and benchmark}
 
 \begin{itemize}
-    \item \textbf{Index storage and query cost.} The uncompressed reference representation uses 1,030 vectors of dimension 128. At two bytes per component, this is 263,680 bytes (257.5~KiB) per page before index overhead. Query encoding takes about 30~ms for a 15-token query, and exhaustive MaxSim scoring adds work as the candidate pool grows. The paper measures online performance in a small-corpus setting (\S5.2, p.~8 and Appendix~B.3, p.~18).
-    \item \textbf{Indexing comparison.} ColPali took 0.39~s/page versus 7.22~s/page for the complete Unstructured pipeline with captioning on an NVIDIA L4 setup. Layout detection, OCR, and captioning account for almost all of that baseline's time. A simple text extraction plus BM25 baseline has a different ingestion cost (Appendix~B.4, pp.~18--19, Table~5).
-    \item \textbf{Coverage and labels.} ViDoRe evaluates English and French on 210--1,600 candidate pages per task. Academic tasks repurpose question-answering data and use the associated page as the gold page. Practical tasks use machine-generated queries filtered by human annotators. Other pages may also contain adequate evidence, so an unlabelled hit merits inspection. The benchmark measures page ranking (\S3.1, p.~4 and Appendix~A, pp.~16--17).
-    \item \textbf{Visual resolution.} The 224-resolution variant scored 56.5 nDCG@5, compared with 81.3 for the 448-resolution reference. This aggregate difference motivates inspecting small labels and dense layouts. Individual causes require query-level evidence (\S6, p.~9 and Table~7, p.~21).
+    \item \textbf{Index and query cost.} The raw float16 embeddings use 257.5~KiB per page (1,030 vectors of 128 values). Query encoding takes about 30~ms for 15 tokens. Exhaustive MaxSim adds work as the candidate pool grows (\S5.2 and Appendix~B.3).
+    \item \textbf{Indexing.} On an NVIDIA L4 setup, ColPali took 0.39~s/page versus 7.22~s/page for Unstructured with layout detection, OCR, and captioning (Appendix~B.4, Table~5).
+    \item \textbf{Coverage and labels.} ViDoRe covers English and French with 210--1,600 candidates per task. Practical queries are generated and human-filtered. Unlabelled pages can also contain relevant evidence (\S3.1 and Appendix~A).
+    \item \textbf{Resolution.} Reducing the input from 448 to 224 pixels per side lowered average nDCG@5 from 81.3 to 56.5 (\S6 and Table~7). Individual causes require query-level evidence.
 \end{itemize}
 
-\section{Interpretation of the planned comparison}
+\section{Scope and resource trade-offs}
 
-The Kaggle experiment uses the same fixed candidates, queries, and relevance labels for both systems. Its small sample makes the results sensitive to which distractors are selected and how many queries require visual or layout cues. Any observed gap combines the effect of the ColPali checkpoint and MaxSim with the quality of the text available to BM25. Inspect extracted text, the gold page, and the top retrieved pages before attributing a miss to image resolution, term matching, layout, or incomplete labels. Record timing boundaries and hardware conditions before comparing resource use.
+The experiment covers 25 English queries from one Energy subset. The authors' Energy task uses about 1,000 candidates and their OCR baseline ranks chunks from Unstructured. The team ranks 100 pages with Tesseract and whole-page BM25 or the later ColPali v1.3 checkpoint. Single-page labels and underspecified queries can affect the ordering of plausible alternatives. The metrics measure access to the labelled page.
+
+BM25's CPU session measured 2.46~s/page for OCR and 0.56~ms mean query latency. ColPali's separate T4 session measured 0.355~s/page to index and 30.0~ms mean query latency, with 6.34~GiB peak allocated GPU memory while indexing. A paired rerun would support a same-session comparison. The serialized ColPali index occupied 26,369,654 bytes, about $61\times$ the 434,812 bytes for the serialized BM25 index plus OCR text.
 
 \section{Proposed follow-up tests}
 
 \begin{enumerate}
-    \item \textbf{OCR audit.} When a gold page is missed by BM25, check whether the extracted text contains the evidence. If extraction is the likely cause, rerun BM25 with improved OCR on the same pages and compare the recovered ranks and added indexing cost.
+    \item \textbf{Orientation-aware OCR.} Correct sideways regions before OCR and rerun BM25 on the frozen pool. Measure recovered labels, ranks, and indexing cost. Evaluate acronym expansion separately because the q008 source uses GHG and chemical formulas.
+    \item \textbf{Layout-aware text extraction.} Preserve aligned name and address blocks and test surname-aware matching on further directory queries. Compare each variant with the original baseline.
     \item \textbf{Token pooling.} Compare the reference index against pooling with a factor of three. The authors stored 66.7\% fewer vectors while retaining 97.8\% of their original retrieval performance on average. The text-dense Shift task degraded more, so record both overall and dense-text performance, alongside index bytes and query time (\S5.2 and Fig.~3, pp.~8--9).
-    \item \textbf{Candidate pool size.} Increase the number of distractor pages while keeping the labelled queries and gold pages fixed. Report quality and query scoring time at each size. This tests how sensitive the observed trade-off is to the candidate pool.
+    \item \textbf{Candidate pool and labels.} Add same-topic distractors in a separate run and retain the original labelled pages. Report metrics and scoring times by pool size and adjudicate plausible alternatives to study label coverage.
 \end{enumerate}
 
 \noindent\textbf{Source.} Faysse et al. (2025), \emph{ColPali: Efficient Document Retrieval with Vision Language Models}, ICLR 2025, \href{https://arxiv.org/abs/2407.01449v6}{arXiv:2407.01449v6}.

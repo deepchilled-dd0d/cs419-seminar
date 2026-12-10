@@ -21,6 +21,7 @@ import os
 import platform
 import shutil
 import string
+import subprocess
 import sys
 
 GIB = 1024 ** 3
@@ -110,6 +111,16 @@ def detect_environment(cache_dir=None):
         disk_free = round(shutil.disk_usage(probe_path).free / GIB, 1)
     except OSError:
         disk_free = None
+    driver_version = None
+    if gpus:
+        try:
+            output = subprocess.check_output(
+                ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+                text=True, stderr=subprocess.DEVNULL, timeout=5,
+            )
+            driver_version = next((line.strip() for line in output.splitlines() if line.strip()), None)
+        except (OSError, subprocess.SubprocessError):
+            pass
     return {
         "platform": detect_platform(),
         "kaggle_kernel_run_type": os.environ.get("KAGGLE_KERNEL_RUN_TYPE"),
@@ -120,6 +131,7 @@ def detect_environment(cache_dir=None):
         "disk_free_gib_at_cache": disk_free,
         "torch": torch_version,
         "cuda_runtime": cuda_version,
+        "cuda_driver_version": driver_version,
         "gpus": gpus,
         "libs": _lib_versions(),
     }

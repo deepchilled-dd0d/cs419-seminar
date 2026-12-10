@@ -14,6 +14,7 @@ import math
 import statistics
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -90,7 +91,10 @@ def load_page_images(manifest, pages, parquet_path=None):
     import pyarrow.parquet as pq
     from PIL import Image
 
-    parquet_path = parquet_path or fetch_parquet(manifest)
+    if parquet_path is None:
+        parquet_path = fetch_parquet(manifest)
+    elif sha256_file(parquet_path) != manifest["dataset"]["file_sha256"]:
+        raise ValueError("local Parquet SHA-256 does not match the manifest")
     column = pq.ParquetFile(parquet_path).read(columns=["image"]).column("image")
     images = {}
     for p in pages:
@@ -104,14 +108,13 @@ def load_page_images(manifest, pages, parquet_path=None):
 
 # ------------------------------------------------------------------------------ rankings
 def rank_pages(scores):
-    """Protocol ranking convention: score descending, ties broken by page_id ascending.
-
-    ``scores`` maps ``page_id -> float``. NaN scores are rejected (invalid run).
-    """
-    for pid, s in scores.items():
-        if s is None or (isinstance(s, float) and math.isnan(s)):
-            raise ValueError(f"NaN/None score for page {pid}")
-    return sorted(((pid, float(s)) for pid, s in scores.items()), key=lambda t: (-t[1], t[0]))
+    """Rank finite page scores descending and break ties by page_id ascending."""
+    ranked = []
+    for pid, score in scores.items():
+        if score is None or not math.isfinite(float(score)):
+            raise ValueError(f"non-finite score for page {pid}")
+        ranked.append((pid, float(score)))
+    return sorted(ranked, key=lambda t: (-t[1], t[0]))
 
 
 def rankings_to_json(rankings):
@@ -218,14 +221,17 @@ def summarize(values):
 
 
 # ------------------------------------------------------------------------------ outputs
-def result_paths(system, subset, out_dir=None):
-    """Protocol file names; non-full subsets get a suffix so they never overwrite official files."""
+def result_paths(system, subset, out_dir=None, *, run_class=None):
+    """Keep official paths stable and isolate diagnostic full-pool runs."""
     out = Path(out_dir) if out_dir else RESULTS_DIR
     suffix = "" if subset == "full" else f"_{subset}"
+    if subset == "full" and run_class not in (None, "official"):
+        suffix = f"_full_{run_class}"
     return {
         "rankings": out / f"rankings_{system}{suffix}.json",
         "metadata": out / f"run_metadata_{system}{suffix}.json",
         "log": out / "logs" / f"{system}{suffix}_run.txt",   # not .log: the repo .gitignore ignores *.log
+        "artifact_name": f"colpali_index{suffix or '_full'}.pt",
     }
 
 
@@ -240,20 +246,37 @@ def rel_path(path):
 def write_json(path, obj):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    payload = (json.dumps(obj, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+    staging = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+            staging = Path(temporary.name)
+            temporary.write(payload)
+        staging.replace(path)
+    finally:
+        if staging is not None:
+            staging.unlink(missing_ok=True)
+    return hashlib.sha256(payload).hexdigest()
 
 
-def setup_logger(log_path, name):
+def setup_logger(log_path, name, *, startup_messages=()):
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
     logger.propagate = False          # avoid duplicate lines through the root logger
-    logger.handlers.clear()
+    for handler in logger.handlers[:]:
+        logger.removeHandler(handler)
+        handler.close()
     fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
-    for h in (logging.FileHandler(log_path, mode="w", encoding="utf-8"), logging.StreamHandler(sys.stdout)):
-        h.setFormatter(fmt)
-        logger.addHandler(h)
+    file_handler = logging.FileHandler(log_path, mode="w", encoding="utf-8")
+    file_handler.setFormatter(fmt)
+    for message in startup_messages:
+        file_handler.handle(logging.LogRecord(name, logging.INFO, "", 0, message, (), None))
+    logger.addHandler(file_handler)
+    console = logging.StreamHandler(sys.stdout)
+    console.setFormatter(fmt)
+    logger.addHandler(console)
     return logger
 
 
@@ -261,15 +284,16 @@ def git_state():
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True,
                              check=True).stdout.strip()
-        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "src", "docs/results"],
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "src", str(MANIFEST_PATH)],
                                     cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.strip())
         return {"commit": sha, "dirty": dirty}
     except Exception:
         return {"commit": None, "dirty": None}
 
 
-def run_header(system, subset, manifest, profile, run_class, deviations, notebook_version=None):
-    """Fields common to both systems' run metadata."""
+def run_header(system, subset, manifest, profile, run_class, deviations, notebook_version=None,
+               *, session_id=None, started_utc=None, git=None):
+    """Fields common to both systems' run metadata, before benchmark outputs are written."""
     sub = manifest["subsets"][subset]
     return {
         "system": system,
@@ -278,11 +302,16 @@ def run_header(system, subset, manifest, profile, run_class, deviations, noteboo
         "n_pages": sub["n_pages"],
         "run_class": run_class,
         "deviations_from_protocol": deviations,
-        "started_utc": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+        "started_utc": started_utc or utc_now(),
         "notebook_version": notebook_version,
-        "git": git_state(),
+        "session_id": session_id,
+        "git": git if git is not None else git_state(),
         "manifest": {"version": manifest["manifest_version"], "dataset_revision": manifest["dataset"]["revision"],
                      "dataset_file_sha256": manifest["dataset"]["file_sha256"],
                      "seed": manifest["sampling"]["seed"]},
         "environment": profile,
     }
+
+
+def utc_now():
+    return _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")

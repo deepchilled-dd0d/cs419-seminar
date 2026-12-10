@@ -125,7 +125,8 @@ def score_query(bm25, page_ids, query_text):
 
 
 def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_version=None,
-        manifest_path=rc.MANIFEST_PATH, parquet_path=None):
+        manifest_path=rc.MANIFEST_PATH, parquet_path=None, session_id=None):
+    started_utc, git = rc.utc_now(), rc.git_state()
     hardware.choose_hf_home(needed_gib=1.0)      # dataset file is 274 MB; before any Hugging Face import
     paths = rc.result_paths("bm25", subset, out_dir)
     log = rc.setup_logger(paths["log"], "bm25").info
@@ -173,7 +174,7 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
     rc.validate_rankings(rankings, queries, pages)
 
     # ---- outputs
-    rc.write_json(paths["rankings"], rc.rankings_to_json(rankings))
+    rankings_sha256 = rc.write_json(paths["rankings"], rc.rankings_to_json(rankings))
     ocr_text_bytes = sum(len(texts[pid].encode("utf-8")) for pid in page_ids)
     n = len(pages)
     fresh_total = sum(fresh)
@@ -181,7 +182,8 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
     meta = rc.run_header("bm25", subset, manifest, profile,
                          run_class="official" if subset == "full" else f"dev_{subset}",
                          deviations=([] if subset == "full" else [f"subset '{subset}' instead of 'full'; must be labelled as such"]),
-                         notebook_version=notebook_version)
+                         notebook_version=notebook_version, session_id=session_id,
+                         started_utc=started_utc, git=git)
     meta.update({
         "ocr": {"engine": header["engine"], "pytesseract": _ver("pytesseract"), "config": TESSERACT_CONFIG,
                 "lang": OCR_LANG, "sequential": True, "fresh_pages": len(fresh), "cache_hit_pages": hits,
@@ -200,7 +202,8 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
                 "ocr_timing_valid": hits == 0,
                 "tokenize_and_build_seconds": rc.summarize(build_times),
                 "tokenize_and_build_repetitions": len(build_times),
-                "per_page_seconds_total": ((fresh_total + build_times[0]) / n) if hits == 0 else None,
+                 "per_page_seconds_total": ((fresh_total + rc.summarize(build_times)["mean"]) / n)
+                 if hits == 0 else None,
                 "boundary": "page images in memory -> OCR text -> tokens -> BM25 index (model/data loading excluded)",
             },
             "query": {"n_measurements": len(latencies), "passes": QUERY_PASSES, "batch_size": 1,
@@ -212,7 +215,8 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
         "ties": rc.tie_stats(rankings, qrels),
         "gold_ranks": rc.gold_ranks(rankings, qrels),
         "sanity_metrics_not_official": rc.quick_metrics(rankings, qrels),
-        "outputs": {"rankings": rc.rel_path(paths["rankings"]), "log": rc.rel_path(paths["log"])},
+        "outputs": {"rankings": rc.rel_path(paths["rankings"]), "log": rc.rel_path(paths["log"]),
+                    "rankings_sha256": rankings_sha256},
     })
     rc.write_json(paths["metadata"], meta)
     log(f"sanity only (official metric = RE-06): {meta['sanity_metrics_not_official']}")

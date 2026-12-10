@@ -182,34 +182,43 @@ def select_and_load(plan, probe_images, queries_probe, forced_id=None, forced_ba
 
 # --------------------------------------------------------------------------- main run
 def run(subset="full", out_dir=None, index_reps=3, batch_size=None, force_config=None, allow_cpu=False,
-        notebook_version=None, manifest_path=rc.MANIFEST_PATH, parquet_path=None, plan_only=False):
+        notebook_version=None, manifest_path=rc.MANIFEST_PATH, parquet_path=None, plan_only=False,
+        session_id=None):
+    started_utc, git = rc.utc_now(), rc.git_state()
     hf = hardware.choose_hf_home()          # must happen before transformers / huggingface_hub are used
-    paths = rc.result_paths("colpali", subset, out_dir)
-    logger = rc.setup_logger(paths["log"], "colpali")
-    log = logger.info
+    startup_messages = []
+
+    def log_startup(message):
+        startup_messages.append(message)
+        print(message, flush=True)
+
     manifest = rc.load_manifest(manifest_path)
     queries, pages = rc.select_subset(manifest, subset)
     qrels = rc.qrels_for(manifest, queries)
     profile = hardware.detect_environment()
     plan = hardware.plan_colpali(profile, allow_cpu=allow_cpu)
-    log("hardware / plan:\n" + hardware.describe_plan(profile, plan))
-    log(f"Hugging Face cache: {hf['reason']}" + (f" -> {hf['hf_home']}" if hf["hf_home"] else ""))
+    log_startup("hardware / plan:\n" + hardware.describe_plan(profile, plan))
+    log_startup(f"Hugging Face cache: {hf['reason']}" + (f" -> {hf['hf_home']}" if hf["hf_home"] else ""))
     if plan_only:
         return {"profile": profile, "plan": plan}
     if plan["blocked_reason"]:
         raise SystemExit(plan["blocked_reason"])
     torch = _torch()
 
-    log("loading pinned page images (hash-checked)...")
+    if batch_size is not None and not 1 <= batch_size <= hardware.PROTOCOL_BATCH:
+        raise ValueError(f"page batch size must be between 1 and {hardware.PROTOCOL_BATCH}")
+    log_startup("loading pinned page images (hash-checked)...")
     images_by_id = rc.load_page_images(manifest, pages, parquet_path)
     page_ids = [p["page_id"] for p in pages]
     images = [images_by_id[pid] for pid in page_ids]
 
     model, processor, cfg, bs, attempts, load_info = select_and_load(
-        plan, images, queries[0]["query"], forced_id=force_config, forced_batch=batch_size, log=log)
+        plan, images, queries[0]["query"], forced_id=force_config, forced_batch=batch_size, log=log_startup)
     device = cfg["device"]
     deviations = hardware.deviations_for(cfg, bs, subset)
     run_class = hardware.run_class(cfg, subset)
+    paths = rc.result_paths("colpali", subset, out_dir, run_class=run_class)
+    log = rc.setup_logger(paths["log"], "colpali", startup_messages=startup_messages).info
     log(f"run_class={run_class}; deviations: {deviations or 'none'}")
 
     # ---------------- indexing: warm-up (discarded), then repetitions of the whole pool
@@ -226,8 +235,9 @@ def run(subset="full", out_dir=None, index_reps=3, batch_size=None, force_config
     _check_finite(emb)
     n_vec, dim = emb.shape[1], emb.shape[2]
     stored_bytes = emb.numel() * emb.element_size()
-    ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
-    index_file = ARTIFACT_DIR / f"colpali_index_{subset}.pt"
+    artifact_dir = Path(out_dir) / "artifacts" if out_dir else ARTIFACT_DIR
+    index_file = artifact_dir / paths["artifact_name"]
+    artifact_dir.mkdir(parents=True, exist_ok=True)
     torch.save(emb.cpu(), index_file)
     pages_fp32 = emb.float()                # scoring copy (not part of the stored index size)
 
@@ -267,9 +277,10 @@ def run(subset="full", out_dir=None, index_reps=3, batch_size=None, force_config
         crosscheck = {"max_relative_difference": max(diffs), "queries_checked": len(diffs)}
 
     # ---------------- outputs
-    rc.write_json(paths["rankings"], rc.rankings_to_json(rankings))
+    rankings_sha256 = rc.write_json(paths["rankings"], rc.rankings_to_json(rankings))
     n = len(pages)
-    meta = rc.run_header("colpali", subset, manifest, profile, run_class, deviations, notebook_version)
+    meta = rc.run_header("colpali", subset, manifest, profile, run_class, deviations, notebook_version,
+                         session_id=session_id, started_utc=started_utc, git=git)
     meta.update({
         "model": {"checkpoint": CHECKPOINT, "revision": CHECKPOINT_REVISION, "query_prefix": QUERY_PREFIX,
                   "prefix_check_decoded": load_info["prefix_check"], "config": cfg["id"], "quantization": cfg["quant"],
@@ -303,7 +314,8 @@ def run(subset="full", out_dir=None, index_reps=3, batch_size=None, force_config
         "ties": rc.tie_stats(rankings, qrels),
         "gold_ranks": rc.gold_ranks(rankings, qrels),
         "sanity_metrics_not_official": rc.quick_metrics(rankings, qrels),
-        "outputs": {"rankings": rc.rel_path(paths["rankings"]), "log": rc.rel_path(paths["log"])},
+        "outputs": {"rankings": rc.rel_path(paths["rankings"]), "log": rc.rel_path(paths["log"]),
+                    "rankings_sha256": rankings_sha256},
     })
     rc.write_json(paths["metadata"], meta)
     log(f"sanity only (official metric = RE-06): {meta['sanity_metrics_not_official']}")

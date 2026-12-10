@@ -30,11 +30,20 @@ python src/run_colpali.py --subset full      # official run: use an fp16/bf16 GP
   `requirements.txt`. BM25 needs the Tesseract program (Windows: UB-Mannheim installer; the runner also looks in
   `C:\Program Files\Tesseract-OCR`, or set `TESSERACT_CMD`).
 * **Kaggle / Colab:** open the notebook (upload it or `File > Import` from GitHub), turn **Internet on** and pick a GPU
-  (T4 is enough for the official ColPali run). The first cell clones this repository (branch `feat/RE-05` until it is merged;
-  for a private repository add a `GITHUB_TOKEN` secret). The notebooks install `tesseract-ocr` with `apt` when needed.
+  (T4 is enough for the official ColPali run). The first cell clones `main` by default. Set `REPO_BRANCH` if you are
+  testing a PR. For a private repository, add a `GITHUB_TOKEN` secret with read access. The notebooks install
+  `tesseract-ocr` with `apt` when needed.
   Sessions are temporary: the last cell zips `docs/results/` for download. Put the Kaggle notebook version in
   `NOTEBOOK_VERSION` so it is recorded.
 * **Notebooks vs CLI:** the notebooks only call the same functions as the CLIs.
+
+### Collect comparable timings on Kaggle
+
+In `colpali_evaluation.ipynb`, set `RUN_PAIRED = True`, fill in `NOTEBOOK_VERSION`, and run `SUBSET = "smoke"` first.
+Then select `SUBSET = "full"` and rerun the paired cell on a GPU. It runs BM25 with fresh OCR and ColPali in the same
+session and records a shared session ID. Each run gets its own `docs/results/paired/<session_id>/` folder and a download
+containing the compact results. Use `python src/evaluate_retrieval.py --results-dir <paired-results-folder>` to score the
+full pair. The archived full runs were measured in separate Kaggle sessions and have no paired session ID.
 
 ## Automatic hardware adaptation (ColPali)
 
@@ -69,18 +78,21 @@ The Hugging Face cache is moved automatically to the drive with most free space 
 `run_class` in the metadata says what a run is: `official` = full precision on the `full` subset; `dev_quantized`,
 `dev_cpu`, `dev_smoke`, `dev_reduced` = development runs. **Quantization changes the embeddings, so a quantized
 run's rankings are not interchangeable with an fp16/bf16 run** and its timings are not comparable with other
-hardware. Timings are only comparable between runs in the same session on the same GPU.
+hardware. Use a paired run with fresh OCR for like-for-like timings under the protocol.
 
 ## Outputs (`docs/results/`)
 
 `rankings_<system>.json` is `{query_id: [{"page_id", "score"}, ...]}`, always the complete pool, sorted by score
 descending with ties broken by `page_id` ascending. Non-`full` subsets get a suffix (`rankings_bm25_smoke.json`), so they
-never overwrite an official file. `run_metadata_<system>.json` holds the pinned versions (checkpoint revision, OCR engine,
-packages), hardware, parameters, timings with their boundaries, peak GPU memory, index size, extraction failures, tie
-statistics, per-query gold ranks and the deviations. `ocr_text_tesseract.json` caches the OCR text (keyed by image hash and
-engine version) so BM25 can be re-scored without re-running OCR; `logs/` has the run logs. ColPali embeddings go to the
-git-ignored `src/artifacts/`. The `sanity_metrics_not_official` field is only a quick check: the official nDCG@5 and
-Recall@5 come from RE-06's `evaluate_retrieval.py`.
+never overwrite an official file. A diagnostic full-pool run also has a suffix such as `_full_dev_quantized` or
+`_full_dev_cpu`, applied to the ranking, metadata, log, and ColPali index. The evaluator can select it with
+`--colpali-run-class dev_quantized` or `--colpali-run-class dev_cpu`.
+
+`run_metadata_<system>.json` records versions, hardware, parameters, timings, peak GPU memory, index size,
+extraction failures, tie statistics, per-query gold ranks, deviations and, for new runs, a ranking hash.
+`ocr_text_tesseract.json` caches OCR text by image hash and engine version. `logs/` holds the execution logs.
+ColPali embeddings go to the selected output directory's `artifacts/`, or `src/artifacts/` with default paths.
+RE-06's `evaluate_retrieval.py` computes the official nDCG@5 and Recall@5.
 
 Pins live in the run metadata; the manifest is not edited, so `src/build_evaluation_manifest.py` keeps reproducing it exactly.
 
@@ -88,18 +100,22 @@ Pins live in the run metadata; the manifest is not edited, so `src/build_evaluat
 
 | Check | Result |
 | --- | --- |
-| Unit tests (`python -m unittest discover -s src/tests`) | 19 pass (hardware plan with fake profiles, ranking convention, protocol worked example, BM25 toy case, MaxSim vs naive loop) |
+| Unit tests (`python -m unittest discover -s src/tests`) | 32 pass, including evaluation input validation, isolation of diagnostic outputs, and the stored reference cases |
 | BM25 `full` on CPU (Tesseract 5.5.3), local | all 100 pages OCR'd (0 extraction failures), ~1.7 s/page, complete rankings for 25 queries |
 | ColPali `smoke` on RTX 3050 6 GB, local | auto-selected `int8`, page batch 2 (`dev_quantized`); 257.5 KiB/page = paper; peak 4.2 GiB; MaxSim equals `processor.score_retrieval` (rel. diff 0.002); query prefix verified on token ids |
 | Both notebooks executed end to end (`smoke`) | OK |
-| **Not verified:** Kaggle/Colab T4 (fp16 / emulated bf16 path), ColPali `reduced`/`full`, any non-quantized run | needs one run on a T4/L4 session |
+| Archived Kaggle `full` runs | BM25 on CPU with Tesseract 5.3.4 and ColPali fp16 on Tesla T4, in separate sessions |
+| Paired `full` Kaggle rerun | Pending execution on a GPU |
 
-Versions of that verification: Python 3.13, torch 2.11.0+cu128, transformers 5.27.0, bitsandbytes 0.50.2, rank_bm25 0.2.2.
+Local run versions: Python 3.13, torch 2.11.0+cu128, transformers 5.27.0, bitsandbytes 0.50.2, rank_bm25 0.2.2.
+The Kaggle versions are in the archived run metadata.
 
 ## Scoring the rankings (RE-06)
 
 ```
-python src/evaluate_retrieval.py     # self-check + hand check + nDCG@5 / Recall@5 / CIs -> docs/results/metrics.json
+python src/evaluate_retrieval.py                               # evaluate a valid run
+python src/evaluate_retrieval.py --check-reference              # also reproduce the archived hand checks
+python src/evaluate_retrieval.py --check-only --check-reference # validate without writing
 ```
 
 It needs only `numpy`. Results and discussion: `docs/results/comparison.md`.
@@ -122,4 +138,4 @@ explicitly and checked on the encoded token ids at run time.
 * `Tesseract not found`: set `TESSERACT_CMD`, or `apt-get install -y tesseract-ocr` on Kaggle/Colab.
 * Out of disk: the HF cache needs ~8 GB; set `HF_HOME` to a bigger drive.
 * `No ColPali configuration fits this machine`: GPU has < ~3.6 GiB free (the 4-bit model needs ~2.8 GiB plus headroom); use Kaggle/Colab.
-* fp16 on T4/P100 is untested on this model by the authors of this note: if NaNs occur, the runner falls back to emulated bf16 and says so.
+* If fp16 yields non-finite embeddings, the runner tries emulated bf16 and reports the change.

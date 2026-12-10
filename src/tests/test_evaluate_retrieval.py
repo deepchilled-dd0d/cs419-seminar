@@ -1,5 +1,11 @@
+import contextlib
+import hashlib
+import io
+import json
 import math
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -53,6 +59,84 @@ class ValidationTests(unittest.TestCase):
         self.assertTrue(ev.validate_ranking("s", {"q1": [{"page_id": "a", "score": 1.0}]}, ["q1"], self.pool))
         self.assertTrue(ev.validate_ranking("s", self.rk(["a", "b", "c"], [float("nan"), 1.0, 0.5]), ["q1"], self.pool))
         self.assertTrue(ev.validate_ranking("s", {}, ["q1"], self.pool))
+
+
+class EvaluationInputTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.results = Path(temp.name)
+        for system in ev.SYSTEMS:
+            for prefix in ("rankings", "run_metadata"):
+                name = f"{prefix}_{system}.json"
+                shutil.copyfile(ev.RESULTS / name, self.results / name)
+
+    def run_evaluator(self, *flags):
+        self.out = self.results / "metrics.json"
+        report = io.StringIO()
+        with contextlib.redirect_stdout(report), contextlib.redirect_stderr(report):
+            code = ev.main(["--results-dir", str(self.results), "--out", str(self.out), *flags])
+        return code, report.getvalue()
+
+    def rewrite_metadata(self, update):
+        path = self.results / "run_metadata_colpali.json"
+        meta = ev.load_json(path)
+        update(meta)
+        path.write_text(json.dumps(meta), encoding="utf-8")
+
+    def test_valid_full_rerun_is_independent_of_reference_ranks(self):
+        path = self.results / "rankings_bm25.json"
+        ranks = ev.load_json(path)
+        first, second = ranks["q001"][:2]
+        first["score"], second["score"] = second["score"], first["score"]
+        ranks["q001"][:2] = [second, first]
+        path.write_text(json.dumps(ranks), encoding="utf-8")
+        metadata = self.results / "run_metadata_bm25.json"
+        meta = ev.load_json(metadata)
+        meta["outputs"]["rankings_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        metadata.write_text(json.dumps(meta), encoding="utf-8")
+        code, report = self.run_evaluator()
+        self.assertEqual(code, 0, report)
+        self.assertEqual(ev.load_json(self.out)["per_query"]["q001"]["bm25"]["gold_rank"], 2)
+        code, report = self.run_evaluator("--check-only", "--check-reference")
+        self.assertEqual(code, 1, report)
+        self.assertIn("HAND CHECK MISMATCH", report)
+
+    def test_wrong_parquet_revision_or_hash_blocks_metrics(self):
+        metadata = self.results / "run_metadata_colpali.json"
+        original = metadata.read_bytes()
+        for key in ("dataset_revision", "dataset_file_sha256"):
+            with self.subTest(key=key):
+                metadata.write_bytes(original)
+                self.rewrite_metadata(lambda meta: meta["manifest"].update({key: "wrong"}))
+                code, report = self.run_evaluator()
+                self.assertEqual(code, 1, report)
+                self.assertFalse(self.out.exists())
+
+    def test_mismatched_ranking_hash_blocks_metrics(self):
+        self.rewrite_metadata(lambda meta: meta["outputs"].update(rankings_sha256="wrong"))
+        code, report = self.run_evaluator()
+        self.assertEqual(code, 1, report)
+        self.assertIn("ranking hash matches", report)
+        self.assertFalse(self.out.exists())
+
+    def test_git_line_endings_preserve_ranking_hash(self):
+        path = self.results / "rankings_colpali.json"
+        lf = path.read_bytes().replace(b"\r\n", b"\n")
+        self.rewrite_metadata(lambda meta: meta["outputs"].update(rankings_sha256=hashlib.sha256(lf).hexdigest()))
+        path.write_bytes(lf.replace(b"\n", b"\r\n"))
+        code, report = self.run_evaluator()
+        self.assertEqual(code, 0, report)
+
+    def test_archived_runs_preserve_quality_and_use_complete_bm25_storage(self):
+        code, report = self.run_evaluator("--check-reference")
+        self.assertEqual(code, 0, report)
+        metrics = ev.load_json(self.out)
+        self.assertEqual(metrics["quality"]["colpali"]["recall@5"], 1.0)
+        self.assertAlmostEqual(metrics["quality"]["bm25"]["ndcg@5"], 0.92)
+        self.assertFalse(metrics["same_session_timing_verified"])
+        self.assertEqual(metrics["efficiency"]["bm25"]["index_bytes"], 434812)
+        self.assertEqual(metrics["efficiency"]["colpali"]["index_bytes_on_disk"], 26369654)
 
 
 if __name__ == "__main__":

@@ -12,17 +12,19 @@ section "Metrics and ranking conventions"). It uses the general DCG/IDCG formula
 
     python src/evaluate_retrieval.py              # self-check, then evaluate, then write metrics.json
     python src/evaluate_retrieval.py --subset smoke
-    python src/evaluate_retrieval.py --check-only
+    python src/evaluate_retrieval.py --check-only --check-reference
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
+import retrieval_common as rc
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RESULTS = REPO_ROOT / "docs" / "results"
@@ -272,9 +274,12 @@ def efficiency(meta):
         "started_utc": meta["started_utc"], "git_commit": meta["git"]["commit"], "git_dirty": meta["git"]["dirty"],
         "cpu_count": env["cpu_count"], "ram_gib": env["ram_gib"],
         "gpus": [{k: g[k] for k in ("name", "total_gib", "free_gib") if k in g} for g in env["gpus"]],
-        "timing_device": t.get("device"),
+        "timing_device": t.get("device"), "session_id": meta.get("session_id"),
+        "notebook_version": meta.get("notebook_version"), "cuda_driver_version": env.get("cuda_driver_version"),
     }
     if meta["system"] == "bm25":
+        index_sizes = meta["index_size_bytes"]
+        total_bytes = index_sizes["bm25_pickle"] + index_sizes["ocr_text_utf8"]
         out.update({
             "ocr_engine": meta["ocr"]["engine"], "ocr_extraction_failures": meta["ocr"]["extraction_failures"],
             "indexing_seconds_per_page_total": t["indexing"]["per_page_seconds_total"],
@@ -286,9 +291,10 @@ def efficiency(meta):
             "indexing_tokenize_and_build_seconds_mean": t["indexing"]["tokenize_and_build_seconds"]["mean"],
             "query_seconds_mean": t["query"]["seconds"]["mean"], "query_seconds_p95": t["query"]["seconds"]["p95"],
             "query_n_measurements": t["query"]["n_measurements"],
-            "index_bytes": meta["index_size_bytes"]["bm25_pickle"],
-            "index_bytes_ocr_text": meta["index_size_bytes"]["ocr_text_utf8"],
-            "index_kib_per_page": meta["index_size_bytes"]["bm25_pickle"] / 1024 / meta["n_pages"],
+            "index_bytes": total_bytes,
+            "index_bytes_pickle": index_sizes["bm25_pickle"],
+            "index_bytes_ocr_text": index_sizes["ocr_text_utf8"],
+            "index_kib_per_page": total_bytes / 1024 / meta["n_pages"],
             "peak_gpu_memory": None,
             "ties_gold_tied_queries": meta["ties"]["query_ids"],
         })
@@ -297,7 +303,7 @@ def efficiency(meta):
         out.update({
             "model_config": meta["model"]["config"], "dtype": meta["model"]["dtype"],
             "quantization": meta["model"]["quantization"], "page_batch_size": meta["model"]["page_batch_size"],
-            "model_device": meta["model"]["device"],
+            "model_device": meta["model"]["device"], "timing_device": meta["model"]["device"],
             "indexing_seconds_per_page_mean": idx["per_page_seconds_mean"],
             "indexing_total_seconds_mean": idx["total_seconds"]["mean"],
             "indexing_total_seconds_std": idx["total_seconds"]["std"],
@@ -307,35 +313,55 @@ def efficiency(meta):
             "query_seconds_mean": q["total_seconds"]["mean"], "query_seconds_p95": q["total_seconds"]["p95"],
             "query_n_measurements": q["n_measurements"],
             "index_bytes": size["in_memory_bytes"], "index_kib_per_page": size["kib_per_page"],
+            "index_bytes_on_disk": size["on_disk_bytes"],
             "paper_index_kib_per_page": size["paper_kib_per_page"],
-            "peak_gpu_memory_indexing_max_allocated_gib": max(m["max_allocated_gib"] for m in idx["peak_gpu_memory_per_repetition"]),
-            "peak_gpu_memory_query_max_allocated_gib": q["peak_gpu_memory"]["max_allocated_gib"],
-            "maxsim_crosscheck_max_relative_difference": meta["maxsim_crosscheck_vs_processor_score_retrieval"]["max_relative_difference"],
+            "peak_gpu_memory_indexing_max_allocated_gib": max(
+                (m["max_allocated_gib"] for m in idx["peak_gpu_memory_per_repetition"] if m is not None), default=None),
+            "peak_gpu_memory_query_max_allocated_gib": (q["peak_gpu_memory"] or {}).get("max_allocated_gib"),
+            "maxsim_crosscheck_max_relative_difference": (
+                meta["maxsim_crosscheck_vs_processor_score_retrieval"] or {}).get("max_relative_difference"),
             "ties_gold_tied_queries": meta["ties"]["query_ids"],
         })
     return out
 
 
-def provenance_checks(manifest, metas, subset_name):
-    """Things that must hold for the comparison to be valid; each is recorded, failures are reported."""
+def provenance_checks(manifest, metas, subset_name, digests, colpali_run_class):
+    """Separate invalid inputs from limitations on comparing performance."""
     checks = []
 
-    def add(name, ok, detail=""):
-        checks.append({"check": name, "ok": bool(ok), "detail": detail})
+    def add(name, ok, detail="", *, required=False):
+        checks.append({"check": name, "ok": bool(ok), "detail": detail, "required": required})
 
     ds = manifest["dataset"]
+    subset = manifest["subsets"][subset_name]
     for s, m in metas.items():
-        add(f"{s}: subset == {subset_name}", m["subset"] == subset_name, m["subset"])
-        add(f"{s}: dataset revision pinned in manifest", m["manifest"]["dataset_revision"] == ds["revision"])
-        add(f"{s}: dataset file sha256 pinned in manifest", m["manifest"]["dataset_file_sha256"] == ds["file_sha256"])
-        add(f"{s}: run_class", m["run_class"] == "official", m["run_class"])
+        pin = m.get("manifest") or {}
+        add(f"{s}: system matches file", m.get("system") == s, required=True)
+        add(f"{s}: subset == {subset_name}", m.get("subset") == subset_name, m.get("subset"), required=True)
+        add(f"{s}: subset counts match manifest",
+            all(m.get(key) == subset[key] for key in ("n_pages", "n_queries")), required=True)
+        add(f"{s}: dataset revision pinned in manifest", pin.get("dataset_revision") == ds["revision"], required=True)
+        add(f"{s}: dataset file sha256 pinned in manifest",
+            pin.get("dataset_file_sha256") == ds["file_sha256"], required=True)
+        add(f"{s}: manifest version and seed match", pin.get("version") == manifest["manifest_version"]
+            and pin.get("seed") == manifest["sampling"]["seed"], required=True)
+        expected = (m.get("outputs") or {}).get("rankings_sha256")
+        add(f"{s}: ranking hash matches run metadata", expected == digests[s],
+            "" if expected else "hash unavailable for archived runs", required=expected is not None)
+        if subset_name == "full":
+            expected_class = colpali_run_class if s == "colpali" else "official"
+            add(f"{s}: run_class == {expected_class}", m.get("run_class") == expected_class,
+                m.get("run_class"), required=True)
     a, b = metas["bm25"], metas["colpali"]
-    add("same manifest version", a["manifest"]["version"] == b["manifest"]["version"])
-    add("same code commit", a["git"]["commit"] == b["git"]["commit"], f'{a["git"]["commit"][:8]} / {b["git"]["commit"][:8]}')
+    a_commit, b_commit = a["git"].get("commit"), b["git"].get("commit")
+    add("same code commit", a_commit and a_commit == b_commit,
+        f"{(a_commit or '')[:8]} / {(b_commit or '')[:8]}")
     add("same platform", a["environment"]["platform"] == b["environment"]["platform"])
     add("same machine type (cpu count, RAM)", (a["environment"]["cpu_count"], a["environment"]["ram_gib"])
         == (b["environment"]["cpu_count"], b["environment"]["ram_gib"]))
     add("BM25 OCR timing measured in this run (not from cache)", a["timing"]["indexing"]["ocr_timing_valid"])
+    add("same benchmark session", a.get("session_id") and a["session_id"] == b.get("session_id"),
+        "paired run identifier must be present in both metadata files")
     return checks
 
 
@@ -348,11 +374,22 @@ def main(argv=None):
     ap.add_argument("--subset", default="full", choices=("smoke", "reduced", "full"))
     ap.add_argument("--results-dir", default=str(RESULTS))
     ap.add_argument("--out", default=None, help="default: <results-dir>/metrics.json (suffix _<subset> if not full)")
-    ap.add_argument("--check-only", action="store_true", help="run the self-check and the hand check, write nothing")
+    ap.add_argument("--check-only", action="store_true", help="validate inputs and run self-checks without writing metrics")
+    ap.add_argument("--check-reference", action="store_true", help="also check the archived full-run hand values")
+    ap.add_argument("--colpali-run-class", default="official", choices=("official", "dev_quantized", "dev_cpu"),
+                    help="select a saved full-pool ColPali run")
     args = ap.parse_args(argv)
+    if args.subset != "full" and (args.check_reference or args.colpali_run_class != "official"):
+        ap.error("reference checks and explicit run classes apply only to the full subset")
+    if args.check_reference and args.colpali_run_class != "official":
+        ap.error("the archived reference uses the official ColPali run")
 
     results = Path(args.results_dir)
     suffix = "" if args.subset == "full" else f"_{args.subset}"
+    if args.colpali_run_class != "official":
+        suffix = f"_full_{args.colpali_run_class}"
+    paths = {s: rc.result_paths(s, args.subset, results,
+                               run_class=args.colpali_run_class if s == "colpali" else None) for s in SYSTEMS}
     manifest = load_json(MANIFEST)
     sub = manifest["subsets"][args.subset]
     query_ids, page_ids = sub["query_ids"], sub["page_ids"]
@@ -362,8 +399,22 @@ def main(argv=None):
     print(f"self-check passed: worked example mean nDCG@5 {sc['worked_example']['mean_ndcg@5']}, "
           f"Recall@5 {sc['worked_example']['mean_recall@5']}")
 
-    rankings = {s: load_json(results / f"rankings_{s}{suffix}.json") for s in SYSTEMS}
-    metas = {s: load_json(results / f"run_metadata_{s}{suffix}.json") for s in SYSTEMS}
+    try:
+        ranking_bytes = {s: paths[s]["rankings"].read_bytes() for s in SYSTEMS}
+        rankings = {s: json.loads(data) for s, data in ranking_bytes.items()}
+        # Git may check out a ranking with CRLF on Windows.
+        digests = {s: hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+                   for s, data in ranking_bytes.items()}
+        metas = {s: load_json(paths[s]["metadata"]) for s in SYSTEMS}
+    except (OSError, ValueError) as exc:
+        print(f"Cannot read evaluation inputs: {exc}", file=sys.stderr)
+        return 1
+
+    provenance = provenance_checks(manifest, metas, args.subset, digests, args.colpali_run_class)
+    invalid = [p["check"] for p in provenance if p["required"] and not p["ok"]]
+    if invalid:
+        print("INVALID PROVENANCE:", *invalid, sep="\n  ", file=sys.stderr)
+        return 1
 
     problems = [p for s in SYSTEMS for p in validate_ranking(s, rankings[s], query_ids, page_ids)]
     if problems:
@@ -372,7 +423,7 @@ def main(argv=None):
     print(f"rankings valid: {len(query_ids)} queries x {len(page_ids)} pages for both systems")
 
     hand = []
-    if args.subset == "full":
+    if args.check_reference:
         hand = hand_check(manifest, rankings, HAND_CHECKED)
         bad = [h for h in hand if not h["match"]]
         print(f"hand check: {len(hand) - len(bad)}/{len(hand)} real rankings agree with the values computed by hand")
@@ -395,11 +446,13 @@ def main(argv=None):
                      "ties": "score descending, page_id ascending", "bootstrap_resamples": BOOTSTRAP_RESAMPLES,
                      "bootstrap_seed": SEED, "recall_interval": "Wilson 95%"},
         "inputs": {"manifest_version": manifest["manifest_version"], "dataset_revision": manifest["dataset"]["revision"],
-                   "rankings": {s: f"docs/results/rankings_{s}{suffix}.json" for s in SYSTEMS},
-                   "run_metadata": {s: f"docs/results/run_metadata_{s}{suffix}.json" for s in SYSTEMS}},
+                   "rankings": {s: rc.rel_path(paths[s]["rankings"]) for s in SYSTEMS},
+                   "run_metadata": {s: rc.rel_path(paths[s]["metadata"]) for s in SYSTEMS}},
         "self_check": sc,
         "hand_check": hand,
-        "provenance_checks": provenance_checks(manifest, metas, args.subset),
+        "provenance_checks": provenance,
+        "same_session_timing_verified": any(
+            p["check"] == "same benchmark session" and p["ok"] for p in provenance),
         "quality": {"bm25": summary["bm25"], "colpali": summary["colpali"], "comparison": comparison},
         "modality_strata_descriptive": modality_strata(manifest, rows, query_ids),
         "per_query": {q: {"flags": queries[q]["flags"],
@@ -407,7 +460,7 @@ def main(argv=None):
         "efficiency": {s: efficiency(metas[s]) for s in SYSTEMS},
     }
     out = Path(args.out) if args.out else results / f"metrics{suffix}.json"
-    out.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    rc.write_json(out, metrics)
     print(f"wrote {out}")
     for s in SYSTEMS:
         r = summary[s]

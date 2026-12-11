@@ -1,0 +1,19 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Problem setting}
+The retrieval unit is a document page. Let $q$ be a text query, $\mathcal{D}$ a collection of pages, and $d\in\mathcal{D}$ one candidate page. A retriever assigns the page a relevance score $s(q,d)$ and ranks all pages by decreasing score.
+
+Computation has two phases:
+\begin{enumerate}
+    \item \textbf{Offline indexing:} Encode each page and store its representation.
+    \item \textbf{Online querying:} Encode the query, score candidate pages, and return the highest-ranked pages.
+\end{enumerate}
+
+\subsection{ColPali scoring}
+ColPali represents a query and a page as sequences of 128-dimensional vectors. Let $\mathbf q_i$ be query vector $i$ and $\mathbf d_j$ be page vector $j$. It calculates the score using late interaction~\cite{faysse2025colpali}:
+\begin{equation}
+    s(q,d)=\sum_{i=1}^{N_q}\max_{1\leq j\leq N_d}\mathbf q_i^{\mathsf T}\mathbf d_j.
+    \label{eq:maxsim}
+\end{equation}
+For each query vector, the system finds its strongest match among the page vectors, then sums those matches. The page vectors are stored during indexing; query encoding and late-interaction scoring happen when the query arrives. During training, the model learns from query--page pairs to score a correct page above the hardest incorrect page in the batch (paper Sections~4.1--4.2).

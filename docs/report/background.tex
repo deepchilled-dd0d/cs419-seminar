@@ -1,0 +1,34 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{Traditional document retrieval pipelines:}
+Before a document can be searched with a text retrieval model, its pages must be turned into text. The paper describes this ingestion process as a series of steps~\cite{faysse2025colpali}:
+\begin{enumerate}
+    \item A PDF parser extracts text already stored in the document. For scanned pages, an optical character recognition (OCR) system reads the words from the image instead.
+    \item A layout detection model identifies paragraphs, titles, tables, figures, and other page elements. Tables may need a separate reconstruction step.
+    \item The extracted text is split into chunks. A chunking strategy can use the detected layout to keep related passages and section boundaries together.
+    \item If the page contains important visual elements, the pipeline can apply OCR to them or generate text captions that describe them.
+\end{enumerate}
+
+The text chunks are then indexed and matched with a query. In the paper's Unstructured baselines, each chunk receives a retrieval score, and the highest chunk score becomes the score for its page (paper Section~3.2). The text-only configuration leaves out figures, images, and tables; the OCR and captioning configurations try to include their information. As a result, retrieval quality depends on the ingestion stage as well as the retrieval model. An incorrectly extracted table, for example, cannot be recovered just by changing the model used to score the text.
+
+\subsection{Text-based retrieval:}
+After ingestion, the system still needs a way to compare the query with the extracted text. The paper discusses several approaches (Section~2.1):
+\begin{enumerate}
+    \item \textbf{Statistical methods:} TF--IDF and BM25 use the words that appear in a query and document. BM25 gives more weight to informative terms and takes document length into account. It is efficient, but depends on the query words being present in the extracted text.
+    \item \textbf{Bi-encoders:} These models encode each text chunk into one vector during indexing. They encode the query at search time and compare its vector with the stored chunk vectors. BGE-M3 is the dense bi-encoder used in the paper's text baselines.
+    \item \textbf{Cross-encoders:} These models process a query and a candidate document together. This allows a more detailed comparison, but the model must run again for each candidate during querying.
+    \item \textbf{Late-interaction models:} ColBERT encodes queries and documents separately but keeps one vector per token instead of one vector for the whole document. The detailed comparison between tokens is delayed until search time.
+\end{enumerate}
+
+All of these methods can rank extracted text, but they cannot directly use a figure or page layout that the ingestion pipeline did not preserve. For our BM25 baseline, we apply OCR (specifically, Kaggle's Tesseract OCR when running on Kaggle) to the candidate page images and index the text of each entire page. This is simpler than the paper's layout-aware Unstructured pipeline.
+
+\subsection{Components of ColPali:}
+ColPali is essentially a combination of a vision--language model and a late-interaction retrieval method~\cite{faysse2025colpali}:
+\begin{enumerate}
+    \item \textbf{PaliGemma-3B} combines SigLIP, a vision encoder, with Gemma-2B, a language model. SigLIP processes a page image into patch vectors. A connector projects these vectors into Gemma's input space, and Gemma produces contextualized representations. The same language model also processes the text query.
+    \item \textbf{A projection layer} maps the model's output representations to 128 dimensions. In the reference setup, one page has 1,024 image-patch positions followed by six positions for the instruction ``Describe the image,'' giving 1,030 stored vectors in total.
+    \item \textbf{Late interaction}, inspired by ColBERT, keeps the separate vectors. During search, each query vector is matched with the page vector most similar to it. The page score combines these matches; the exact operation is given in \cref{sec:method}.
+\end{enumerate}
+
+In other words, ColPali encodes the page image directly instead of first parsing it into text chunks. This avoids the OCR, layout detection, and captioning steps needed by the traditional pipeline. Keeping many vectors per page also means a larger index and more work when matching a query (paper Sections~4.1 and~5.2).

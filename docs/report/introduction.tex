@@ -1,0 +1,19 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Problem and solution}
+The authors identify two problems in document retrieval~\cite{faysse2025colpali}:
+\begin{enumerate}
+    \item Most retrieval benchmarks focus on images or text passages instead of ranking whole document pages.
+    \item Text-based retrieval pipelines require several ingestion steps, such as text extraction, OCR, and chunking. These steps can lose information from tables, figures, and page layout before retrieval begins.
+\end{enumerate}
+
+They propose a solution for each problem:
+\begin{enumerate}
+    \item \textbf{ViDoRe} is a benchmark for page-level retrieval across different domains, visual elements, and languages.
+    \item \textbf{ColPali} encodes page images directly with a vision--language model and uses late interaction to match them with text queries.
+\end{enumerate}
+
+On the ten ViDoRe tasks, ColPali reaches an average nDCG@5 of 81.3, compared with 67.0 for the strongest parsing baseline listed in the paper. These are the authors' results on a 0--100 scale. The improvement comes with a larger index and more computation during query matching.
+
+Our seminar compares ColPali with an OCR-based BM25 pipeline on the same labelled pages and queries. We consider retrieval quality, indexing time, query time, and storage.

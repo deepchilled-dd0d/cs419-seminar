@@ -1,0 +1,50 @@
+2026-12-11 04:50:51,517 INFO BM25 run: subset=paper_government_reports (100 queries, 972 pages) on kaggle; variants ['bm25', 'bm25_chunk']; OCR workers 4
+2026-12-11 04:50:51,518 INFO loading pinned page images (hash-checked)...
+2026-12-11 04:51:33,921 INFO OCR 25/972 pages, 26s elapsed
+2026-12-11 04:51:54,155 INFO OCR 50/972 pages, 46s elapsed
+2026-12-11 04:52:18,047 INFO OCR 75/972 pages, 70s elapsed
+2026-12-11 04:52:46,578 INFO OCR 100/972 pages, 99s elapsed
+2026-12-11 04:53:10,331 INFO OCR 125/972 pages, 123s elapsed
+2026-12-11 04:53:41,980 INFO OCR 150/972 pages, 154s elapsed
+2026-12-11 04:54:10,302 INFO OCR 175/972 pages, 183s elapsed
+2026-12-11 04:54:40,523 INFO OCR 200/972 pages, 213s elapsed
+2026-12-11 04:55:06,111 INFO OCR 225/972 pages, 238s elapsed
+2026-12-11 04:55:26,798 INFO OCR 250/972 pages, 259s elapsed
+2026-12-11 04:55:54,969 INFO OCR 275/972 pages, 287s elapsed
+2026-12-11 04:56:16,600 INFO OCR 300/972 pages, 309s elapsed
+2026-12-11 04:56:38,623 INFO OCR 325/972 pages, 331s elapsed
+2026-12-11 04:57:03,265 INFO OCR 350/972 pages, 356s elapsed
+2026-12-11 04:57:23,757 INFO OCR 375/972 pages, 376s elapsed
+2026-12-11 04:57:51,492 INFO OCR 400/972 pages, 404s elapsed
+2026-12-11 04:58:10,170 INFO OCR 425/972 pages, 422s elapsed
+2026-12-11 04:58:41,355 INFO OCR 450/972 pages, 454s elapsed
+2026-12-11 04:59:09,308 INFO OCR 475/972 pages, 482s elapsed
+2026-12-11 04:59:34,423 INFO OCR 500/972 pages, 507s elapsed
+2026-12-11 04:59:58,617 INFO OCR 525/972 pages, 531s elapsed
+2026-12-11 05:00:17,933 INFO OCR 550/972 pages, 550s elapsed
+2026-12-11 05:00:44,696 INFO OCR 575/972 pages, 577s elapsed
+2026-12-11 05:01:13,973 INFO OCR 600/972 pages, 606s elapsed
+2026-12-11 05:01:37,215 INFO OCR 625/972 pages, 629s elapsed
+2026-12-11 05:02:02,731 INFO OCR 650/972 pages, 655s elapsed
+2026-12-11 05:02:23,428 INFO OCR 675/972 pages, 676s elapsed
+2026-12-11 05:02:44,186 INFO OCR 700/972 pages, 696s elapsed
+2026-12-11 05:03:13,131 INFO OCR 725/972 pages, 725s elapsed
+2026-12-11 05:03:43,232 INFO OCR 750/972 pages, 756s elapsed
+2026-12-11 05:04:13,413 INFO OCR 775/972 pages, 786s elapsed
+2026-12-11 05:04:43,582 INFO OCR 800/972 pages, 816s elapsed
+2026-12-11 05:05:07,246 INFO OCR 825/972 pages, 840s elapsed
+2026-12-11 05:05:29,334 INFO OCR 850/972 pages, 862s elapsed
+2026-12-11 05:05:54,688 INFO OCR 875/972 pages, 887s elapsed
+2026-12-11 05:06:19,811 INFO OCR 900/972 pages, 912s elapsed
+2026-12-11 05:06:44,264 INFO OCR 925/972 pages, 937s elapsed
+2026-12-11 05:07:02,333 INFO OCR 950/972 pages, 955s elapsed
+2026-12-11 05:07:21,552 INFO OCR 972/972 pages, 974s elapsed
+2026-12-11 05:07:21,589 INFO OCR done: 972 fresh pages in 974s, 0 from cache (tesseract 5.3.4)
+2026-12-11 05:07:21,732 INFO extraction failures (<20 tokens): 22
+2026-12-11 05:07:21,747 INFO chunking: 2.68 chunks/page (paper: 2.1)
+2026-12-11 05:07:24,571 INFO bm25: 972 BM25 documents over 972 pages
+2026-12-11 05:07:24,980 INFO bm25: sanity only (official metric = RE-06): {'ndcg@5': 0.8568, 'recall@5': 0.92, 'n_queries': 100}
+2026-12-11 05:07:24,981 INFO wrote /kaggle/working/cs419-seminar/docs/results/rankings_bm25_paper_government_reports.json and /kaggle/working/cs419-seminar/docs/results/run_metadata_bm25_paper_government_reports.json
+2026-12-11 05:07:30,396 INFO bm25_chunk: 2604 BM25 documents over 972 pages
+2026-12-11 05:07:30,722 INFO bm25_chunk: sanity only (official metric = RE-06): {'ndcg@5': 0.8421, 'recall@5': 0.91, 'n_queries': 100}
+2026-12-11 05:07:30,722 INFO wrote /kaggle/working/cs419-seminar/docs/results/rankings_bm25_chunk_paper_government_reports.json and /kaggle/working/cs419-seminar/docs/results/run_metadata_bm25_chunk_paper_government_reports.json

@@ -101,14 +101,20 @@ def _free_gpu():
 
 
 # -------------------------------------------------------------------------- encoding
-def encode_pages(model, processor, images, batch_size):
-    """Encode PIL images -> tensor ``[N, P, D]`` on the model's device (no padding needed)."""
+def encode_pages(model, processor, images, batch_size, log=None, log_every=200):
+    """Encode PIL images -> tensor ``[N, P, D]`` on the model's device (no padding needed).
+
+    ``log`` (optional) reports progress every ``log_every`` pages; a log call costs microseconds.
+    """
     torch = _torch()
     chunks = []
     for i in range(0, len(images), batch_size):
         batch = processor(images=images[i:i + batch_size]).to(model.device)
         with torch.no_grad():
             chunks.append(model(**batch).embeddings)
+        done = min(i + batch_size, len(images))
+        if log and (done // log_every > i // log_every or done == len(images)):
+            log(f"  encoded {done}/{len(images)} pages")
     lengths = {c.shape[1] for c in chunks}
     if len(lengths) != 1:
         raise RuntimeError(f"pages have different vector counts {lengths}; padding is not implemented")
@@ -186,6 +192,8 @@ def run(subset="full", out_dir=None, index_reps=3, batch_size=None, force_config
         session_id=None):
     started_utc, git = rc.utc_now(), rc.git_state()
     hf = hardware.choose_hf_home()          # must happen before transformers / huggingface_hub are used
+    if "torch" in __import__("sys").modules:
+        _free_gpu()                         # a previous task's model in the same process must not shrink the plan
     startup_messages = []
 
     def log_startup(message):
@@ -224,14 +232,19 @@ def run(subset="full", out_dir=None, index_reps=3, batch_size=None, force_config
     # ---------------- indexing: warm-up (discarded), then repetitions of the whole pool
     encode_pages(model, processor, images[:WARMUP_PAGES], bs)
     index_times, index_peaks, first_emb, emb = [], [], None, None
-    for _ in range(max(1, index_reps)):
+    for rep in range(max(1, index_reps)):
+        log(f"indexing repetition {rep + 1}/{max(1, index_reps)} ({len(images)} pages, batch {bs})")
+        emb = None                              # free the previous repetition (the first one stays in first_emb)
         rc.reset_peak_memory(device)
         with rc.Timer(device) as t:
-            emb = encode_pages(model, processor, images, bs)
+            emb = encode_pages(model, processor, images, bs, log=log)
         index_times.append(t.seconds)
         index_peaks.append(rc.read_peak_memory(device))
         first_emb = emb if first_emb is None else first_emb
-    drift = float((emb.float() - first_emb.float()).abs().max())
+    # max |difference| between the first and last repetition, in slices (a full float32 copy of 977 pages is 0.5 GB)
+    drift = max(float((emb[i:i + 64].float() - first_emb[i:i + 64].float()).abs().max())
+                for i in range(0, emb.shape[0], 64))
+    first_emb = None
     _check_finite(emb)
     n_vec, dim = emb.shape[1], emb.shape[2]
     stored_bytes = emb.numel() * emb.element_size()

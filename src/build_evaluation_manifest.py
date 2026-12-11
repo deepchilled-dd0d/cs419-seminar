@@ -4,6 +4,10 @@ Deterministically samples the fixed evaluation subset from one ViDoRe test set
 pinned to an exact Hugging Face revision. Re-running with the same revision and
 seed must reproduce the committed manifest byte for byte (it has no timestamps).
 
+Version 1.1.0 adds the subset ``paper_energy`` (all 100 queries over all unique pages, the
+setting of the ColPali paper, Sec. 3.1 / Table 1) next to the original 25-query subsets.
+Nothing that existed in 1.0.0 was changed; entries were only appended.
+
 Usage:
     python src/build_evaluation_manifest.py [--parquet PATH] [--out PATH]
 
@@ -201,8 +205,34 @@ def main():
         "eligible_distractors": len(eligible),
     }
 
+    # --- paper_energy (manifest 1.1.0): every query row, every unique page of the test set.
+    # Appended after the original entries so that all 1.0.0 content stays untouched.
+    all_queries = sorted(queries, key=lambda q: (q["gold_page_id"], q["query"]))
+    context_rows = {q["parquet_row"] for q in chosen if q["query_id"] in CONTEXT_DEPENDENT}
+    paper_queries = []
+    for i, q in enumerate(all_queries, 1):
+        paper_queries.append({
+            "query_id": f"pe{i:03d}", "query": q["query"], "gold_page_id": q["gold_page_id"],
+            "answer": q["answer"], "parquet_row": q["parquet_row"],
+            "flags": ["context_dependent"] if q["parquet_row"] in context_rows else []})
+    original_pool_size = len(pool)
+    in_pool = set(pool_ids)
+    for pid in sorted(pages):
+        if pid in in_pool:
+            continue
+        p = pages[pid]
+        pool.append({"page_id": pid, "role": "paper_pool", "source_pdf": p["source_pdf"],
+                     "page_number": p["page_number"], "image_filename": p["image_filename"],
+                     "image_sha256": p["image_sha256"], "parquet_row": p["parquet_rows"][0]})
+    subsets["paper_energy"] = {
+        "purpose": "paper-aligned setting: all 100 queries ranked over all 977 unique pages of the test split "
+                   "(ColPali paper Sec. 3.1, Table 1); primary evaluation of manifest 1.1.0",
+        "query_ids": sorted(q["query_id"] for q in paper_queries), "n_queries": len(paper_queries),
+        "page_ids": sorted(pages), "n_pages": len(pages)}
+    stats["pages_sharing_identical_image_bytes"] = sum(1 for p in pages.values() if sha_count[p["image_sha256"]] > 1)
+
     manifest = {
-        "manifest_version": "1.0.0",
+        "manifest_version": "1.1.0",
         "task": "RE-04",
         "dataset": {
             "hf_repo": REPO_ID, "hf_repo_type": "dataset", "revision": REVISION,
@@ -215,7 +245,7 @@ def main():
             "seed": SEED, "rng": "python random.Random(str seed), see build script",
             "query_stream": f"{SEED}:queries", "distractor_stream": f"{SEED}:distractors",
             "n_queries": N_QUERIES, "n_gold_pages": len(used_pages),
-            "n_distractors": N_DISTRACTORS, "pool_size": len(pool),
+            "n_distractors": N_DISTRACTORS, "pool_size": original_pool_size,
             "procedure": [
                 "Collect the rows that carry a query; sort by (gold_page_id, query).",
                 "Shuffle with the query stream; accept queries in order, skipping any whose gold page was already accepted, until n_queries are accepted.",
@@ -264,16 +294,21 @@ def main():
              "answer": q["answer"], "parquet_row": q["parquet_row"],
              "flags": ["context_dependent"] if q["query_id"] in CONTEXT_DEPENDENT else []}
             for q in chosen
-        ],
-        "qrels": {q["query_id"]: {q["gold_page_id"]: 1} for q in chosen},
+        ] + paper_queries,
+        "qrels": {**{q["query_id"]: {q["gold_page_id"]: 1} for q in chosen},
+                  **{q["query_id"]: {q["gold_page_id"]: 1} for q in paper_queries}},
         "subsets": subsets,
         "candidate_pool": pool,
     }
 
+    manifest["amendments"] = [{
+        "version": "1.1.0", "date": "11/12/2026",
+        "change": "Added subset 'paper_energy' (queries pe001..pe100, 977 pool pages with role 'paper_pool'). "
+                  "No existing field of 1.0.0 was modified."}]
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {out}: {len(chosen)} queries, {len(pool)} pages")
+    print(f"wrote {out}: {len(chosen)} queries / {len(pool_ids)} pages (+ paper_energy: {len(paper_queries)} / {len(pages)})")
     print(json.dumps(stats))
 
 

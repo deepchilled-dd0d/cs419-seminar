@@ -1,0 +1,362 @@
+{
+  "system": "bm25_chunk",
+  "subset": "paper_government_reports",
+  "n_queries": 100,
+  "n_pages": 972,
+  "run_class": "official",
+  "deviations_from_protocol": [
+    "4 OCR workers, each Tesseract limited to one thread: per-page OCR time is a single-thread latency under parallel load; indexing time is OCR wall time / pages"
+  ],
+  "started_utc": "2026-12-11T05:07:30+00:00",
+  "notebook_version": null,
+  "git": {
+    "commit": "6cdbe73b8bfa7380eab3a3dea6ed3d0681746d78",
+    "dirty": true
+  },
+  "manifest": {
+    "version": "1.2.0",
+    "dataset_revision": "91cf66572d89c9cccac0661de227acaf04b44f64",
+    "dataset_file_sha256": "2e17b2fbadba82f5ae8e4ea2defb51b119250e8a6e82d8bf39006667256039d2",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "kaggle",
+    "kaggle_kernel_run_type": "Interactive",
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "cpu_count": 4,
+    "ram_gib": 31.3,
+    "disk_free_gib_at_cache": 2512.9,
+    "torch": "2.11.0+cu130",
+    "cuda_runtime": "13.0",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      }
+    ],
+    "libs": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.1.3",
+      "pyarrow": "23.0.1",
+      "huggingface_hub": "1.33.0",
+      "psutil": "5.9.5"
+    }
+  },
+  "ocr": {
+    "engine": "tesseract 5.3.4",
+    "pytesseract": "0.3.13",
+    "config": "--oem 1 --psm 3",
+    "lang": "eng",
+    "workers": 4,
+    "fresh_pages": 972,
+    "cache_hit_pages": 0,
+    "cache_file": "docs/results/ocr_text_tesseract_government_reports.json",
+    "min_tokens_for_success": 20,
+    "extraction_failures": [
+      {
+        "page_id": "15c37602-2901-4b37-b215-ecb229e752d3_p0001",
+        "n_tokens": 9
+      },
+      {
+        "page_id": "1d6f315c-78eb-490f-9af6-993ad5c424ae_p0056",
+        "n_tokens": 7
+      },
+      {
+        "page_id": "1dd08e81-32e8-4a81-a086-f4fced4a0858_p0048",
+        "n_tokens": 17
+      },
+      {
+        "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0022",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0045",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0122",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0148",
+        "n_tokens": 7
+      },
+      {
+        "page_id": "34fe4f28-1bfb-41cb-85dd-a44f06b03b13_p0033",
+        "n_tokens": 1
+      },
+      {
+        "page_id": "58b52cd3-bae8-4af9-8781-ac36045e5806_p0018",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "595b42c9-05c9-4a1a-b593-30b9ac252f33_p0001",
+        "n_tokens": 13
+      },
+      {
+        "page_id": "6d33206e-f389-4bb6-b7f3-3c3056cc2449_p0002",
+        "n_tokens": 9
+      },
+      {
+        "page_id": "77fd7faf-da26-4856-833f-b234919de41c_p0022",
+        "n_tokens": 18
+      },
+      {
+        "page_id": "909f5f86-1450-4679-80ba-a4bc5fba9bcc_p0006",
+        "n_tokens": 14
+      },
+      {
+        "page_id": "909f5f86-1450-4679-80ba-a4bc5fba9bcc_p0009",
+        "n_tokens": 18
+      },
+      {
+        "page_id": "909f5f86-1450-4679-80ba-a4bc5fba9bcc_p0012",
+        "n_tokens": 15
+      },
+      {
+        "page_id": "9658d5a1-73c2-4eb4-8ddc-c2d0c737a61e_p0085",
+        "n_tokens": 13
+      },
+      {
+        "page_id": "9658d5a1-73c2-4eb4-8ddc-c2d0c737a61e_p0089",
+        "n_tokens": 16
+      },
+      {
+        "page_id": "99064b34-e251-49bd-88dc-be7d62da94c7_p0010",
+        "n_tokens": 8
+      },
+      {
+        "page_id": "99064b34-e251-49bd-88dc-be7d62da94c7_p0058",
+        "n_tokens": 7
+      },
+      {
+        "page_id": "9adc97de-4109-453d-bc25-f1792b1711a6_p0001",
+        "n_tokens": 12
+      },
+      {
+        "page_id": "c1ba2082-7db7-4a51-8123-1229ead6b00f_p0028",
+        "n_tokens": 19
+      },
+      {
+        "page_id": "f4c7b59c-e97a-49a6-b9c1-c7a6ca16bb7c_p0004",
+        "n_tokens": 0
+      }
+    ]
+  },
+  "bm25": {
+    "library": "rank_bm25",
+    "version": "0.2.2",
+    "class": "BM25Okapi",
+    "k1": 1.5,
+    "b": 0.75,
+    "epsilon": 0.25,
+    "tokenizer": "[^\\W_]+ on lower-cased text",
+    "unit": "chunk (<= 1200 chars), page = max over chunks",
+    "corpus_size": 2604,
+    "average_idf": 6.6113433667866195,
+    "terms_with_negative_raw_idf": 9,
+    "negative_idf_handling": "rank_bm25 replaces idf<0 by epsilon * average_idf"
+  },
+  "chunking": {
+    "max_chars": 1200,
+    "unit": "paragraph-aligned greedy chunks (paragraphs = blank-line separated blocks of the Tesseract output)",
+    "page_score": "max over the page's chunk scores",
+    "total_chunks": 2604,
+    "chunks_per_page_mean": 2.6790123456790123,
+    "chunks_per_page_max": 7,
+    "paper_chunks_per_page": 2.1
+  },
+  "timing": {
+    "indexing": {
+      "ocr_seconds_total": 3869.030504324999,
+      "ocr_wall_seconds": 973.8283897169999,
+      "ocr_workers": 4,
+      "ocr_seconds_per_page": {
+        "n": 972,
+        "mean": 3.98048405794753,
+        "std": 1.4757755065527265,
+        "median": 4.056602517000044,
+        "p95": 6.261097178999989,
+        "min": 0.5236534999999094,
+        "max": 10.279254516000037
+      },
+      "ocr_wall_seconds_per_page": 1.0018810593796295,
+      "ocr_repetitions": 1,
+      "ocr_timing_valid": true,
+      "tokenize_and_build_seconds": {
+        "n": 3,
+        "mean": 0.24315266899990698,
+        "std": 0.003990783367140988,
+        "median": 0.2440531039999314,
+        "p95": 0.24752753600000688,
+        "min": 0.23787736699978268,
+        "max": 0.24752753600000688
+      },
+      "tokenize_and_build_repetitions": 3,
+      "per_page_seconds_total": 1.0021257891810698,
+      "boundary": "encoded page bytes -> decode (untimed) -> OCR text -> tokens -> BM25 index; OCR is shared by both BM25 variants (model/data loading excluded)"
+    },
+    "query": {
+      "n_measurements": 500,
+      "passes": 5,
+      "batch_size": 1,
+      "seconds": {
+        "n": 500,
+        "mean": 0.009123325172001387,
+        "std": 0.002165852523888193,
+        "median": 0.008888933999969595,
+        "p95": 0.01299934899998334,
+        "min": 0.0038422960001298634,
+        "max": 0.016826233000074353
+      },
+      "boundary": "query string -> complete ranking of the pool (tokenize + score + page max + sort)"
+    },
+    "device": "cpu"
+  },
+  "index_size_bytes": {
+    "ocr_text_utf8": 2248578,
+    "bm25_pickle": 2598658
+  },
+  "ties": {
+    "queries_with_gold_tied": 1,
+    "query_ids": [
+      "gov010"
+    ]
+  },
+  "gold_ranks": {
+    "gov001": 1,
+    "gov002": 1,
+    "gov003": 1,
+    "gov004": 1,
+    "gov005": 1,
+    "gov006": 1,
+    "gov007": 1,
+    "gov008": 1,
+    "gov009": 1,
+    "gov010": 960,
+    "gov011": 1,
+    "gov012": 1,
+    "gov013": 1,
+    "gov014": 1,
+    "gov015": 1,
+    "gov016": 1,
+    "gov017": 7,
+    "gov018": 1,
+    "gov019": 1,
+    "gov020": 1,
+    "gov021": 5,
+    "gov022": 2,
+    "gov023": 2,
+    "gov024": 1,
+    "gov025": 140,
+    "gov026": 2,
+    "gov027": 1,
+    "gov028": 2,
+    "gov029": 13,
+    "gov030": 1,
+    "gov031": 1,
+    "gov032": 1,
+    "gov033": 1,
+    "gov034": 1,
+    "gov035": 2,
+    "gov036": 1,
+    "gov037": 1,
+    "gov038": 6,
+    "gov039": 1,
+    "gov040": 1,
+    "gov041": 1,
+    "gov042": 1,
+    "gov043": 1,
+    "gov044": 1,
+    "gov045": 1,
+    "gov046": 3,
+    "gov047": 1,
+    "gov048": 1,
+    "gov049": 1,
+    "gov050": 1,
+    "gov051": 1,
+    "gov052": 1,
+    "gov053": 2,
+    "gov054": 1,
+    "gov055": 1,
+    "gov056": 2,
+    "gov057": 1,
+    "gov058": 1,
+    "gov059": 2,
+    "gov060": 51,
+    "gov061": 151,
+    "gov062": 1,
+    "gov063": 1,
+    "gov064": 1,
+    "gov065": 1,
+    "gov066": 1,
+    "gov067": 1,
+    "gov068": 1,
+    "gov069": 1,
+    "gov070": 1,
+    "gov071": 1,
+    "gov072": 1,
+    "gov073": 8,
+    "gov074": 1,
+    "gov075": 1,
+    "gov076": 1,
+    "gov077": 1,
+    "gov078": 3,
+    "gov079": 1,
+    "gov080": 1,
+    "gov081": 1,
+    "gov082": 1,
+    "gov083": 1,
+    "gov084": 1,
+    "gov085": 1,
+    "gov086": 2,
+    "gov087": 1,
+    "gov088": 1,
+    "gov089": 5,
+    "gov090": 1,
+    "gov091": 1,
+    "gov092": 1,
+    "gov093": 1,
+    "gov094": 3,
+    "gov095": 7,
+    "gov096": 1,
+    "gov097": 2,
+    "gov098": 1,
+    "gov099": 1,
+    "gov100": 2
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 0.8421,
+    "recall@5": 0.91,
+    "n_queries": 100
+  },
+  "outputs": {
+    "rankings": "docs/results/rankings_bm25_chunk_paper_government_reports.json",
+    "log": "docs/results/logs/bm25_paper_government_reports_run.txt"
+  }
+}

@@ -32,6 +32,13 @@ WEIGHT_GIB = {"bf16": 5.9, "fp16": 5.9, "int8": 3.7, "nf4": 2.8, "fp32": 11.8}
 #: Weights + this much headroom (CUDA context, activations) must fit in *free* VRAM for a
 #: candidate to be tried at all. The real batch size is then found by probing, not guessed.
 HEADROOM_GIB = 0.8
+#: Subsets that count as a complete evaluation (everything else is smoke / fallback and labelled dev_*).
+OFFICIAL_SUBSETS = ("full", "paper_energy")
+
+
+def is_official_subset(subset):
+    """``full`` (25 / 100) and every paper-aligned ``paper_<task>`` subset are complete evaluations."""
+    return subset in OFFICIAL_SUBSETS or subset.startswith("paper_")
 #: Reference page batch size of the protocol (paper Appendix B.4).
 PROTOCOL_BATCH = 4
 #: Disk needed for the model weights plus the dataset parquet in the Hugging Face cache.
@@ -242,8 +249,8 @@ def deviations_for(config, batch_size, subset, workers=None):
     if batch_size != PROTOCOL_BATCH:
         out.append(f"page batch size {batch_size} instead of the protocol's {PROTOCOL_BATCH} "
                    "(limited by free memory)")
-    if subset != "full":
-        out.append(f"subset '{subset}' instead of 'full'; must be labelled as such")
+    if not is_official_subset(subset):
+        out.append(f"subset '{subset}' instead of the full subset; must be labelled as such")
     if workers and workers > 1:
         out.append(f"{workers} OCR workers: indexing time is not a sequential per-page time")
     return out
@@ -255,7 +262,7 @@ def run_class(config, subset):
         return "dev_quantized"
     if config["id"] == "fp32-cpu":
         return "dev_cpu"
-    return "official" if subset == "full" else f"dev_{subset}"
+    return "official" if is_official_subset(subset) else f"dev_{subset}"
 
 
 def describe_plan(profile, plan):

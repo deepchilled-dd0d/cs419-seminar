@@ -1,0 +1,3796 @@
+{
+  "task": "RE-06",
+  "subset": "paper_government_reports",
+  "systems": [
+    "bm25",
+    "bm25_chunk",
+    "colpali"
+  ],
+  "primary_bm25": "bm25_chunk",
+  "protocol": {
+    "primary": "nDCG@5",
+    "secondary": "Recall@5",
+    "k": 5,
+    "gain": "binary, one gold page per query",
+    "ties": "score descending, page_id ascending",
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 419,
+    "recall_interval": "Wilson 95%"
+  },
+  "inputs": {
+    "manifest_version": "1.2.0",
+    "dataset_revision": "91cf66572d89c9cccac0661de227acaf04b44f64",
+    "rankings": {
+      "bm25": "docs/results/rankings_bm25_paper_government_reports.json",
+      "bm25_chunk": "docs/results/rankings_bm25_chunk_paper_government_reports.json",
+      "colpali": "docs/results/rankings_colpali_paper_government_reports.json"
+    },
+    "run_metadata": {
+      "bm25": "docs/results/run_metadata_bm25_paper_government_reports.json",
+      "bm25_chunk": "docs/results/run_metadata_bm25_chunk_paper_government_reports.json",
+      "colpali": "docs/results/run_metadata_colpali_paper_government_reports.json"
+    }
+  },
+  "self_check": {
+    "worked_example": {
+      "gold_ranks": [
+        1,
+        2,
+        4,
+        7,
+        5
+      ],
+      "ndcg_per_query": [
+        1.0,
+        0.6309,
+        0.4307,
+        0.0,
+        0.3869
+      ],
+      "mean_ndcg@5": 0.4897,
+      "mean_recall@5": 0.8,
+      "passed": true
+    },
+    "wilson_20_of_25": [
+      0.609,
+      0.911
+    ],
+    "passed": true
+  },
+  "hand_check": [
+    {
+      "system": "colpali",
+      "query_id": "gov029",
+      "gold_rank": 4,
+      "ndcg@5": 0.4307,
+      "recall@5": 1.0,
+      "hand_value": [
+        4,
+        0.4307,
+        1.0
+      ],
+      "match": true
+    },
+    {
+      "system": "bm25",
+      "query_id": "gov010",
+      "gold_rank": 960,
+      "ndcg@5": 0.0,
+      "recall@5": 0.0,
+      "hand_value": [
+        960,
+        0.0,
+        0.0
+      ],
+      "match": true
+    }
+  ],
+  "closed_form_check": {
+    "bm25": {
+      "queries_checked": 100,
+      "mismatches": [],
+      "passed": true
+    },
+    "bm25_chunk": {
+      "queries_checked": 100,
+      "mismatches": [],
+      "passed": true
+    },
+    "colpali": {
+      "queries_checked": 100,
+      "mismatches": [],
+      "passed": true
+    }
+  },
+  "provenance_checks": [
+    {
+      "check": "bm25: system matches file",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "bm25: subset == paper_government_reports",
+      "ok": true,
+      "detail": "paper_government_reports",
+      "required": true
+    },
+    {
+      "check": "bm25: subset counts match manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "bm25: dataset revision pinned in manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "bm25: dataset file sha256 pinned in manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "bm25: manifest version compatible and seed match",
+      "ok": true,
+      "detail": "1.2.0",
+      "required": true
+    },
+    {
+      "check": "bm25: ranking hash matches run metadata",
+      "ok": false,
+      "detail": "hash unavailable for archived runs",
+      "required": false
+    },
+    {
+      "check": "bm25: run_class == official",
+      "ok": true,
+      "detail": "official",
+      "required": true
+    },
+    {
+      "check": "bm25_chunk: system matches file",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "bm25_chunk: subset == paper_government_reports",
+      "ok": true,
+      "detail": "paper_government_reports",
+      "required": true
+    },
+    {
+      "check": "bm25_chunk: subset counts match manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "bm25_chunk: dataset revision pinned in manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "bm25_chunk: dataset file sha256 pinned in manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "bm25_chunk: manifest version compatible and seed match",
+      "ok": true,
+      "detail": "1.2.0",
+      "required": true
+    },
+    {
+      "check": "bm25_chunk: ranking hash matches run metadata",
+      "ok": false,
+      "detail": "hash unavailable for archived runs",
+      "required": false
+    },
+    {
+      "check": "bm25_chunk: run_class == official",
+      "ok": true,
+      "detail": "official",
+      "required": true
+    },
+    {
+      "check": "colpali: system matches file",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "colpali: subset == paper_government_reports",
+      "ok": true,
+      "detail": "paper_government_reports",
+      "required": true
+    },
+    {
+      "check": "colpali: subset counts match manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "colpali: dataset revision pinned in manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "colpali: dataset file sha256 pinned in manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "check": "colpali: manifest version compatible and seed match",
+      "ok": true,
+      "detail": "1.2.0",
+      "required": true
+    },
+    {
+      "check": "colpali: ranking hash matches run metadata",
+      "ok": false,
+      "detail": "hash unavailable for archived runs",
+      "required": false
+    },
+    {
+      "check": "colpali: run_class == official",
+      "ok": true,
+      "detail": "official",
+      "required": true
+    },
+    {
+      "check": "bm25 vs colpali: same code commit",
+      "ok": true,
+      "detail": "6cdbe73b / 6cdbe73b",
+      "required": false
+    },
+    {
+      "check": "bm25 vs colpali: same platform",
+      "ok": true,
+      "detail": "",
+      "required": false
+    },
+    {
+      "check": "bm25 vs colpali: same machine type (cpu count, RAM)",
+      "ok": true,
+      "detail": "",
+      "required": false
+    },
+    {
+      "check": "bm25: OCR timing measured in this run (not from cache)",
+      "ok": true,
+      "detail": "",
+      "required": false
+    },
+    {
+      "check": "bm25 vs colpali: same benchmark session",
+      "ok": false,
+      "detail": "paired run identifier must be present in both metadata files",
+      "required": false
+    },
+    {
+      "check": "bm25_chunk vs colpali: same code commit",
+      "ok": true,
+      "detail": "6cdbe73b / 6cdbe73b",
+      "required": false
+    },
+    {
+      "check": "bm25_chunk vs colpali: same platform",
+      "ok": true,
+      "detail": "",
+      "required": false
+    },
+    {
+      "check": "bm25_chunk vs colpali: same machine type (cpu count, RAM)",
+      "ok": true,
+      "detail": "",
+      "required": false
+    },
+    {
+      "check": "bm25_chunk: OCR timing measured in this run (not from cache)",
+      "ok": true,
+      "detail": "",
+      "required": false
+    },
+    {
+      "check": "bm25_chunk vs colpali: same benchmark session",
+      "ok": false,
+      "detail": "paired run identifier must be present in both metadata files",
+      "required": false
+    }
+  ],
+  "same_session_timing_verified": false,
+  "quality": {
+    "bm25": {
+      "n_queries": 100,
+      "ndcg@5": 0.8568249675918753,
+      "ndcg@5_ci95_bootstrap": [
+        0.7956335505854857,
+        0.913034778441345
+      ],
+      "recall@5": 0.92,
+      "recall@5_ci95_wilson": [
+        0.8500189223072278,
+        0.9589065387268155
+      ],
+      "mrr": 0.8411890743616287,
+      "recall@1": 0.78,
+      "recall@10": 0.96,
+      "queries_gold_not_in_top5": [
+        "gov010",
+        "gov025",
+        "gov029",
+        "gov060",
+        "gov061",
+        "gov073",
+        "gov094",
+        "gov095"
+      ],
+      "gold_rank_median": 1.0
+    },
+    "bm25_chunk": {
+      "n_queries": 100,
+      "ndcg@5": 0.8421393290375511,
+      "ndcg@5_ci95_bootstrap": [
+        0.7792834149796513,
+        0.8995800985009202
+      ],
+      "recall@5": 0.91,
+      "recall@5_ci95_wilson": [
+        0.8377378707781101,
+        0.9519274602313131
+      ],
+      "mrr": 0.8258871891280711,
+      "recall@1": 0.75,
+      "recall@10": 0.95,
+      "queries_gold_not_in_top5": [
+        "gov010",
+        "gov017",
+        "gov025",
+        "gov029",
+        "gov038",
+        "gov060",
+        "gov061",
+        "gov073",
+        "gov095"
+      ],
+      "gold_rank_median": 1.0
+    },
+    "colpali": {
+      "n_queries": 100,
+      "ndcg@5": 0.9608532532593068,
+      "ndcg@5_ci95_bootstrap": [
+        0.9343963431392889,
+        0.9839278926071438
+      ],
+      "recall@5": 1.0,
+      "recall@5_ci95_wilson": [
+        0.9630065012310038,
+        1.0
+      ],
+      "mrr": 0.9475,
+      "recall@1": 0.91,
+      "recall@10": 1.0,
+      "queries_gold_not_in_top5": [],
+      "gold_rank_median": 1.0
+    },
+    "comparisons": {
+      "colpali_vs_bm25": {
+        "a": "bm25",
+        "b": "colpali",
+        "delta_ndcg@5_b_minus_a": 0.10402828566743151,
+        "delta_ci95_paired_bootstrap": [
+          0.05027525714151626,
+          0.16272002037597805
+        ],
+        "bootstrap_resamples": 10000,
+        "seed": 419,
+        "queries_b_better": [
+          "gov010",
+          "gov011",
+          "gov017",
+          "gov018",
+          "gov023",
+          "gov025",
+          "gov029",
+          "gov038",
+          "gov056",
+          "gov060",
+          "gov061",
+          "gov073",
+          "gov079",
+          "gov086",
+          "gov089",
+          "gov094",
+          "gov095",
+          "gov096",
+          "gov097",
+          "gov100"
+        ],
+        "queries_a_better": [
+          "gov020",
+          "gov021",
+          "gov026",
+          "gov066"
+        ],
+        "queries_equal": [
+          "gov001",
+          "gov002",
+          "gov003",
+          "gov004",
+          "gov005",
+          "gov006",
+          "gov007",
+          "gov008",
+          "gov009",
+          "gov012",
+          "gov013",
+          "gov014",
+          "gov015",
+          "gov016",
+          "gov019",
+          "gov022",
+          "gov024",
+          "gov027",
+          "gov028",
+          "gov030",
+          "gov031",
+          "gov032",
+          "gov033",
+          "gov034",
+          "gov035",
+          "gov036",
+          "gov037",
+          "gov039",
+          "gov040",
+          "gov041",
+          "gov042",
+          "gov043",
+          "gov044",
+          "gov045",
+          "gov046",
+          "gov047",
+          "gov048",
+          "gov049",
+          "gov050",
+          "gov051",
+          "gov052",
+          "gov053",
+          "gov054",
+          "gov055",
+          "gov057",
+          "gov058",
+          "gov059",
+          "gov062",
+          "gov063",
+          "gov064",
+          "gov065",
+          "gov067",
+          "gov068",
+          "gov069",
+          "gov070",
+          "gov071",
+          "gov072",
+          "gov074",
+          "gov075",
+          "gov076",
+          "gov077",
+          "gov078",
+          "gov080",
+          "gov081",
+          "gov082",
+          "gov083",
+          "gov084",
+          "gov085",
+          "gov087",
+          "gov088",
+          "gov090",
+          "gov091",
+          "gov092",
+          "gov093",
+          "gov098",
+          "gov099"
+        ],
+        "delta_recall@5_b_minus_a": 0.08
+      },
+      "colpali_vs_bm25_chunk": {
+        "a": "bm25_chunk",
+        "b": "colpali",
+        "delta_ndcg@5_b_minus_a": 0.11871392422175564,
+        "delta_ci95_paired_bootstrap": [
+          0.06305489676612339,
+          0.18008361200540574
+        ],
+        "bootstrap_resamples": 10000,
+        "seed": 419,
+        "queries_b_better": [
+          "gov010",
+          "gov017",
+          "gov021",
+          "gov022",
+          "gov023",
+          "gov025",
+          "gov028",
+          "gov029",
+          "gov035",
+          "gov038",
+          "gov046",
+          "gov053",
+          "gov056",
+          "gov059",
+          "gov060",
+          "gov061",
+          "gov073",
+          "gov078",
+          "gov086",
+          "gov089",
+          "gov094",
+          "gov095",
+          "gov097"
+        ],
+        "queries_a_better": [
+          "gov020",
+          "gov026",
+          "gov066",
+          "gov096",
+          "gov100"
+        ],
+        "queries_equal": [
+          "gov001",
+          "gov002",
+          "gov003",
+          "gov004",
+          "gov005",
+          "gov006",
+          "gov007",
+          "gov008",
+          "gov009",
+          "gov011",
+          "gov012",
+          "gov013",
+          "gov014",
+          "gov015",
+          "gov016",
+          "gov018",
+          "gov019",
+          "gov024",
+          "gov027",
+          "gov030",
+          "gov031",
+          "gov032",
+          "gov033",
+          "gov034",
+          "gov036",
+          "gov037",
+          "gov039",
+          "gov040",
+          "gov041",
+          "gov042",
+          "gov043",
+          "gov044",
+          "gov045",
+          "gov047",
+          "gov048",
+          "gov049",
+          "gov050",
+          "gov051",
+          "gov052",
+          "gov054",
+          "gov055",
+          "gov057",
+          "gov058",
+          "gov062",
+          "gov063",
+          "gov064",
+          "gov065",
+          "gov067",
+          "gov068",
+          "gov069",
+          "gov070",
+          "gov071",
+          "gov072",
+          "gov074",
+          "gov075",
+          "gov076",
+          "gov077",
+          "gov079",
+          "gov080",
+          "gov081",
+          "gov082",
+          "gov083",
+          "gov084",
+          "gov085",
+          "gov087",
+          "gov088",
+          "gov090",
+          "gov091",
+          "gov092",
+          "gov093",
+          "gov098",
+          "gov099"
+        ],
+        "delta_recall@5_b_minus_a": 0.09
+      },
+      "bm25_chunk_vs_bm25": {
+        "a": "bm25",
+        "b": "bm25_chunk",
+        "delta_ndcg@5_b_minus_a": -0.014685638554324136,
+        "delta_ci95_paired_bootstrap": [
+          -0.04845892731087809,
+          0.017381856797679698
+        ],
+        "bootstrap_resamples": 10000,
+        "seed": 419,
+        "queries_b_better": [
+          "gov011",
+          "gov018",
+          "gov056",
+          "gov066",
+          "gov079",
+          "gov094",
+          "gov096",
+          "gov100"
+        ],
+        "queries_a_better": [
+          "gov017",
+          "gov021",
+          "gov022",
+          "gov026",
+          "gov028",
+          "gov035",
+          "gov038",
+          "gov046",
+          "gov053",
+          "gov059",
+          "gov078",
+          "gov089"
+        ],
+        "queries_equal": [
+          "gov001",
+          "gov002",
+          "gov003",
+          "gov004",
+          "gov005",
+          "gov006",
+          "gov007",
+          "gov008",
+          "gov009",
+          "gov010",
+          "gov012",
+          "gov013",
+          "gov014",
+          "gov015",
+          "gov016",
+          "gov019",
+          "gov020",
+          "gov023",
+          "gov024",
+          "gov025",
+          "gov027",
+          "gov029",
+          "gov030",
+          "gov031",
+          "gov032",
+          "gov033",
+          "gov034",
+          "gov036",
+          "gov037",
+          "gov039",
+          "gov040",
+          "gov041",
+          "gov042",
+          "gov043",
+          "gov044",
+          "gov045",
+          "gov047",
+          "gov048",
+          "gov049",
+          "gov050",
+          "gov051",
+          "gov052",
+          "gov054",
+          "gov055",
+          "gov057",
+          "gov058",
+          "gov060",
+          "gov061",
+          "gov062",
+          "gov063",
+          "gov064",
+          "gov065",
+          "gov067",
+          "gov068",
+          "gov069",
+          "gov070",
+          "gov071",
+          "gov072",
+          "gov073",
+          "gov074",
+          "gov075",
+          "gov076",
+          "gov077",
+          "gov080",
+          "gov081",
+          "gov082",
+          "gov083",
+          "gov084",
+          "gov085",
+          "gov086",
+          "gov087",
+          "gov088",
+          "gov090",
+          "gov091",
+          "gov092",
+          "gov093",
+          "gov095",
+          "gov097",
+          "gov098",
+          "gov099"
+        ],
+        "delta_recall@5_b_minus_a": -0.01
+      }
+    }
+  },
+  "modality_strata_descriptive": {},
+  "per_query": {
+    "gov001": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov002": {
+      "flags": [
+        "context_cue"
+      ],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov003": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov004": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov005": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov006": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov007": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov008": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov009": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov010": {
+      "flags": [
+        "context_cue"
+      ],
+      "bm25": {
+        "gold_rank": 960,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.0010416666666666667
+      },
+      "bm25_chunk": {
+        "gold_rank": 960,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.0010416666666666667
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov011": {
+      "flags": [
+        "context_cue"
+      ],
+      "bm25": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov012": {
+      "flags": [
+        "context_cue"
+      ],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov013": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov014": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov015": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov016": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov017": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 5,
+        "ndcg@5": 0.38685280723454163,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.2
+      },
+      "bm25_chunk": {
+        "gold_rank": 7,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.14285714285714285
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov018": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov019": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov020": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      }
+    },
+    "gov021": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 5,
+        "ndcg@5": 0.38685280723454163,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.2
+      },
+      "colpali": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      }
+    },
+    "gov022": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov023": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov024": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov025": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 112,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.008928571428571428
+      },
+      "bm25_chunk": {
+        "gold_rank": 140,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.007142857142857143
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov026": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 3,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      }
+    },
+    "gov027": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov028": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov029": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 15,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.06666666666666667
+      },
+      "bm25_chunk": {
+        "gold_rank": 13,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.07692307692307693
+      },
+      "colpali": {
+        "gold_rank": 4,
+        "ndcg@5": 0.43067655807339306,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.25
+      }
+    },
+    "gov030": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov031": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov032": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov033": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov034": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov035": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov036": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov037": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov038": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 4,
+        "ndcg@5": 0.43067655807339306,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.25
+      },
+      "bm25_chunk": {
+        "gold_rank": 6,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.16666666666666666
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov039": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov040": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov041": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov042": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov043": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov044": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov045": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov046": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 3,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov047": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov048": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov049": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov050": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov051": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov052": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov053": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov054": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov055": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov056": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 3,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov057": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov058": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov059": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov060": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 9,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.1111111111111111
+      },
+      "bm25_chunk": {
+        "gold_rank": 51,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.0196078431372549
+      },
+      "colpali": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      }
+    },
+    "gov061": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 69,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.014492753623188406
+      },
+      "bm25_chunk": {
+        "gold_rank": 151,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "rr": 0.006622516556291391
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov062": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov063": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov064": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov065": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov066": {
+      "flags": [
+        "context_cue"
+      ],
+      "bm25": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 3,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      }
+    },
+    "gov067": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov068": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov069": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov070": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov071": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov072": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov073": {
+      "flags": [
+        "context_cue"
+      ],
+      "bm25": {
+        "gold_rank": 8,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.125
+      },
+      "bm25_chunk": {
+        "gold_rank": 8,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.125
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov074": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov075": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov076": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov077": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov078": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "bm25_chunk": {
+        "gold_rank": 3,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "colpali": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      }
+    },
+    "gov079": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov080": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov081": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov082": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov083": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov084": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov085": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov086": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov087": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov088": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov089": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 4,
+        "ndcg@5": 0.43067655807339306,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.25
+      },
+      "bm25_chunk": {
+        "gold_rank": 5,
+        "ndcg@5": 0.38685280723454163,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.2
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov090": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov091": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov092": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov093": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov094": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 10,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.1
+      },
+      "bm25_chunk": {
+        "gold_rank": 3,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov095": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 8,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.125
+      },
+      "bm25_chunk": {
+        "gold_rank": 7,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.14285714285714285
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov096": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 3,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      }
+    },
+    "gov097": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov098": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov099": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "bm25_chunk": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      },
+      "colpali": {
+        "gold_rank": 1,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "rr": 1.0
+      }
+    },
+    "gov100": {
+      "flags": [],
+      "bm25": {
+        "gold_rank": 5,
+        "ndcg@5": 0.38685280723454163,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.2
+      },
+      "bm25_chunk": {
+        "gold_rank": 2,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.5
+      },
+      "colpali": {
+        "gold_rank": 3,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "rr": 0.3333333333333333
+      }
+    }
+  },
+  "efficiency": {
+    "bm25": {
+      "run_class": "official",
+      "subset": "paper_government_reports",
+      "deviations_from_protocol": [
+        "4 OCR workers, each Tesseract limited to one thread: per-page OCR time is a single-thread latency under parallel load; indexing time is OCR wall time / pages"
+      ],
+      "platform": "kaggle",
+      "kaggle_kernel_run_type": "Interactive",
+      "started_utc": "2026-12-11T05:07:24+00:00",
+      "git_commit": "6cdbe73b8bfa7380eab3a3dea6ed3d0681746d78",
+      "git_dirty": true,
+      "cpu_count": 4,
+      "ram_gib": 31.3,
+      "gpus": [
+        {
+          "name": "Tesla T4",
+          "total_gib": 14.56,
+          "free_gib": 14.46
+        },
+        {
+          "name": "Tesla T4",
+          "total_gib": 14.56,
+          "free_gib": 14.46
+        }
+      ],
+      "timing_device": "cpu",
+      "session_id": null,
+      "notebook_version": null,
+      "cuda_driver_version": null,
+      "ocr_engine": "tesseract 5.3.4",
+      "ocr_extraction_failures": [
+        {
+          "page_id": "15c37602-2901-4b37-b215-ecb229e752d3_p0001",
+          "n_tokens": 9
+        },
+        {
+          "page_id": "1d6f315c-78eb-490f-9af6-993ad5c424ae_p0056",
+          "n_tokens": 7
+        },
+        {
+          "page_id": "1dd08e81-32e8-4a81-a086-f4fced4a0858_p0048",
+          "n_tokens": 17
+        },
+        {
+          "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0022",
+          "n_tokens": 0
+        },
+        {
+          "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0045",
+          "n_tokens": 0
+        },
+        {
+          "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0122",
+          "n_tokens": 0
+        },
+        {
+          "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0148",
+          "n_tokens": 7
+        },
+        {
+          "page_id": "34fe4f28-1bfb-41cb-85dd-a44f06b03b13_p0033",
+          "n_tokens": 1
+        },
+        {
+          "page_id": "58b52cd3-bae8-4af9-8781-ac36045e5806_p0018",
+          "n_tokens": 0
+        },
+        {
+          "page_id": "595b42c9-05c9-4a1a-b593-30b9ac252f33_p0001",
+          "n_tokens": 13
+        },
+        {
+          "page_id": "6d33206e-f389-4bb6-b7f3-3c3056cc2449_p0002",
+          "n_tokens": 9
+        },
+        {
+          "page_id": "77fd7faf-da26-4856-833f-b234919de41c_p0022",
+          "n_tokens": 18
+        },
+        {
+          "page_id": "909f5f86-1450-4679-80ba-a4bc5fba9bcc_p0006",
+          "n_tokens": 14
+        },
+        {
+          "page_id": "909f5f86-1450-4679-80ba-a4bc5fba9bcc_p0009",
+          "n_tokens": 18
+        },
+        {
+          "page_id": "909f5f86-1450-4679-80ba-a4bc5fba9bcc_p0012",
+          "n_tokens": 15
+        },
+        {
+          "page_id": "9658d5a1-73c2-4eb4-8ddc-c2d0c737a61e_p0085",
+          "n_tokens": 13
+        },
+        {
+          "page_id": "9658d5a1-73c2-4eb4-8ddc-c2d0c737a61e_p0089",
+          "n_tokens": 16
+        },
+        {
+          "page_id": "99064b34-e251-49bd-88dc-be7d62da94c7_p0010",
+          "n_tokens": 8
+        },
+        {
+          "page_id": "99064b34-e251-49bd-88dc-be7d62da94c7_p0058",
+          "n_tokens": 7
+        },
+        {
+          "page_id": "9adc97de-4109-453d-bc25-f1792b1711a6_p0001",
+          "n_tokens": 12
+        },
+        {
+          "page_id": "c1ba2082-7db7-4a51-8123-1229ead6b00f_p0028",
+          "n_tokens": 19
+        },
+        {
+          "page_id": "f4c7b59c-e97a-49a6-b9c1-c7a6ca16bb7c_p0004",
+          "n_tokens": 0
+        }
+      ],
+      "indexing_seconds_per_page_total": 1.0021290835771604,
+      "indexing_ocr_seconds_per_page_mean": 3.98048405794753,
+      "indexing_ocr_seconds_per_page_std": 1.4757755065527265,
+      "indexing_ocr_timing_valid": true,
+      "indexing_ocr_workers": 4,
+      "indexing_ocr_wall_seconds": 973.8283897169999,
+      "indexing_ocr_wall_seconds_per_page": 1.0018810593796295,
+      "chunks_per_page_mean": null,
+      "indexing_ocr_repetitions": 1,
+      "indexing_tokenize_and_build_seconds_mean": 0.2440015659999517,
+      "query_seconds_mean": 0.003989696927998466,
+      "query_seconds_p95": 0.005477395000070828,
+      "query_n_measurements": 500,
+      "index_bytes": 4424431,
+      "index_bytes_pickle": 2175853,
+      "index_bytes_ocr_text": 2248578,
+      "index_kib_per_page": 4.445198969585905,
+      "peak_gpu_memory": null,
+      "ties_gold_tied_queries": [
+        "gov010"
+      ]
+    },
+    "bm25_chunk": {
+      "run_class": "official",
+      "subset": "paper_government_reports",
+      "deviations_from_protocol": [
+        "4 OCR workers, each Tesseract limited to one thread: per-page OCR time is a single-thread latency under parallel load; indexing time is OCR wall time / pages"
+      ],
+      "platform": "kaggle",
+      "kaggle_kernel_run_type": "Interactive",
+      "started_utc": "2026-12-11T05:07:30+00:00",
+      "git_commit": "6cdbe73b8bfa7380eab3a3dea6ed3d0681746d78",
+      "git_dirty": true,
+      "cpu_count": 4,
+      "ram_gib": 31.3,
+      "gpus": [
+        {
+          "name": "Tesla T4",
+          "total_gib": 14.56,
+          "free_gib": 14.46
+        },
+        {
+          "name": "Tesla T4",
+          "total_gib": 14.56,
+          "free_gib": 14.46
+        }
+      ],
+      "timing_device": "cpu",
+      "session_id": null,
+      "notebook_version": null,
+      "cuda_driver_version": null,
+      "ocr_engine": "tesseract 5.3.4",
+      "ocr_extraction_failures": [
+        {
+          "page_id": "15c37602-2901-4b37-b215-ecb229e752d3_p0001",
+          "n_tokens": 9
+        },
+        {
+          "page_id": "1d6f315c-78eb-490f-9af6-993ad5c424ae_p0056",
+          "n_tokens": 7
+        },
+        {
+          "page_id": "1dd08e81-32e8-4a81-a086-f4fced4a0858_p0048",
+          "n_tokens": 17
+        },
+        {
+          "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0022",
+          "n_tokens": 0
+        },
+        {
+          "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0045",
+          "n_tokens": 0
+        },
+        {
+          "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0122",
+          "n_tokens": 0
+        },
+        {
+          "page_id": "26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0148",
+          "n_tokens": 7
+        },
+        {
+          "page_id": "34fe4f28-1bfb-41cb-85dd-a44f06b03b13_p0033",
+          "n_tokens": 1
+        },
+        {
+          "page_id": "58b52cd3-bae8-4af9-8781-ac36045e5806_p0018",
+          "n_tokens": 0
+        },
+        {
+          "page_id": "595b42c9-05c9-4a1a-b593-30b9ac252f33_p0001",
+          "n_tokens": 13
+        },
+        {
+          "page_id": "6d33206e-f389-4bb6-b7f3-3c3056cc2449_p0002",
+          "n_tokens": 9
+        },
+        {
+          "page_id": "77fd7faf-da26-4856-833f-b234919de41c_p0022",
+          "n_tokens": 18
+        },
+        {
+          "page_id": "909f5f86-1450-4679-80ba-a4bc5fba9bcc_p0006",
+          "n_tokens": 14
+        },
+        {
+          "page_id": "909f5f86-1450-4679-80ba-a4bc5fba9bcc_p0009",
+          "n_tokens": 18
+        },
+        {
+          "page_id": "909f5f86-1450-4679-80ba-a4bc5fba9bcc_p0012",
+          "n_tokens": 15
+        },
+        {
+          "page_id": "9658d5a1-73c2-4eb4-8ddc-c2d0c737a61e_p0085",
+          "n_tokens": 13
+        },
+        {
+          "page_id": "9658d5a1-73c2-4eb4-8ddc-c2d0c737a61e_p0089",
+          "n_tokens": 16
+        },
+        {
+          "page_id": "99064b34-e251-49bd-88dc-be7d62da94c7_p0010",
+          "n_tokens": 8
+        },
+        {
+          "page_id": "99064b34-e251-49bd-88dc-be7d62da94c7_p0058",
+          "n_tokens": 7
+        },
+        {
+          "page_id": "9adc97de-4109-453d-bc25-f1792b1711a6_p0001",
+          "n_tokens": 12
+        },
+        {
+          "page_id": "c1ba2082-7db7-4a51-8123-1229ead6b00f_p0028",
+          "n_tokens": 19
+        },
+        {
+          "page_id": "f4c7b59c-e97a-49a6-b9c1-c7a6ca16bb7c_p0004",
+          "n_tokens": 0
+        }
+      ],
+      "indexing_seconds_per_page_total": 1.0021257891810698,
+      "indexing_ocr_seconds_per_page_mean": 3.98048405794753,
+      "indexing_ocr_seconds_per_page_std": 1.4757755065527265,
+      "indexing_ocr_timing_valid": true,
+      "indexing_ocr_workers": 4,
+      "indexing_ocr_wall_seconds": 973.8283897169999,
+      "indexing_ocr_wall_seconds_per_page": 1.0018810593796295,
+      "chunks_per_page_mean": 2.6790123456790123,
+      "indexing_ocr_repetitions": 1,
+      "indexing_tokenize_and_build_seconds_mean": 0.24315266899990698,
+      "query_seconds_mean": 0.009123325172001387,
+      "query_seconds_p95": 0.01299934899998334,
+      "query_n_measurements": 500,
+      "index_bytes": 4847236,
+      "index_bytes_pickle": 2598658,
+      "index_bytes_ocr_text": 2248578,
+      "index_kib_per_page": 4.869988586676954,
+      "peak_gpu_memory": null,
+      "ties_gold_tied_queries": [
+        "gov010"
+      ]
+    },
+    "colpali": {
+      "run_class": "official",
+      "subset": "paper_government_reports",
+      "deviations_from_protocol": [
+        "float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol"
+      ],
+      "platform": "kaggle",
+      "kaggle_kernel_run_type": "Interactive",
+      "started_utc": "2026-12-11T03:35:26+00:00",
+      "git_commit": "6cdbe73b8bfa7380eab3a3dea6ed3d0681746d78",
+      "git_dirty": true,
+      "cpu_count": 4,
+      "ram_gib": 31.3,
+      "gpus": [
+        {
+          "name": "Tesla T4",
+          "total_gib": 14.56,
+          "free_gib": 14.46
+        },
+        {
+          "name": "Tesla T4",
+          "total_gib": 14.56,
+          "free_gib": 14.46
+        }
+      ],
+      "timing_device": "cuda:0",
+      "session_id": null,
+      "notebook_version": "",
+      "cuda_driver_version": null,
+      "model_config": "fp16-full",
+      "dtype": "fp16",
+      "quantization": null,
+      "page_batch_size": 4,
+      "model_device": "cuda:0",
+      "indexing_seconds_per_page_mean": 0.38953829434945136,
+      "indexing_total_seconds_mean": 378.6312221076667,
+      "indexing_total_seconds_std": 3.6303854935551603,
+      "indexing_repetitions": 3,
+      "query_encode_seconds_mean": 0.03105170416200008,
+      "query_score_seconds_mean": 0.005997264533998532,
+      "query_seconds_mean": 0.03704896869599861,
+      "query_seconds_p95": 0.04098498600023959,
+      "query_n_measurements": 500,
+      "index_bytes": 256296960,
+      "index_kib_per_page": 257.5,
+      "index_bytes_on_disk": 256298882,
+      "paper_index_kib_per_page": 257.5,
+      "peak_gpu_memory_indexing_max_allocated_gib": 6.769,
+      "peak_gpu_memory_query_max_allocated_gib": 6.322,
+      "maxsim_crosscheck_max_relative_difference": 0.00037286931183189154,
+      "ties_gold_tied_queries": []
+    }
+  }
+}

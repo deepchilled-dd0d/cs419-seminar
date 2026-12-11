@@ -21,7 +21,27 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = REPO_ROOT / "docs" / "results"
 MANIFEST_PATH = RESULTS_DIR / "evaluation_manifest.json"
-SUBSETS = ("smoke", "reduced", "full")
+SUBSETS = ("smoke", "reduced", "full", "paper_energy")   # subsets of the Energy manifest
+TASK_MANIFEST_DIR = RESULTS_DIR / "manifests"
+#: ViDoRe practical tasks run in the paper-aligned setting (amendment 1.2.0). Energy lives in the main manifest.
+PAPER_TASKS = ("energy", "government_reports", "healthcare_industry", "artificial_intelligence")
+
+
+def resolve_task(task, mode="paper"):
+    """``(manifest_path, subset)`` for a task; mode ``paper`` = all queries x all pages, ``smoke`` = pipeline check."""
+    if task not in PAPER_TASKS:
+        raise ValueError(f"unknown task {task!r}; choose from {PAPER_TASKS}")
+    if mode not in ("paper", "smoke"):
+        raise ValueError("mode must be 'paper' or 'smoke'")
+    if task == "energy":
+        return MANIFEST_PATH, {"paper": "paper_energy", "smoke": "smoke"}[mode]
+    return TASK_MANIFEST_DIR / f"{task}_manifest.json", f"{mode}_{task}"
+
+
+def ocr_cache_name(manifest, default="ocr_text_tesseract.json"):
+    """One OCR cache file per task manifest (the Energy manifest keeps the original name)."""
+    task = manifest.get("task_id")
+    return default if not task else default.replace(".json", f"_{task}.json")
 
 
 # ------------------------------------------------------------------------------ manifest
@@ -84,26 +104,39 @@ def fetch_parquet(manifest):
     return path
 
 
-def load_page_images(manifest, pages, parquet_path=None):
-    """Return ``{page_id: PIL.Image (RGB)}``; every image is checked against its manifest hash."""
-    import io
+def load_page_bytes(manifest, pages, parquet_path=None):
+    """Return ``{page_id: encoded image bytes}``; every image is checked against its manifest hash.
 
+    Encoded bytes are ~0.3 MB per page; decoded RGB pages are ~11 MB, so 977 pages would need ~11 GB.
+    """
     import pyarrow.parquet as pq
-    from PIL import Image
 
     if parquet_path is None:
         parquet_path = fetch_parquet(manifest)
     elif sha256_file(parquet_path) != manifest["dataset"]["file_sha256"]:
         raise ValueError("local Parquet SHA-256 does not match the manifest")
     column = pq.ParquetFile(parquet_path).read(columns=["image"]).column("image")
-    images = {}
+    raw_by_id = {}
     for p in pages:
         raw = column[p["parquet_row"]].as_py()["bytes"]
         digest = hashlib.sha256(raw).hexdigest()
         if digest != p["image_sha256"]:
             raise RuntimeError(f"image hash mismatch for {p['page_id']}: {digest}")
-        images[p["page_id"]] = Image.open(io.BytesIO(raw)).convert("RGB")
-    return images
+        raw_by_id[p["page_id"]] = raw
+    return raw_by_id
+
+
+def decode_image(raw):
+    import io
+
+    from PIL import Image
+
+    return Image.open(io.BytesIO(raw)).convert("RGB")
+
+
+def load_page_images(manifest, pages, parquet_path=None):
+    """Return ``{page_id: PIL.Image (RGB)}`` (all decoded, see ``load_page_bytes`` for the memory cost)."""
+    return {pid: decode_image(raw) for pid, raw in load_page_bytes(manifest, pages, parquet_path).items()}
 
 
 # ------------------------------------------------------------------------------ rankings
@@ -225,8 +258,8 @@ def result_paths(system, subset, out_dir=None, *, run_class=None):
     """Keep official paths stable and isolate diagnostic full-pool runs."""
     out = Path(out_dir) if out_dir else RESULTS_DIR
     suffix = "" if subset == "full" else f"_{subset}"
-    if subset == "full" and run_class not in (None, "official"):
-        suffix = f"_full_{run_class}"
+    if run_class not in (None, "official") and (subset == "full" or subset.startswith("paper_")):
+        suffix = f"{suffix or '_full'}_{run_class}"      # a dev run never overwrites an official file
     return {
         "rankings": out / f"rankings_{system}{suffix}.json",
         "metadata": out / f"run_metadata_{system}{suffix}.json",
@@ -284,7 +317,8 @@ def git_state():
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True,
                              check=True).stdout.strip()
-        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "src", str(MANIFEST_PATH)],
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "src", str(MANIFEST_PATH),
+                                     str(TASK_MANIFEST_DIR)],
                                     cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.strip())
         return {"commit": sha, "dirty": dirty}
     except Exception:

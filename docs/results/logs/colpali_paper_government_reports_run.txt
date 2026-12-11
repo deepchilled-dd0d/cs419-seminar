@@ -1,0 +1,33 @@
+2026-12-11 03:14:13,288 INFO hardware / plan:
+platform: kaggle | python 3.13.16 | RAM 31.3 GiB | CPUs 4
+GPU 0: Tesla T4 | 14.56 GiB total, 14.46 GiB free | cc 7.5 | native bf16: False
+GPU 1: Tesla T4 | 14.56 GiB total, 14.46 GiB free | cc 7.5 | native bf16: False
+  try fp16-full            weights ~5.9 GiB, batch sizes [4, 2, 1]
+  try bf16-full-emulated   weights ~5.9 GiB, batch sizes [4, 2, 1]
+  try int8                 weights ~3.7 GiB, batch sizes [2, 1]
+  try nf4                  weights ~2.8 GiB, batch sizes [2, 1]
+2026-12-11 03:14:13,289 INFO Hugging Face cache: default cache has >= 8.0 GiB free
+2026-12-11 03:14:13,290 INFO loading pinned page images (hash-checked)...
+2026-12-11 03:15:15,283 INFO loading vidore/colpali-v1.3-hf@133a9eb0 as fp16-full ...
+2026-12-11 03:16:09,839 INFO selected fp16-full with page batch size 4
+2026-12-11 03:16:09,840 INFO run_class=official; deviations: ['float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol']
+2026-12-11 03:16:10,238 INFO indexing repetition 1/3 (972 pages, batch 4)
+2026-12-11 03:17:21,111 INFO   encoded 200/972 pages
+2026-12-11 03:18:39,843 INFO   encoded 400/972 pages
+2026-12-11 03:19:58,413 INFO   encoded 600/972 pages
+2026-12-11 03:21:16,379 INFO   encoded 800/972 pages
+2026-12-11 03:22:23,582 INFO   encoded 972/972 pages
+2026-12-11 03:22:24,768 INFO indexing repetition 2/3 (972 pages, batch 4)
+2026-12-11 03:23:41,515 INFO   encoded 200/972 pages
+2026-12-11 03:24:59,638 INFO   encoded 400/972 pages
+2026-12-11 03:26:18,457 INFO   encoded 600/972 pages
+2026-12-11 03:27:37,453 INFO   encoded 800/972 pages
+2026-12-11 03:28:45,513 INFO   encoded 972/972 pages
+2026-12-11 03:28:46,717 INFO indexing repetition 3/3 (972 pages, batch 4)
+2026-12-11 03:30:04,085 INFO   encoded 200/972 pages
+2026-12-11 03:31:22,271 INFO   encoded 400/972 pages
+2026-12-11 03:32:40,172 INFO   encoded 600/972 pages
+2026-12-11 03:33:58,065 INFO   encoded 800/972 pages
+2026-12-11 03:35:05,876 INFO   encoded 972/972 pages
+2026-12-11 03:35:27,216 INFO sanity only (official metric = RE-06): {'ndcg@5': 0.9609, 'recall@5': 1.0, 'n_queries': 100}
+2026-12-11 03:35:27,217 INFO wrote /kaggle/working/cs419-seminar/docs/results/rankings_colpali_paper_government_reports.json and /kaggle/working/cs419-seminar/docs/results/run_metadata_colpali_paper_government_reports.json

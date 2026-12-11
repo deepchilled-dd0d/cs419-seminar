@@ -1,0 +1,51 @@
+2026-12-10 19:16:40,168 INFO BM25 run: subset=paper_energy (100 queries, 977 pages) on kaggle; variants ['bm25', 'bm25_chunk']; OCR workers 4
+2026-12-10 19:16:40,169 INFO loading pinned page images (hash-checked)...
+2026-12-10 19:17:12,975 INFO OCR 25/977 pages, 20s elapsed
+2026-12-10 19:17:38,481 INFO OCR 50/977 pages, 45s elapsed
+2026-12-10 19:18:05,300 INFO OCR 75/977 pages, 72s elapsed
+2026-12-10 19:18:24,380 INFO OCR 100/977 pages, 91s elapsed
+2026-12-10 19:18:36,210 INFO OCR 125/977 pages, 103s elapsed
+2026-12-10 19:18:51,250 INFO OCR 150/977 pages, 118s elapsed
+2026-12-10 19:19:06,290 INFO OCR 175/977 pages, 133s elapsed
+2026-12-10 19:19:26,950 INFO OCR 200/977 pages, 154s elapsed
+2026-12-10 19:19:50,810 INFO OCR 225/977 pages, 178s elapsed
+2026-12-10 19:20:15,947 INFO OCR 250/977 pages, 203s elapsed
+2026-12-10 19:20:38,385 INFO OCR 275/977 pages, 225s elapsed
+2026-12-10 19:20:51,865 INFO OCR 300/977 pages, 239s elapsed
+2026-12-10 19:21:14,472 INFO OCR 325/977 pages, 261s elapsed
+2026-12-10 19:21:38,030 INFO OCR 350/977 pages, 285s elapsed
+2026-12-10 19:22:00,137 INFO OCR 375/977 pages, 307s elapsed
+2026-12-10 19:22:20,937 INFO OCR 400/977 pages, 328s elapsed
+2026-12-10 19:22:43,969 INFO OCR 425/977 pages, 351s elapsed
+2026-12-10 19:23:09,804 INFO OCR 450/977 pages, 377s elapsed
+2026-12-10 19:23:34,056 INFO OCR 475/977 pages, 401s elapsed
+2026-12-10 19:23:53,793 INFO OCR 500/977 pages, 421s elapsed
+2026-12-10 19:24:19,182 INFO OCR 525/977 pages, 446s elapsed
+2026-12-10 19:24:42,974 INFO OCR 550/977 pages, 470s elapsed
+2026-12-10 19:25:07,991 INFO OCR 575/977 pages, 495s elapsed
+2026-12-10 19:25:26,486 INFO OCR 600/977 pages, 513s elapsed
+2026-12-10 19:25:45,674 INFO OCR 625/977 pages, 532s elapsed
+2026-12-10 19:26:02,913 INFO OCR 650/977 pages, 550s elapsed
+2026-12-10 19:26:31,787 INFO OCR 675/977 pages, 579s elapsed
+2026-12-10 19:26:52,459 INFO OCR 700/977 pages, 599s elapsed
+2026-12-10 19:27:17,879 INFO OCR 725/977 pages, 625s elapsed
+2026-12-10 19:27:41,256 INFO OCR 750/977 pages, 648s elapsed
+2026-12-10 19:28:00,960 INFO OCR 775/977 pages, 668s elapsed
+2026-12-10 19:28:31,560 INFO OCR 800/977 pages, 698s elapsed
+2026-12-10 19:28:47,528 INFO OCR 825/977 pages, 714s elapsed
+2026-12-10 19:29:00,761 INFO OCR 850/977 pages, 727s elapsed
+2026-12-10 19:29:13,870 INFO OCR 875/977 pages, 741s elapsed
+2026-12-10 19:29:28,497 INFO OCR 900/977 pages, 755s elapsed
+2026-12-10 19:29:48,591 INFO OCR 925/977 pages, 775s elapsed
+2026-12-10 19:30:08,772 INFO OCR 950/977 pages, 795s elapsed
+2026-12-10 19:30:36,139 INFO OCR 975/977 pages, 823s elapsed
+2026-12-10 19:30:37,909 INFO OCR 977/977 pages, 825s elapsed
+2026-12-10 19:30:37,940 INFO OCR done: 977 fresh pages in 825s, 0 from cache (tesseract 5.3.4)
+2026-12-10 19:30:38,053 INFO extraction failures (<20 tokens): 26
+2026-12-10 19:30:38,067 INFO chunking: 2.25 chunks/page (paper: 2.1)
+2026-12-10 19:30:40,886 INFO bm25: 977 BM25 documents over 977 pages
+2026-12-10 19:30:41,207 INFO bm25: sanity only (official metric = RE-06): {'ndcg@5': 0.846, 'recall@5': 0.9, 'n_queries': 100}
+2026-12-10 19:30:41,208 INFO wrote /kaggle/working/cs419-seminar/docs/results/rankings_bm25_paper_energy.json and /kaggle/working/cs419-seminar/docs/results/run_metadata_bm25_paper_energy.json
+2026-12-10 19:30:46,183 INFO bm25_chunk: 2201 BM25 documents over 977 pages
+2026-12-10 19:30:46,489 INFO bm25_chunk: sanity only (official metric = RE-06): {'ndcg@5': 0.8529, 'recall@5': 0.9, 'n_queries': 100}
+2026-12-10 19:30:46,490 INFO wrote /kaggle/working/cs419-seminar/docs/results/rankings_bm25_chunk_paper_energy.json and /kaggle/working/cs419-seminar/docs/results/run_metadata_bm25_chunk_paper_energy.json

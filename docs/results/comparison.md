@@ -1,112 +1,272 @@
-# BM25 vs ColPali: comparison on the frozen RE-04 subset (RE-06)
+# BM25 vs ColPali on four ViDoRe practical tasks (RE-06)
 
-Version 1.1 · last updated 11/12/2026 (Asia/Ho_Chi_Minh) · owner: Thịnh · reviewer: Kỳ
+Version 3.1 · last updated 11/12/2026 (Asia/Ho_Chi_Minh) · owner: Thịnh · reviewer: Kỳ
 
-Source of the reported test metrics: `docs/results/metrics.json`, produced by `python src/evaluate_retrieval.py --check-reference` from the
-saved rankings and run metadata of RE-05. Nothing here was typed in from memory except the hand checks in section 2
-and the published numbers in section 5, which are labelled as such.
+Version 3.1 merges the review corrections of version 1.1 (storage definition, hand checks behind `--check-reference`,
+separate-session wording, q012 wording) into version 3.0. It reports the paper-aligned setting on **four** ViDoRe practical tasks (protocol amendments 1.1.0 and 1.2.0):
+Energy, Government reports, Healthcare industry, Artificial intelligence. Each task has 100 queries ranked over all of
+its ~970 unique pages. Earlier results are kept in the appendices: Energy details (version 2.0) in Appendix A, and the
+first 25-query, 100-page run (version 1.0) in Appendix B.
 
-Three kinds of statements are kept apart: **(M) team measurement**, **(P) published by the paper**, **(I) interpretation**.
+Every number comes from the files below, all produced by `python src/evaluate_retrieval.py` from the saved rankings and
+run metadata:
+
+- `docs/results/metrics_all_tasks.json` (`--aggregate`)
+- `docs/results/metrics_paper_<task>.json` (`--task <task>`, or `--subset paper_energy`)
+- `docs/results/metrics.json` (the 25-query run)
+
+The only numbers not taken from those files are the hand checks and the published values, which are labelled as such.
+
+Statements are kept apart as **(M) team measurement**, **(P) published by the paper** and **(I) interpretation**.
 
 ## 1. Setup (M)
 
 | Item | Value |
 | --- | --- |
-| Data | ViDoRe `syntheticDocQA_energy_test`, revision `a2f2f358…`, subset `full`: 25 queries, 100 candidate pages, one gold page per query |
-| Metrics | nDCG@5 (primary), Recall@5; binary gain; ties by page_id ascending; one implementation for both systems |
-| Uncertainty | nDCG@5: 95% percentile bootstrap over queries (10,000 resamples, seed 419); Recall@5: 95% Wilson; difference: paired bootstrap, same resamples |
-| BM25 (System A) | Tesseract 5.3.4 (`--oem 1 --psm 3`, eng) → whole-page `rank_bm25.BM25Okapi` (k1 1.5, b 0.75); run class `official`, 0 deviations |
-| ColPali (System B) | `vidore/colpali-v1.3-hf@133a9eb0`, fp16, page batch 4, MaxSim; run class `official`; only deviation: fp16 instead of bf16 (T4 has no native bf16, allowed by protocol) |
-| Hardware | Kaggle interactive session, 4 CPUs, 31.3 GiB RAM; ColPali on a Tesla T4 (2 T4 visible, `cuda:1` used) |
+| Tasks | ViDoRe `syntheticDocQA_{energy, government_reports, healthcare_industry, artificial_intelligence}_test`, each pinned to a dataset revision and file SHA-256 (Energy: `docs/results/evaluation_manifest.json`; others: `docs/results/manifests/<task>_manifest.json`) |
+| Per task | All 100 queries, ranked over all unique pages of the split: 977 / 972 / 965 / 968 pages. One gold page per query. 400 queries in total |
+| Metrics | nDCG@5 (primary) and Recall@5; binary gain; ties broken by page_id ascending; one implementation for all systems and tasks |
+| Uncertainty | Per task: 95% percentile bootstrap over queries (10,000 resamples, seed 419); Recall@5 uses a 95% Wilson interval. Across tasks: macro average (each task weighted equally, like the paper's "Avg."), with a bootstrap that resamples queries **within** each task. Differences are paired on the same draws |
+| `bm25` | Tesseract 5.3.4 OCR (`--oem 1 --psm 3`, eng); one `rank_bm25.BM25Okapi` document per page (k1 1.5, b 0.75) |
+| `bm25_chunk` | Same OCR text, split into paragraph-aligned chunks of ≤ 1200 characters (2.25–2.68 chunks per page; the paper reports 2.1). Page score = max over the page's chunks |
+| `colpali` | `vidore/colpali-v1.3-hf@133a9eb0`, fp16, page batch 4, MaxSim. The automatic plan chose `fp16-full` on the first attempt for every task |
+| Runs | Kaggle, 4 CPUs, 31.3 GiB RAM, 2 × Tesla T4. All 12 runs are `official`. Energy ran on 10/12/2026 (commit `5bdecf0`); the other three tasks ran on 11/12/2026 (commit `6cdbe73`), ColPali first and BM25 afterwards |
+| Deviations | ColPali: fp16 instead of bf16, because the T4 has no native bf16 (allowed by the protocol). BM25: OCR on 4 parallel single-threaded Tesseract processes (amendment 1.1.0) |
 
-## 2. Metric implementation was checked by hand (M)
+## 2. The metric code was checked (M)
 
-`src/evaluate_retrieval.py` checks the metric worked example on every execution. Use `--check-reference` to
-check the hand-calculated ranks from this archived full run.
+Checks 1, 2, 4 and the required parts of 5 run every time `evaluate_retrieval.py` runs; the hand checks (3) run with
+`--check-reference`. Any failure stops the script before metrics are written.
 
-1. **Protocol worked example.** Gold ranks (1, 2, 4, 7, 5) give nDCG@5 (1, 0.6309, 0.4307, 0, 0.3869), mean 0.4897; Recall@5 = 4/5 = 0.8. Reproduced.
-   The code uses the general DCG/IDCG formula, so this also confirms the protocol's one-gold-page shortcut.
-2. **Real rankings computed by hand from the raw `rankings_*.json`** (gold page located by reading the list, nDCG@5 = 1/log2(rank+1) if rank ≤ 5):
+1. **Worked example.** The protocol's worked example is reproduced: gold ranks (1, 2, 4, 7, 5) give nDCG@5 0.4897 and Recall@5 0.8.
+2. **Closed form.** On every query of every system and task (1,200 query-system pairs), the general DCG/IDCG code equals 1/log2(r+1), where r is found by a plain scan of the ranking.
+3. **Hand checks.** Rankings were computed by hand from the raw ranking files: 5 for Energy (Appendix A), plus the 5 below. All 10 agree with the code.
 
-   | System | Query | What the raw file shows | Hand value | Code |
-   | --- | --- | --- | --- | --- |
-   | ColPali | q008 | gold `…ac513b7_p0187` is 4th, scores 12.88 / 12.47 / 12.15 / **11.75** | 1/log2(5) = 0.4307, Recall@5 = 1 | 0.4307, 1 |
-   | BM25 | q008 | gold has score 0.0 and is 91st (zero-score tie broken by page_id) | 0, Recall@5 = 0 | 0, 0 |
-   | BM25 | q012 | gold is 34th (score 4.62; top-1 scores 10.19) | 0, Recall@5 = 0 | 0, 0 |
-   | BM25 | q001 | gold is 1st (score 41.15 vs 18.01 for the runner-up) | 1, Recall@5 = 1 | 1, 1 |
-3. **Ranking validity.** For both systems, all 25 queries rank all 100 pool pages, without duplicates or non-finite scores, in the order "score descending, page_id ascending".
-4. **Cross-check with RE-05.** RE-05's separate sanity numbers (BM25 0.92 / 0.92, ColPali 0.9772 / 1.0) are the same as the numbers below.
+   | System | Query | Raw file | Hand value (nDCG@5, Recall@5) |
+   | --- | --- | --- | --- |
+   | colpali | gov029 | gold 4th (15.79 / 15.69 / 15.42 / **15.17**) | 1/log2(5) = 0.4307, 1 |
+   | bm25 | gov010 | gold has score 0, 960th; 18 pages score 0, the first at 955th | 0, 0 |
+   | bm25 | hc058 | gold 4th (32.00 / 30.57 / 24.43 / **23.69**) | 0.4307, 1 |
+   | colpali | hc027 | gold 3rd (23.74 / 23.02 / **22.89**) | 1/log2(4) = 0.5, 1 |
+   | colpali | ai012 | gold 7th (score 12.96; 5th-ranked page 13.17) | 0, 0 |
+
+4. **Validity.** Every ranking holds the complete pool, with no duplicates and only finite scores, in the protocol's order.
+5. **Provenance.** Every run records the dataset revision and file hash of its manifest, the manifest version and seed, its subset and counts, run class `official`, and OCR timing measured in the run itself. Runs made with the current code also store the SHA-256 of their rankings file, which the evaluator verifies; the runs reported here predate that field, so for them the hash check is reported as unavailable.
+6. **ColPali stability.** MaxSim equals `processor.score_retrieval` (max relative difference 2.8–3.7e-4). Embeddings were identical across the 3 indexing repetitions, and rankings were identical across the 5 query passes.
 
 ## 3. Retrieval quality (M)
 
-| | nDCG@5 [95% CI] | Recall@5 [95% Wilson] | MRR | Recall@1 | Recall@10 | Gold not in top 5 |
-| --- | --- | --- | --- | --- | --- | --- |
-| BM25 (OCR) | 0.9200 [0.8000, 1.0000] | 0.92 [0.75, 0.98] | 0.9216 | 0.92 | 0.92 | q008, q012 |
-| ColPali v1.3 (fp16) | 0.9772 [0.9317, 1.0000] | 1.00 [0.87, 1.00] | 0.9700 | 0.96 | 1.00 | none |
-| Δ (ColPali − BM25) | **+0.0572** [0.0000, +0.1545] | +0.08 | | | | |
+nDCG@5 × 100 per task, and the macro average (95% CI):
 
-- The two systems rank the gold page identically on 23 of 25 queries. ColPali is better on q008 (gold rank 4 vs 91) and q012 (rank 1 vs 34).
-- ColPali's Recall@5 of 1.00 means all 25 labelled pages appear in the top five for their queries. It placed 24 at rank 1 and q008 at rank 4, which yields nDCG@5 of 0.9772. The Recall@5 Wilson interval is 0.87–1.00. These measurements describe the selected 100-page pool.
-- Chance floor for nDCG@5 with 100 pages is 0.0295 and for Recall@5 is 0.05 (protocol); both systems are far above it.
+| Task | BM25, whole page | BM25, chunks | ColPali v1.3 | ColPali − BM25 (whole page) [paired 95% CI] |
+| --- | --- | --- | --- | --- |
+| Energy | 84.6 [78.2, 90.6] | 85.3 | **94.6** [90.2, 98.3] | **+10.0** [+4.3, +16.1] |
+| Government reports | 85.7 [79.6, 91.3] | 84.2 | **96.1** [93.4, 98.4] | **+10.4** [+5.0, +16.3] |
+| Healthcare industry | 87.8 [82.4, 92.7] | 88.5 | **97.9** [95.9, 99.6] | **+10.1** [+5.0, +15.6] |
+| Artificial intelligence | 96.1 [93.5, 98.4] | 92.8 | **96.6** [92.9, 99.6] | +0.5 [−3.5, +4.2] |
+| **Macro average** | **88.5** [86.0, 91.1] | 87.7 [84.9, 90.3] | **96.3** [94.7, 97.8] | **+7.8** [+5.2, +10.4] |
 
-By modality of the gold page (descriptive only, 10/10/5 queries, no significance claim):
+Recall@5, the macro average over the four tasks: BM25 0.943, BM25 with chunks 0.935, ColPali 0.983.
 
-| Stratum | n | BM25 nDCG@5 | ColPali nDCG@5 |
-| --- | --- | --- | --- |
-| text | 10 | 1.000 | 1.000 |
-| table / chart / figure | 10 | 0.900 | 0.943 |
-| layout-heavy | 5 | 0.800 | 1.000 |
-
-## 4. Efficiency observations from separate Kaggle sessions (M)
-
-| | BM25 (CPU) | ColPali v1.3 fp16 (T4) |
+| Comparison over all 400 queries (macro) | Δ nDCG@5 [95% CI] | Queries better / worse / equal |
 | --- | --- | --- |
-| Indexing time per page | 2.46 s (OCR, 1 sequential pass, std 1.03 s) + 0.027 s for the whole corpus (tokenize + build) | 0.355 s (mean of 3 repetitions of 100 pages, batch 4; run-to-run std 0.62 s per 100 pages) |
-| Query latency (batch 1, 125 measurements) | 0.56 ms (p95 0.75 ms) | 30.0 ms (p95 31.2 ms): 29.2 ms encode + 0.8 ms MaxSim over 100 pages |
-| Stored index, including OCR text for BM25 | 247,472 B serialized index + 187,340 B OCR text = **434,812 B (4.25 KiB/page)** | **26,369,654 B on disk (257.52 KiB/page)**. The raw tensors occupy 26,368,000 B (257.5 KiB/page). |
-| Peak GPU memory | none (CPU only) | 6.34 GiB indexing, 5.57 GiB query (max allocated) |
-| Peak CPU RAM | not measured | not measured |
+| ColPali − BM25, whole page | **+0.078** [+0.052, +0.104] | 65 / 14 / 321 |
+| ColPali − BM25, chunks | **+0.086** [+0.060, +0.114] | 71 / 13 / 316 |
+| BM25 chunks − BM25 whole page | −0.008 [−0.025, +0.008] | 26 / 34 / 340 |
 
-Reading these numbers requires care:
+- **Overall:** ColPali has the higher mean in every task. The gap is clearly positive overall and in Energy, Government reports and Healthcare industry, each by about 10 points.
+- **Artificial intelligence:** whole-page BM25 is about as good as ColPali (96.1 vs 96.6), and the interval of the difference contains 0.
+- **Chunking with max-pooling** gives no gain overall. It is **worse** on Artificial intelligence: −3.3 points, CI [−6.6, −0.6]. On the other tasks the difference is within ±1.5 points and its CI contains 0.
 
-- **Separate sessions.** Both notebooks reported 4 CPUs and 31.3 GiB RAM. BM25 ran on CPU in one session, and ColPali ran on a T4 in another. Both recorded commit `2085754` and a dirty worktree. The archived metadata does not identify notebook versions or the source of the dirty flag. Treat the timings as per-run observations. A paired rerun with fresh OCR is needed for the protocol's same-session timing comparison.
-- **BM25 indexing is dominated by OCR, a third-party engine** run once (the protocol allows 1 OCR pass). On the same 100 pages the laptop (20 CPUs, Tesseract 5.5.3) measured 1.27 s/page, so OCR time depends strongly on the machine.
-- **Storage definition.** The BM25 total includes the serialized `BM25Okapi` object and the UTF-8 OCR text. The paper reports sparse embedding size under a different definition (see §5).
-- The MaxSim implementation matches `processor.score_retrieval` (max relative difference 2.3e-4 on 2 queries), and the 5 query passes produced the same ranking every time.
+## 4. Where each system wins: text on the gold page (M, descriptive)
 
-## 5. Published findings (P), for context only
+The 400 queries are split into quartiles by the number of OCR tokens on their gold page, pooling all tasks
+(`metrics_all_tasks.json` → `by_gold_page_text_length_descriptive`). Whole-page BM25 is compared with ColPali.
 
-From the ColPali paper (arXiv:2407.01449v6):
+| OCR tokens on the gold page | n | BM25 nDCG@5 | ColPali nDCG@5 | Δ | BM25 better / ColPali better |
+| --- | --- | --- | --- | --- | --- |
+| 0–245 (least text) | 100 | 0.768 | 0.938 | **+0.170** | 3 / 27 |
+| 246–364 | 100 | 0.914 | 0.976 | +0.062 | 1 / 15 |
+| 364–478 | 100 | 0.930 | 0.988 | +0.057 | 1 / 12 |
+| 478–938 (most text) | 100 | 0.930 | 0.952 | +0.021 | **9** / 11 |
 
-- **Table 2, Energy column of ViDoRe (nDCG@5):** BM25 on Unstructured + OCR text: 85.9; ColPali: 91.0.
-- **Table 4, embedding size:** ColPali (float16) 257.5 KB per page; BM25 sparse embedding 1.56 ± 0.51 KB.
-- **Table 5, indexing latency:** ColPali page encoding 0.39 s per page (batch 4), measured over 1000 pages from all ViDoRe test splits.
+These quartiles mix tasks, and no test is applied. The table is a description, not an estimate of an effect.
 
-These are **not** comparable with section 3 in absolute value. The paper scores the whole Energy test split (a much larger retrieval pool) with the original ColPali checkpoint, while this study ranks 100 pages with the later v1.3 checkpoint. A 100-page pool is much easier, which is why both of our scores are higher.
-The *sign* of the difference agrees (ColPali above BM25). The sizes of the gaps (+5.1 points in the paper, +5.7 here) are not evidence of agreement: ours rests on 2 of 25 queries.
-Our 257.5 KiB/page equals the paper's 257.5 KB figure, which is exactly 1030 × 128 × 2 B; the paper's "KB" is most likely this value in KiB (not verified in the paper's text).
+## 5. Typical failures, read from single pages (M for ranks, I for causes)
 
-## 6. Interpretation (I)
+**BM25 fails when the answer is not in the OCR text as words.**
 
-1. **ColPali scored equal to or higher than BM25 on every query in this run.** The difference comes from two queries, and the paired 95% interval for Δ nDCG@5 includes zero. The evaluation covers one 100-page Energy pool.
-2. **BM25's q008 failure has a visible cause.** The gold page (a table, `…ac513b7_p0187`) seems to have been OCR'd as rotated: Tesseract returned 181 tokens of garbled text (e.g. "PITY YoIng :J90ySyIO M …") with none of the query terms ("major", "greenhouse", "gases", "table", "mentioned"), so its BM25 score is exactly 0 and it falls into the zero-score tie. The same garbling was produced by the laptop's Tesseract 5.5.3. Because this garbage has more than 20 tokens, the extraction-failure rule (< 20 tokens) did not flag it. This agrees with the paper's argument that a text pipeline's quality is limited by OCR, but it is one page, not a measured rate.
-3. **BM25 ranks the gold page for q012 at 34, while ColPali ranks it first.** The gold-page OCR contains `Twardy, L.` and `Poland`. Of the query's tokens, only `twardy` appears in the OCR. This supports weak term overlap. Attributing the miss to the name format or the association between names and addresses requires inspecting the original page layout.
-4. **ColPali's only imperfect query (q008, rank 4) is the same query that defeated OCR**, and its gold page is only 0.17 score points above the 5th-ranked page (11.75 vs 11.58), so even this rank is not a wide margin.
-5. **Resource measurements.** The T4 ColPali run recorded 0.355 s per indexed page, 30.0 ms mean query latency, and 6.34 GiB peak allocated GPU memory while indexing. The separate CPU BM25 run recorded 2.46 s per page for OCR and 0.56 ms mean query latency. The saved ColPali index is about **61×** the total BM25 size under the storage definition in §4.
-6. **Sensitivity to the OCR engine version.** On the laptop (Tesseract 5.5.3) the BM25 gold ranks for the two missed queries were 80 and 34; with Tesseract 5.3.4 on Kaggle they are 91 and 34. The headline metrics are identical (both queries miss either way), but rankings below the top 5 depend on the OCR version, so the OCR version must be quoted with every BM25 number.
+| Pattern | Examples (gold rank BM25 → ColPali) |
+| --- | --- |
+| Picture-only page, so OCR finds no text | gov010 "… according to the image": 0 OCR tokens, BM25 score 0 (960th) → ColPali 1st |
+| Diagram or flowchart | hc099 / hc100, emergency-department discharge flowchart (115 tokens): 411 / 353 → 1 / 2 |
+| Chart whose answer is visual | pe020 "which hour had the highest generation": 604 → 1 |
+| Broken OCR (rotated page) | pe038: 894 (score 0) → 52 |
+| Little term overlap on list pages | gov060 / gov061, an abbreviation list (100 tokens): 9 / 69 → 2 / 1; pe050 (= q012), a name and address list: 101 → 1. Its OCR contains "Twardy, L." and "Poland", but only `twardy` matches a query term; whether the layout (names separated from addresses) is the cause would need the original page |
+| Query refers to unseen context | Government reports: the 6 queries flagged `context_cue` ("the image", "this text", …) average BM25 0.544 vs ColPali 0.917 |
 
-## 7. Limitations
+**ColPali's losses are mostly on dense running text, where the query shares many words with the page.**
 
-- 25 queries and 1 gold page each; one query moves Recall@5 by 0.04 and nDCG@5 by up to 0.04. All intervals are wide.
-- Both quality scores are close to the ceiling; this subset cannot separate systems that are both good (the protocol's threats section applies).
-- Modality tags are a single reviewer's judgement (protocol); strata are descriptive.
-- Timing: one session per system, ColPali on `cuda:1` of a 2×T4 machine (the runner picks the GPU with the most free memory; `cuda:0` showed 8.1 GiB free at start); see section 4.
-- No parameters of either system were tuned on these queries.
+| Query | BM25 → ColPali | Gold-page OCR tokens |
+| --- | --- | --- |
+| ai058 "main approaches for representing mental objects in AI" | 1 → 8 | 609 |
+| ai071 "possible outcomes of an innovative use of COTS …" | 1 → 6 | 191 |
+| ai012 "recommended practices for reducing dependencies" | 2 → 7 | 348 |
+| pe024 "reasons for the U.S. to be concerned about energy security" | 1 → 15 | 604 |
+| gov020 / gov021 language-testing paradigms | 1 → 2 | 672 / 846 |
 
-## 8. Reproduce
+## 6. Efficiency (M)
+
+| Task | OCR, wall time per page (4 workers) | BM25 query, whole page / chunks | ColPali indexing per page | ColPali query (encode + MaxSim) | ColPali peak GPU memory (indexing / query) |
+| --- | --- | --- | --- | --- | --- |
+| Energy | 0.84 s | 4.2 / 8.4 ms | 0.308 s | 33.9 ms (28.6 + 5.3) | 6.76 / 6.36 GiB |
+| Government reports | 1.00 s | 4.0 / 9.1 ms | 0.390 s | 37.0 ms (31.1 + 6.0) | 6.77 / 6.32 GiB |
+| Healthcare industry | 0.96 s | 3.9 / 8.7 ms | 0.327 s | 35.0 ms (29.8 + 5.2) | 6.76 / 6.33 GiB |
+| Artificial intelligence | 0.91 s | 3.8 / 8.1 ms | 0.388 s | 36.8 ms (30.9 + 5.8) | 6.76 / 6.34 GiB |
+
+- **Stored index size.** ColPali uses 257.5 KiB per page on disk everywhere (1030 × 128 × fp16 plus a small file header). BM25 is counted as the serialized `BM25Okapi` object **plus** the UTF-8 OCR text it needs: 3.8–4.5 KiB per page for whole pages and 4.1–4.9 KiB per page for chunks. This differs from the paper's sparse-embedding size (section 7).
+- **OCR latency.** A single Tesseract call took 3.4–4.0 s per page under parallel load. Tokenize and build of the whole corpus took about 0.2 s.
+- **ColPali indexing varied between tasks** (0.31–0.39 s/page), but was stable within a task: the standard deviation across repetitions was at most 5.8 s for a whole pass of ~970 pages. Whether the cause is page size or Kaggle machine load was not checked.
+- **Separate sessions, one machine type.** BM25 and ColPali ran in separate notebooks (separate sessions) on the same machine type, and these runs carry no shared `session_id`. Treat the timings as per-run observations. The protocol's same-session comparison needs a paired rerun (`RUN_PAIRED = True` in `colpali_evaluation.ipynb`, which runs BM25 with fresh OCR and then ColPali under one `session_id`). The BM25 numbers are CPU time; the ColPali numbers are GPU time.
+- **The "MaxSim" time includes Python sorting** of the ~970-page ranking.
+
+## 7. Published findings (P) and how they compare
+
+ColPali paper (arXiv:2407.01449v6), Table 2, nDCG@5 × 100. "BM25" here is the paper's Unstructured + OCR / BM25 row.
+
+| Task | Paper BM25 | Our BM25 (whole page / chunks) | Paper ColPali | Our ColPali v1.3 | Paper gap | Our gap (whole page) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Energy | 85.9 | 84.6 / 85.3 | 91.0 | 94.6 | +5.1 | +10.0 |
+| Government reports | 83.9 | 85.7 / 84.2 | 92.7 | 96.1 | +8.8 | +10.4 |
+| Healthcare industry | 87.2 | 87.8 / 88.5 | 94.4 | 97.9 | +7.2 | +10.1 |
+| Artificial intelligence | 92.8 | 96.1 / 92.8 | 96.2 | 96.6 | +3.4 | +0.5 |
+| Average of these four | 87.5 | 88.5 / 87.7 | 93.6 | 96.3 | +6.1 | +7.8 |
+
+What is and is not shared with the paper:
+
+- **Same:** the data splits, queries, gold pages and metric.
+- **Different text baseline:** the paper uses Unstructured with layout detection; we use Tesseract with paragraph chunks.
+- **Different checkpoint:** the paper's ColPali versus the later v1.3.
+- **Different hardware and dtype:** the paper used an L4 with bf16; we used a T4 with fp16.
+- **Pool size:** our pools are 965–977 distinct pages because some of the 1,000 rows repeat a page. We do not know how the paper counted repeated rows.
+
+Published efficiency figures, for comparison only (order of magnitude; different GPU):
+
+| Quantity | Paper | Ours |
+| --- | --- | --- |
+| Page encoding | 0.39 s/page (L4, Table 5) | 0.31–0.39 s/page (T4) |
+| Query encoding | ~30 ms (§5.2) | 28.6–31.1 ms |
+| Late interaction | ~1 ms per 1000 pages (§5.2) | 5.2–6.0 ms; ours includes sorting |
+| Index size | 257.5 KB/page (Table 4) | 257.5 KiB/page; same bytes |
+
+## 8. Interpretation (I)
+
+1. **ColPali beats an OCR + BM25 pipeline on these four tasks.** The macro gap is +7.8 nDCG@5 points, CI [+5.2, +10.4], in the same direction as the paper's +6.1 on the same tasks. This supports the paper's R1 claim for English practical tasks; it says nothing about the academic tasks or French.
+2. **Our baseline is about as strong as the paper's.** Our text baseline is within −1.3 to +3.3 points of the paper's on every task, and its macro average is 88.5 against 87.5. So the gap is not caused by a weak baseline.
+3. **Our ColPali scores higher than the paper's on every task** (+0.4 to +3.6 points). The later v1.3 checkpoint is the most likely reason, but we did not test it.
+4. **The advantage depends on how much of the page is text.**
+   - On pages with little text (charts, diagrams, image-only pages, forms), ColPali gains 17 points on average.
+   - On the densest text pages the gain falls to about 2 points, and BM25 wins 9 of the 20 queries where the two systems differ.
+   - **Artificial intelligence** is the task where BM25 is strongest, both in the paper and here.
+   - The paper also notes that text-dense documents are the hardest for compressing ColPali's vectors (Shift, §5.2).
+   - Our quartile table fits this picture, but it is descriptive and mixes tasks.
+5. **Our chunking did not reproduce the paper's benefit of max-pooling over chunks** (footnote 5). It made no difference overall, and on Artificial intelligence it hurt. Our chunks only approximate Unstructured's layout-aware chunks, so this is not evidence against the paper.
+6. **Cost trade-off on this machine:**
+   - **Indexing:** ColPali indexes 2.3–2.9× faster per page than parallel OCR.
+   - **Queries:** ColPali answers a query 4–10× slower than BM25.
+   - **Hardware and storage:** ColPali needs a GPU with about 7 GiB free, and its stored index is about 53–69× the BM25 index plus OCR text.
+
+## 9. Limitations
+
+- **Scope:** four English synthetic tasks from one benchmark. The academic tasks and the French Shift task are not covered.
+- **Synthetic queries:** they were generated by a vision-language model from the gold page and then filtered by people (paper A.2). Some depend on context; the regular-expression `context_cue` flag is approximate.
+- **One gold page per query:** other pages that could answer the query count as wrong, which affects tables of near-identical items (e.g. pe007, pe092).
+- **Not the paper's systems:** our text pipeline is not the paper's, and our ColPali checkpoint is not the paper's model.
+- **Timing:** one machine type but separate notebooks and days (Energy on 10/12, the other tasks on 11/12). There is one parallel OCR pass per task and no CPU RAM measurement.
+- **Text-length analysis:** descriptive only. Modality strata exist only for the 25-query Energy subset.
+- **No tuning on these queries.** The chunk budget was fixed beforehand from OCR text length.
+
+## 10. Reproduce
 
 ```
-python src/evaluate_retrieval.py --check-reference              # reproduce the archived report
-python src/evaluate_retrieval.py --check-only --check-reference # run checks without writing
+python src/evaluate_retrieval.py --aggregate                                       # -> docs/results/metrics_all_tasks.json
+python src/evaluate_retrieval.py --task government_reports --check-reference     # one task -> metrics_paper_<task>.json
+python src/evaluate_retrieval.py --subset paper_energy --check-reference          # Energy (also: --task energy)
+python src/evaluate_retrieval.py --check-reference                                # 25-query run -> metrics.json
 python -m unittest discover -s src/tests
 ```
+
+---
+
+## Appendix A. Energy details (`paper_energy`, version 2.0 of this file)
+
+**Run.** Kaggle, 10/12/2026; ColPali started 19:13 UTC and BM25 19:30 UTC.
+
+**Quality.**
+
+| System | nDCG@5 | Recall@5 | MRR | Recall@1 |
+| --- | --- | --- | --- | --- |
+| BM25 | 0.8460 | 0.90 | 0.8342 | 0.78 |
+| BM25 chunks | 0.8529 | 0.90 | 0.8438 | 0.80 |
+| ColPali | 0.9465 | 0.96 | 0.9447 | 0.93 |
+
+**Paired differences.**
+
+| Comparison | Δ nDCG@5 [95% CI] | Better / worse queries |
+| --- | --- | --- |
+| ColPali − BM25 | +0.1005 [+0.0433, +0.1611] | 18 / 3 |
+| ColPali − BM25 chunks | +0.0936 [+0.0369, +0.1537] | 16 / 2 |
+| BM25 chunks − BM25 | +0.0069 [−0.0274, +0.0416] | 6 / 6 |
+
+**Hand checks.** All five agree with the code:
+- colpali pe092: gold 5th, 0.3869
+- colpali pe090: gold 14th, 0
+- bm25_chunk pe006: gold 4th, 0.4307
+- bm25 pe034: gold 3rd, 0.5
+- bm25 pe038: gold 894th, score 0, in a tie of 165 zero-score pages
+
+Queries where any system's gold page is outside the top 5 (gold rank BM25 / BM25 chunks / ColPali):
+
+| Query | Ranks | Query |
+| --- | --- | --- |
+| pe006 | 8 / 4 / 1 | Pierce Lane reconstruction project county |
+| pe007 | 15 / 18 / 9 | highway improvements for District 9 |
+| pe018 | 12 / 1 / 1 | California peak demand 2030 (gold OCR: 14 tokens) |
+| pe020 | 604 / 541 / 1 | hour with the highest generation (chart) |
+| pe024 | 1 / 1 / 15 | U.S. energy-security concerns (dense text) |
+| pe038 | 894 / 894 / 52 | gases "mentioned in the table" (rotated page) |
+| pe049 | 5 / 13 / 1 | institute of Andrei Vladescu |
+| pe050 | 101 / 92 / 1 | country of Leszek Twardy's organization |
+| pe054 | 1 / 7 / 1 | industry that Servico caters to |
+| pe065 | 13 / 16 / 1 | altitude limit "for these models" |
+| pe069 | 8 / 8 / 1 | greenhouse gas reduction for 2050 |
+| pe081 | 7 / 6 / 1 | national energy policy topics |
+| pe090 | 801 / 794 / 14 | "companies and their locations listed on the page" |
+
+## Appendix B. First run: Energy, 25 queries × 100 pages (`full`, manifest 1.0.0)
+
+**Run.** Kaggle, 10/12/2026; whole-page BM25 only. Source: `docs/results/metrics.json`.
+
+| | nDCG@5 [95% CI] | Recall@5 [95% Wilson] | MRR |
+| --- | --- | --- | --- |
+| BM25 (whole page) | 0.9200 [0.8000, 1.0000] | 0.92 [0.75, 0.98] | 0.9216 |
+| ColPali v1.3 (fp16) | 0.9772 [0.9317, 1.0000] | 1.00 [0.87, 1.00] | 0.9700 |
+| Δ ColPali − BM25 | +0.0572 [0.0000, +0.1545] | | |
+
+- **What the numbers mean:** ColPali scored equal to or higher than BM25 on every query. Its Recall@5 of 1.00 means all 25 gold pages were in the top five; it placed 24 at rank 1 and q008 at rank 4 (nDCG@5 0.9772). The Wilson interval for Recall@5 is 0.87–1.00, and these measurements describe one selected 100-page pool.
+- **Why the setting was changed:** with 100 pages, both systems sat near the ceiling and the difference rested on two queries (q008, q012). This is why the paper-aligned setting was added.
+- **Resources (separate sessions):** ColPali 0.355 s per indexed page, 30.0 ms per query, 6.34 GiB peak GPU memory; BM25 2.46 s per page for sequential OCR, 0.56 ms per query. Stored index: ColPali 26,369,654 B on disk (257.52 KiB/page) vs BM25 434,812 B including OCR text (4.25 KiB/page), about 61×.
+- **Hand checks:**
+  - colpali q008: gold 4th, 0.4307
+  - bm25 q008: gold 91st, score 0
+  - bm25 q012: gold 34th
+  - bm25 q001: gold 1st
+
+  All four agree with the code.
+- **Modality strata** (descriptive; 10 / 10 / 5 queries):
+
+  | Pages | BM25 nDCG@5 | ColPali nDCG@5 |
+  | --- | --- | --- |
+  | Text | 1.000 | 1.000 |
+  | Table / chart / figure | 0.900 | 0.943 |
+  | Layout-heavy | 0.800 | 1.000 |

@@ -1,0 +1,40 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+
+\usepackage[colorlinks=true]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+\title{CS419 Seminar Report}
+\author{Group "Buffer Overflow"}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\input{introduction}
+\input{background}
+\input{method}
+\input{limitations}
+\input{conclusion}
+
+\begin{thebibliography}{1}
+\bibitem{faysse2025colpali}
+Manuel Faysse et al.
+\emph{ColPali: Efficient Document Retrieval with Vision Language Models}.
+ICLR, 2025. \url{https://arxiv.org/abs/2407.01449v6}.
+\end{thebibliography}
+
+\end{document}

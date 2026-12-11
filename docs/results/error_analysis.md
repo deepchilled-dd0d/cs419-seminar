@@ -1,65 +1,76 @@
-# RE-07 · Retrieval failure analysis
+# RE-07 · Retrieval failure analysis on four ViDoRe tasks
 
-The team evaluated whole-page Tesseract OCR + BM25 and ColPali v1.3 fp16 on the frozen ViDoRe Energy subset. Both systems ranked the same 100 pages for each of the 25 English queries. Each query has one labelled relevant page. The analysis uses the saved full rankings, the OCR cache from the Kaggle BM25 run, and the original page images verified against the manifest's SHA-256 hashes. Rebuilding BM25 from the OCR cache reproduced the page order and scores of all 25 saved rankings. [Manifest](evaluation_manifest.json) · [BM25 rankings](rankings_bm25.json) · [ColPali rankings](rankings_colpali.json) · [OCR cache](ocr_text_tesseract.json)
+## Evaluation and evidence
 
-## Results on the frozen subset
+This analysis covers the 400 queries in the pinned Energy, Government reports, Healthcare industry, and Artificial intelligence test splits. Each task uses 100 queries and its full pool of distinct pages. Tesseract OCR with whole-page BM25, BM25 with paragraph chunks and max scoring per page, and ColPali v1.3 (fp16) rank the same candidates within each task. Query IDs such as `pe038` refer to these full-pool runs. Each query has one labelled page.
 
-| Outcome in top 5 | Queries |
-| --- | ---: |
-| Both retrieved the labelled page | 23 |
-| ColPali only | 2 (`q008`, `q012`) |
-| BM25 only | 0 |
-| Neither | 0 |
+For each of the 1,200 query–system pairs, we located the labelled page in the saved ranking and checked the rank against the per-query metrics. A top-five hit means that page ranks 1–5. For the selected cases, we compared the archived OCR using the baseline's lowercased alphanumeric tokenizer and inspected labelled pages and selected higher-ranked pages. Images came from the pinned Parquet files and matched their per-page SHA-256 hashes in the manifests. The cases illustrate observed patterns. They were selected after examining the rankings, so their mix cannot estimate how common each mechanism is. [Evaluation protocol](../summary/evaluation_protocol.tex) · [Energy manifest](evaluation_manifest.json) · [Other task manifests](manifests/) · [Rankings, metadata and OCR inputs](comparison.md#1-setup-m)
 
-BM25 scored **0.9200 nDCG@5 and 0.92 Recall@5**. ColPali scored **0.9772 and 1.00**. ColPali placed 24 labelled pages first and the remaining page fourth, so it retrieved all 25 within the top five. Its Recall@5 Wilson 95% interval is **[0.867, 1.000]**. The difference in nDCG@5 is **+0.0572**, with a paired bootstrap 95% interval of **[0.0000, 0.1545]**. This difference comes entirely from two queries. Both systems placed the labelled page first for all 10 text-tagged queries. One of 10 table/chart/figure queries and one of five layout-heavy queries account for the gains in those groups. Those group counts are descriptive. [Metrics](metrics.json)
+## Top-five outcomes
 
-## q008 · Sideways table, garbled OCR, and a label caveat
+The table compares ColPali with whole-page BM25. All counts use the supplied labels.
 
-*What are the major greenhouse gases mentioned in the table?*
+| Task | Candidate pages | Both hit | ColPali only | BM25 only | Neither hit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Energy](metrics_paper_energy.json) | 977 | 89 | 7 | 1 | 3 |
+| [Government reports](metrics_paper_government_reports.json) | 972 | 92 | 8 | 0 | 0 |
+| [Healthcare industry](metrics_paper_healthcare_industry.json) | 965 | 95 | 5 | 0 | 0 |
+| [Artificial intelligence](metrics_paper_artificial_intelligence.json) | 968 | 97 | 0 | 3 | 0 |
+| **Total** | | **373** | **20** | **4** | **3** |
 
-| Page | BM25 | ColPali |
+Against BM25 with chunks, ColPali yields **371** shared hits, **22** ColPali-only hits, **3** chunked BM25-only hits, and **4** shared misses. Recall@5 is **98.25%** for ColPali, **94.25%** for whole-page BM25, and **93.50%** for chunked BM25. Macro nDCG@5 × 100 is **96.31**, **88.54**, and **87.70**, respectively. The paired ColPali advantage over whole-page BM25 is **7.77 points** (95% CI **[5.21, 10.38]**, from a paired bootstrap that resamples queries within tasks). In Artificial Intelligence it is **0.53 points** (95% CI **[−3.54, 4.18]**). On this task, whole-page BM25 finds the labelled page in the top five for all 100 queries and ColPali does so for 97. Across the four tasks, ColPali has higher nDCG@5 than whole-page BM25 on 65 queries. This includes queries where both systems find the labelled page in the top five and ColPali ranks it higher. [Aggregate metrics](metrics_all_tasks.json)
+
+## Where BM25 misses
+
+### gov010 · A visible heading absent from OCR
+
+**Gold ranks:** whole-page BM25 **960**, chunked BM25 **960**, ColPali **1**. The question asks which countries face public financial management challenges. The labelled page `26a0b975-3e05-44a8-a0d9-6741f6bfda08_p0022` explicitly identifies low-income countries in its large heading. Tesseract returned only a slash and whitespace. With zero alphanumeric tokens, both BM25 variants scored the page zero. ColPali's runner-up (`p0024` of the same report) repeats the heading and also contains the answer. The benchmark credits only the designated page. The image supports an OCR extraction failure on visible text. Determining which regions ColPali used would require an attribution test. [BM25 ranking](rankings_bm25_paper_government_reports.json) · [ColPali ranking](rankings_colpali_paper_government_reports.json) · [OCR cache](ocr_text_tesseract_government_reports.json)
+
+![Government reports page for gov010 with the answer in its heading](../assets/re07_gov010_gold.jpg)
+
+### hc099 and hc100 · Two questions about one sideways flowchart
+
+**Gold ranks:** whole-page BM25 **411 / 353**, chunked BM25 **313 / 246**, ColPali **1 / 2**, in query order. The shared page `f9a9090d-d662-486d-8398-62eaa20ffd3f_p0010` shows a sideways emergency-department discharge flowchart with separate boxes for intermediate and final outcomes. Its OCR produced 115 tokens, including the terms `emergency`, `department`, `discharge`, and `process`, while the words in the outcome boxes are largely garbled. Both BM25 rankings led with `p0038` from the same report, which contains a prose summary of the discharge process and related interventions. For `hc100`, ColPali also ranked that prose page first, just 0.039 points ahead of the labelled flowchart on its own score scale. These are two retrieval outcomes on one source page. [BM25 ranking](rankings_bm25_paper_healthcare_industry.json) · [ColPali ranking](rankings_colpali_paper_healthcare_industry.json) · [OCR cache](ocr_text_tesseract_healthcare_industry.json)
+
+![Healthcare industry page for hc099 and hc100 with the sideways discharge flowchart](../assets/re07_hc099_gold.jpg)
+
+### pe050 · The surname is the only exact query token
+
+**Gold ranks:** whole-page BM25 **101**, chunked BM25 **92**, ColPali **1**. The directory page `64043de5-2d0a-4526-92bd-8ee909e65f14_p0097` aligns “Twardy, L.” with the Polish Power Grid Company and a Warsaw, Poland address. Tesseract extracted the surname and country in separate blocks. Only `twardy` from the query matched exactly. Whole-page BM25 ranked a New Hampshire biomass report first (`ec15b1e9-786c-4d19-ab27-b2046293b72f_p0002`), whose OCR matches generic query tokens such as `country` and `located`. The single-token overlap explains the weak lexical match to the labelled page. The visual alignment shows how a reader can link the surname to the address. [Energy OCR cache](ocr_text_tesseract.json) · [BM25 ranking](rankings_bm25_paper_energy.json) · [ColPali ranking](rankings_colpali_paper_energy.json)
+
+## Where ColPali misses
+
+### ai058 · Related textbook pages outrank the passage
+
+**Gold ranks:** whole-page BM25 **1**, chunked BM25 **1**, ColPali **8**. In `83acc7e2-fa92-4918-89be-0aa342693b91_p0489`, the paragraph near the bottom begins a list of three approaches to representing mental objects. The archived OCR preserves `mental`, `objects`, and `approaches`. The sentence describing the third approach runs past the bottom edge of the labelled page. All seven higher-ranked ColPali pages come from the same textbook. Rank 1 (`p1060`) discusses philosophy of mind in the historical notes. Rank 2 (`p0470`) has the section heading “Mental Events and Mental Objects” and develops modal logic and possible worlds, one of the listed approaches. The result shows competition among pages with related material. The images and scores alone leave the reasons for ColPali's ordering open. [AI manifest](manifests/artificial_intelligence_manifest.json) · [BM25 ranking](rankings_bm25_paper_artificial_intelligence.json) · [ColPali ranking](rankings_colpali_paper_artificial_intelligence.json) · [OCR cache](ocr_text_tesseract_artificial_intelligence.json)
+
+## Where both systems miss
+
+These are all three shared top-five misses for whole-page BM25 and ColPali. The scores use the manifest labels, including when a competing page contains relevant material. [Energy manifest](evaluation_manifest.json) · [Full Energy metrics](metrics_paper_energy.json) · [BM25 ranking](rankings_bm25_paper_energy.json) · [ColPali ranking](rankings_colpali_paper_energy.json)
+
+| Query | Whole-page BM25 / chunked BM25 / ColPali | Page evidence |
 | --- | --- | --- |
-| Labelled page `5a89ed07-8780-4ad6-8f4b-a43daac513b7_p0187` | Rank **91**, score 0.000 | Rank **4**, score 11.751 |
-| BM25's highest-ranked page `d2aed42e-f707-4790-8fc1-a82a34564599_p0040` | Rank 1, score 13.205 | |
-| ColPali's highest-ranked page `46fd1d06-4ecc-4415-843b-d022fadeb4de_p0020` | | Rank 1, score 12.881 |
+| `pe007` · Types of highway improvements in Illinois District 9 | 15 / 18 / 9 | The labelled page `04a016c8-2e61-4e1f-ae28-07b1b6e02cbc_p0934` lists the stored improvements. ColPali ranks `p0949` first, a page with the same District 9 heading and table layout that lists some of the same categories, including miscellaneous improvements and land acquisition. |
+| `pe038` · Greenhouse gases in a table | 894 / 894 / 52 | The sideways worksheet `5a89ed07-8780-4ad6-8f4b-a43daac513b7_p0187` contains CO₂, CH₄ and N₂O, three of the seven gases in the stored answer. Its OCR has 181 tokens and zero query-token overlap. Whole-page BM25 gives the page score 0 in a 165-page tie. ColPali ranks an alternative greenhouse-gas statistics table first (`ac6c6d88-1148-440f-a28a-29dab2703d76_p0235`). The phrase “the table” gives the retriever no document identifier. |
+| `pe090` · Companies and locations listed on the page | 801 / 794 / 14 | The labelled lobbying register page `d674bc51-708b-4305-a4f4-4ead6f6ed842_p0214` lists the expected company and address pairs. ColPali ranks `p0512` from the same source file first, which also lists company and address pairs for a different registrant. The broad question fits either kind of page. Only `the` matches exactly in the labelled page's OCR. |
 
-![Original ViDoRe page for q008. The emissions worksheet is sideways while the page number is upright.](../assets/re07_q008_gold.jpg)
+![Energy page for pe038 with the sideways emissions worksheet](../assets/re07_q008_gold.jpg)
 
-*ViDoRe Energy, manifest page `5a89ed07-8780-4ad6-8f4b-a43daac513b7_p0187`, in the original orientation seen by both systems.* [Dataset](https://huggingface.co/datasets/vidore/syntheticDocQA_energy_test)
+## A chart where all systems succeed
 
-- **OCR evidence.** The source page contains a sideways worksheet with the header abbreviations CO₂, CH₄ and N₂O. The saved OCR contains 181 tokens, mostly garbled, and shares zero tokens with the actual query under BM25's tokenizer. This explains the gold page's score of 0. It ties with 16 other zero-score pages and the fixed page-ID tie-break places it at 91. The rule that flags pages with fewer than 20 OCR tokens missed this case. BM25's top page is a textbook exercise sheet and its OCR overlaps on incidental terms such as `table` and `what`.
-- **ColPali's rank-four result.** The three higher-ranked pages discuss greenhouse-gas emissions from honey production, contain elemental-composition tables for biomass, and show a mobility-emissions chart and table, respectively. They illustrate plausible competing matches for an underspecified question. The saved scores show their ordering. Establishing which image regions drove it would require an attribution analysis.
-- **Relevance and answer coverage.** The query's phrase “the table” leaves the document unspecified, and the manifest flags the query as context-dependent. The table visibly contains three of the seven gases listed in the stored answer. The remaining four are not evident on that page. The analysis keeps the frozen page label and records the answer-coverage gap. Rank four counts as a retrieval hit under that label, with nDCG@5 of 0.4307.
+For `pe013`, all three systems place `1da66e0e-0228-4095-b05a-ab0acc86ca16_p0005` first. Its OPEC chart has a footnote giving the 2014–2023 average of 2.8 million barrels per day, and Tesseract preserves both the date range and the value. The same chart annotation gives BM25 a lexical match and gives a human reader the requested value. [Original page](../assets/re07_q001_gold.jpg) · [Energy OCR cache](ocr_text_tesseract.json)
 
-## q012 · Weak term overlap on a directory page
+The pilot and full run include the same source query and labelled page for `q008`/`pe038`. ColPali scored the page about 11.75 in each run at saved precision. Its rank fell from 4 of 100 to 52 of 977 as more pages outranked it. This example shows why the pilot's top-five result depends on the candidate pool. The aggregate findings above use the four full pools. [Pilot ColPali ranking](rankings_colpali.json) · [Full Energy ColPali ranking](rankings_colpali_paper_energy.json)
 
-*Which country is Leszek Twardy's organization located in?*
+## Scope and resource costs
 
-| Page | BM25 | ColPali |
-| --- | --- | --- |
-| Labelled page `64043de5-2d0a-4526-92bd-8ee909e65f14_p0097` | Rank **34**, score 4.623 | Rank **1**, score 16.130 |
-| BM25's highest-ranked page `8ea11af2-554e-4acf-b797-e3485ed0e7e8_p0016` | Rank 1, score 10.195 | |
-| ColPali's highest-ranked competing page `1c826861-f3d0-4f96-b886-f77523e981e3_p0022` | | Rank 2, score 12.864 |
+The experiment measures page ranking on four practical ViDoRe tasks. It uses one label per query. The inspected alternatives in `gov010` and `pe090` illustrate how answer coverage and label coverage can differ. The team's Tesseract pipeline and ColPali v1.3 differ from the paper's Unstructured pipeline and original ColPali checkpoint. The four tasks cover a portion of the paper's benchmark. The cases support explanations for individual queries. Testing a general effect of rotation, layout or text density would require a controlled comparison. [Team comparison](comparison.md#7-published-findings-p-and-how-they-compare) · [ColPali paper, §3.1 and Table 2](https://arxiv.org/abs/2407.01449v6)
 
-The original directory places **“Twardy, L.”** in the left column and **“Polish Power Grid Company”** with a Warsaw, Poland address in the matching entry on the right. The OCR recovered the surname and the country, but read the names separately from the address blocks. The only exact query token on the page was `twardy`. BM25's top result, a page about plastic pollution, matched unrelated words including `organization` and `which`. ColPali's next result was a different contacts directory. These observations support weak lexical overlap for BM25. The layout gives a reader evidence for the country association. Which features ColPali used to rank the page first remains untested. [Source page ID and answer](evaluation_manifest.json) · [Indexed OCR text](ocr_text_tesseract.json)
+Across the saved runs, whole-page BM25 used **3.76–4.45 KiB per page** including the serialized index and OCR text. ColPali's serialized fp16 index used **257.5 KiB per page**. Mean latency per query ranged from **3.8 to 4.2 ms** for whole-page BM25 on CPU and **33.9 to 37.0 ms** for ColPali in the T4 runs, including query encoding, MaxSim, and sorting. OCR took **0.84–1.00 s/page** of wall time with four workers. ColPali GPU indexing took **0.31–0.39 s/page** and peaked at **6.76–6.77 GiB** of allocated GPU memory. The timings come from separate Kaggle sessions. A paired run is needed for a same-session comparison. [Run metadata and measurement boundaries](comparison.md#6-efficiency-m)
 
-## q001 · Both systems succeed when OCR preserves the chart evidence
+## Proposed follow-up experiments
 
-For the question about average OPEC spare production capacity in 2014–2023, both systems rank `1da66e0e-0228-4095-b05a-ab0acc86ca16_p0005` first. The chart footnote gives **2.8 million barrels per day**, and the indexed OCR preserves both the date range and that value. BM25's next page was a textbook exercise sheet. ColPali's next page, `1da66e0e-0228-4095-b05a-ab0acc86ca16_p0021`, contains related oil and gas charts from the same source document but gives a different time window and measure. This case shows that a question about a chart can also be a strong lexical match when OCR captures the relevant annotation. [BM25 rankings](rankings_bm25.json) · [ColPali rankings](rankings_colpali.json)
-
-![Original ViDoRe page for q001. The chart and its footnote identify the 2014–2023 average.](../assets/re07_q001_gold.jpg)
-
-*U.S. Energy Information Administration, Short-Term Energy Outlook, May 2024. Original ViDoRe Energy JPEG.* [Dataset](https://huggingface.co/datasets/vidore/syntheticDocQA_energy_test)
-
-## Scope and resource trade-offs
-
-- **Sample and labels.** The team used a 100-page Energy pool and one gold page per query. The paper's Energy evaluation uses about 1,000 candidates and the paper's OCR baseline uses Unstructured and chunk-level scoring. The team uses Tesseract with whole-page BM25 and the later ColPali v1.3 checkpoint. Absolute scores depend on these conditions. Both the small sample and the two decisive queries limit what can be concluded beyond this pool. [Evaluation protocol](../summary/evaluation_protocol.tex) · [Paper, §3.1 and Table 2](../assets/ColPali.pdf)
-- **Timing.** The BM25 CPU session recorded 2.46 s/page for OCR, plus about 0.027 s to tokenize and build the whole index, and 0.56 ms mean query latency. The separate T4 session recorded 0.355 s/page for ColPali indexing and 30.0 ms mean query latency, with 6.34 GiB peak allocated during indexing. A paired run in one Kaggle session is needed for the timing comparison specified by the protocol. [Run comparison](comparison.md)
-- **Storage.** The saved ColPali index is 26,369,654 B on disk. The serialized BM25 index and UTF-8 OCR text total 434,812 B. This is about **61×** under the team's storage definition. [BM25 metadata](run_metadata_bm25.json) · [ColPali metadata](run_metadata_colpali.json)
-
-## Follow-up tests proposed for the team
-
-1. **Orientation-aware OCR.** Run OCR after detecting and correcting rotated regions on the same frozen pool. Check whether q008's gas abbreviations are recovered, whether the gold rank improves, and how much indexing costs. Test an acronym expansion such as `GHG` separately, since rotation alone cannot add query wording absent from the printed page.
-2. **Layout-aware lexical baseline.** Preserve name/address blocks and evaluate a surname-aware query variant for directory-style questions. Use q012 to diagnose the change, then evaluate on fresh queries to avoid choosing rules based on the test cases.
-3. **Larger pool and adjudication.** Keep the original query and relevance labels for the primary result. In a separate run, add same-topic distractors and independently judge plausible alternatives and page-level answer coverage. Report ranks and paired intervals under each protocol.
-4. **ColPali storage.** Test token pooling with a factor of three on the fixed pool. Compare Recall@5, nDCG@5, index bytes and query latency, with a separate check on dense text. The paper reported 66.7% fewer vectors and 97.8% of original retrieval performance on average. Those values come from the authors' experiment. [Paper, §5.2 and Figure 3](../assets/ColPali.pdf)
+1. **OCR that handles rotation and page design.** Compare region rotation and contrast or layout-aware OCR as separate changes on the frozen pools. Track recovered query tokens, top-five outcomes and OCR wall time for sideways tables and flowcharts as well as designed title pages.
+2. **Combine lexical and visual rankings.** Evaluate rank fusion on held-out queries. The one-sided hits motivate the test. Measure Recall@5 and nDCG@5 alongside the cost of running both retrievers.
+3. **Judge plausible alternatives.** Ask two reviewers to label answer coverage on sampled competing pages, including the District 9 table and lobbying register. Keep the official single-page results and report independently adjudicated scores as an additional experiment.
+4. **Reduce ColPali storage.** Test token pooling with a factor of three and report index bytes, query time, and retrieval metrics on the full pools and on dense text. The authors reported 66.7% fewer vectors and 97.8% of original retrieval performance on average under their setup. [ColPali paper, §5.2](https://arxiv.org/abs/2407.01449v6)

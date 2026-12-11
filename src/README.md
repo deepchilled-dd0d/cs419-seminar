@@ -151,6 +151,14 @@ every timer read; peak GPU memory reset per phase; index size in memory and on d
 The ColPali query prefix `"Query: "` (what the checkpoint was trained with; the processor default is `"Question: "`) is set
 explicitly and checked on the encoded token ids at run time.
 
+## Reproduction check (RE-08)
+
+The notebooks run `smoke` or `paper` only. To rerun the archived 25-query, 100-page `full` subset on Kaggle (T4, Internet on), run the
+notebook's clone and install cells, then add one cell: `!python src/run_colpali.py --subset full` in `colpali_evaluation.ipynb`, or
+`!python src/run_bm25.py --subset full --force-ocr` in `bm25_evaluation.ipynb`. Results go to `docs/results/` of the clone, so zip and
+download them before the session ends. Score with `python src/evaluate_retrieval.py --results-dir <folder> --check-reference`. The
+2026-12-11 rerun matched the archived rankings and metrics exactly; see `docs/results/reproduction_check.md`.
+
 ## Troubleshooting
 
 * `CERTIFICATE_VERIFY_FAILED` when downloading: the runners use `truststore` (OS certificate store) if installed; or `pip install pip-system-certs`.

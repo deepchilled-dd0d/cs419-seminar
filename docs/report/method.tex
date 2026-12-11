@@ -6,14 +6,58 @@ The retrieval unit is a document page. Let $q$ be a text query, $\mathcal{D}$ a 
 
 Computation has two phases:
 \begin{enumerate}
-    \item \textbf{Offline indexing:} Encode each page and store its representation.
-    \item \textbf{Online querying:} Encode the query, score candidate pages, and return the highest-ranked pages.
+    \item \textbf{Offline indexing:} Encode each page image once and store its representation.
+    \item \textbf{Online querying:} Encode the query, score the candidate pages against the stored representations, and return the highest-ranked pages.
 \end{enumerate}
+A bi-encoder stores one vector per text chunk. ColPali instead stores \emph{several vectors per page}, which is what makes the late-interaction scoring in \cref{sec:method-scoring} possible.
 
-\subsection{ColPali scoring}
-ColPali represents a query and a page as sequences of 128-dimensional vectors. Let $\mathbf q_i$ be query vector $i$ and $\mathbf d_j$ be page vector $j$. It calculates the score using late interaction~\cite{faysse2025colpali}:
+\subsection{Architecture}
+ColPali extends PaliGemma-3B with a linear projection layer that maps each output embedding to a vector of $D=128$ dimensions~\cite{faysse2025colpali}. PaliGemma-3B couples the SigLIP vision encoder with the language model Gemma-2B; both are described in \cref{sec:background}.
+
+\paragraph{Page encoding (offline).}
+The page image is split into 1{,}024 patches. The vision encoder turns the patches into vectors, which the language model reads together with the short text instruction ``Describe the image'' (6 extra positions). The projection layer maps the output at every position to 128 dimensions. A page is therefore stored as a matrix $E_d\in\mathbb{R}^{N_d\times128}$ with $N_d=1024+6=1030$ vectors, one per position rather than one per page (paper Sections~4.1 and~5.2).
+
+\paragraph{Query encoding (online).}
+The query text goes through the same language model and projection layer; the vision encoder is not used. The result is $E_q\in\mathbb{R}^{N_q\times128}$, one vector per query token. Following ColBERT, five \texttt{<unused0>} tokens are appended to the query as a learned query expansion or re-weighting (paper Section~4.2).
+
+\subsection{Late-interaction scoring}
+\label{sec:method-scoring}
+Let $\mathbf q_i$ be the $i$-th row of $E_q$ and $\mathbf d_j$ the $j$-th row of $E_d$. The score of a page is the late-interaction (MaxSim) operator~\cite{faysse2025colpali}
 \begin{equation}
-    s(q,d)=\sum_{i=1}^{N_q}\max_{1\leq j\leq N_d}\mathbf q_i^{\mathsf T}\mathbf d_j.
+    s(q,d)=\sum_{i=1}^{N_q}\max_{1\le j\le N_d}\mathbf q_i^{\mathsf T}\mathbf d_j.
     \label{eq:maxsim}
 \end{equation}
-For each query vector, the system finds its strongest match among the page vectors, then sums those matches. The page vectors are stored during indexing; query encoding and late-interaction scoring happen when the query arrives. During training, the model learns from query--page pairs to score a correct page above the hardest incorrect page in the batch (paper Sections~4.1--4.2).
+Each query vector picks the page vector it matches best, and these best matches are summed. Pages are ranked by decreasing $s(q,d)$. The page vectors are computed once at indexing time; only the query encoding and \cref{eq:maxsim} run when a query arrives.
+
+\paragraph{Illustrative example.}
+The vectors below are a toy example of ours in two dimensions, not model output. The query has two vectors, $\mathbf q_1=(1,0)$ and $\mathbf q_2=(0,1)$, standing for two different pieces of information. Page A has one vector for each piece; page B has two identical vectors that match both only partly.
+
+\begin{center}
+\begin{tabular}{lcccc}
+    \toprule
+    Page & Page vectors & $\max_j \mathbf q_1^{\mathsf T}\mathbf d_j$ & $\max_j \mathbf q_2^{\mathsf T}\mathbf d_j$ & $s(q,d)$ \\
+    \midrule
+    A & $(1,0),\ (0,1)$ & 1 & 1 & \textbf{2} \\
+    B & $(0.7,0.7),\ (0.7,0.7)$ & 0.7 & 0.7 & 1.4 \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+A is ranked first because it has a strong match for \emph{each} query vector. If each side is first averaged into a single vector, the query becomes $(0.5,0.5)$, A becomes $(0.5,0.5)$ and B becomes $(0.7,0.7)$. The dot products are $0.5$ for A and $0.7$ for B, so B is wrongly ranked first: averaging blends A's two separate matches into one weak vector. This is the intuition behind the paper's ablation, where BiPali (the same backbone with a single pooled vector) reaches 58.8 average nDCG@5 on ViDoRe, against 81.3 for ColPali (paper Table~2).
+
+\subsection{Training by the authors}
+Our team does not train ColPali; the experiments in this report use a released checkpoint for inference only. We describe the authors' training because it explains what the scores in \cref{eq:maxsim} mean.
+
+\paragraph{Training pairs.}
+The authors train on 118{,}695 English query--page pairs: 63\% from academic datasets and 37\% from web-crawled PDF pages with questions generated by Claude-3 Sonnet (paper Section~4.2). In a batch of $b$ pairs $(q_k,d_k)$, $d_k$ is the correct page of query $q_k$. The positive score is $s_k^{+}=s(q_k,d_k)$, and the negative score $s_k^{-}=\max_{l\neq k}s(q_k,d_l)$ is the score of the highest-scoring \emph{other} page in the batch, called the hardest in-batch negative.
+
+\paragraph{Loss.}
+The loss compares the correct page with that hardest negative only:
+\begin{equation}
+    \mathcal L=\frac1b\sum_{k=1}^{b}\log\!\left(1+e^{\,s_k^{-}-s_k^{+}}\right).
+    \label{eq:loss}
+\end{equation}
+It is small when $s_k^{+}$ is well above $s_k^{-}$ and large when a wrong page scores higher than the correct one (paper Section~4.1, Eq.~2). Because MaxSim is differentiable, the gradient reaches both the query and the page vectors.
+
+\paragraph{Training setup.}
+The authors train for one epoch, using LoRA adapters ($r=\alpha=32$) on the language model's transformer layers together with the randomly initialised projection layer, and keep the vision encoder frozen (paper Section~4.2).

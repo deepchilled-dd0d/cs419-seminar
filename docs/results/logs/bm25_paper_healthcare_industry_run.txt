@@ -1,0 +1,50 @@
+2026-12-11 05:07:30,765 INFO BM25 run: subset=paper_healthcare_industry (100 queries, 965 pages) on kaggle; variants ['bm25', 'bm25_chunk']; OCR workers 4
+2026-12-11 05:07:30,765 INFO loading pinned page images (hash-checked)...
+2026-12-11 05:08:07,419 INFO OCR 25/965 pages, 17s elapsed
+2026-12-11 05:08:30,501 INFO OCR 50/965 pages, 41s elapsed
+2026-12-11 05:08:53,557 INFO OCR 75/965 pages, 64s elapsed
+2026-12-11 05:09:20,722 INFO OCR 100/965 pages, 91s elapsed
+2026-12-11 05:09:48,626 INFO OCR 125/965 pages, 119s elapsed
+2026-12-11 05:10:08,094 INFO OCR 150/965 pages, 138s elapsed
+2026-12-11 05:10:32,204 INFO OCR 175/965 pages, 162s elapsed
+2026-12-11 05:10:49,507 INFO OCR 200/965 pages, 180s elapsed
+2026-12-11 05:11:08,428 INFO OCR 225/965 pages, 198s elapsed
+2026-12-11 05:11:28,527 INFO OCR 250/965 pages, 219s elapsed
+2026-12-11 05:11:46,217 INFO OCR 275/965 pages, 236s elapsed
+2026-12-11 05:12:14,849 INFO OCR 300/965 pages, 265s elapsed
+2026-12-11 05:12:39,325 INFO OCR 325/965 pages, 289s elapsed
+2026-12-11 05:13:03,186 INFO OCR 350/965 pages, 313s elapsed
+2026-12-11 05:13:28,629 INFO OCR 375/965 pages, 339s elapsed
+2026-12-11 05:13:48,009 INFO OCR 400/965 pages, 358s elapsed
+2026-12-11 05:14:12,342 INFO OCR 425/965 pages, 382s elapsed
+2026-12-11 05:14:43,231 INFO OCR 450/965 pages, 413s elapsed
+2026-12-11 05:15:02,093 INFO OCR 475/965 pages, 432s elapsed
+2026-12-11 05:15:26,349 INFO OCR 500/965 pages, 456s elapsed
+2026-12-11 05:15:59,224 INFO OCR 525/965 pages, 489s elapsed
+2026-12-11 05:16:21,677 INFO OCR 550/965 pages, 512s elapsed
+2026-12-11 05:16:44,202 INFO OCR 575/965 pages, 534s elapsed
+2026-12-11 05:17:07,654 INFO OCR 600/965 pages, 558s elapsed
+2026-12-11 05:17:32,969 INFO OCR 625/965 pages, 583s elapsed
+2026-12-11 05:18:02,379 INFO OCR 650/965 pages, 612s elapsed
+2026-12-11 05:18:35,064 INFO OCR 675/965 pages, 645s elapsed
+2026-12-11 05:19:06,241 INFO OCR 700/965 pages, 676s elapsed
+2026-12-11 05:19:43,558 INFO OCR 725/965 pages, 714s elapsed
+2026-12-11 05:20:17,990 INFO OCR 750/965 pages, 748s elapsed
+2026-12-11 05:20:36,184 INFO OCR 775/965 pages, 766s elapsed
+2026-12-11 05:20:56,800 INFO OCR 800/965 pages, 787s elapsed
+2026-12-11 05:21:15,944 INFO OCR 825/965 pages, 806s elapsed
+2026-12-11 05:21:42,778 INFO OCR 850/965 pages, 833s elapsed
+2026-12-11 05:21:57,880 INFO OCR 875/965 pages, 848s elapsed
+2026-12-11 05:22:22,378 INFO OCR 900/965 pages, 872s elapsed
+2026-12-11 05:22:46,614 INFO OCR 925/965 pages, 897s elapsed
+2026-12-11 05:23:00,728 INFO OCR 950/965 pages, 911s elapsed
+2026-12-11 05:23:12,482 INFO OCR 965/965 pages, 923s elapsed
+2026-12-11 05:23:12,510 INFO OCR done: 965 fresh pages in 923s, 0 from cache (tesseract 5.3.4)
+2026-12-11 05:23:12,634 INFO extraction failures (<20 tokens): 29
+2026-12-11 05:23:12,650 INFO chunking: 2.58 chunks/page (paper: 2.1)
+2026-12-11 05:23:15,392 INFO bm25: 965 BM25 documents over 965 pages
+2026-12-11 05:23:15,670 INFO bm25: sanity only (official metric = RE-06): {'ndcg@5': 0.8777, 'recall@5': 0.95, 'n_queries': 100}
+2026-12-11 05:23:15,671 INFO wrote /kaggle/working/cs419-seminar/docs/results/rankings_bm25_paper_healthcare_industry.json and /kaggle/working/cs419-seminar/docs/results/run_metadata_bm25_paper_healthcare_industry.json
+2026-12-11 05:23:20,867 INFO bm25_chunk: 2485 BM25 documents over 965 pages
+2026-12-11 05:23:21,199 INFO bm25_chunk: sanity only (official metric = RE-06): {'ndcg@5': 0.8849, 'recall@5': 0.96, 'n_queries': 100}
+2026-12-11 05:23:21,200 INFO wrote /kaggle/working/cs419-seminar/docs/results/rankings_bm25_chunk_paper_healthcare_industry.json and /kaggle/working/cs419-seminar/docs/results/run_metadata_bm25_chunk_paper_healthcare_industry.json

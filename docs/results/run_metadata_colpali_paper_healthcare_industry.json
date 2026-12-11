@@ -1,0 +1,301 @@
+{
+  "system": "colpali",
+  "subset": "paper_healthcare_industry",
+  "n_queries": 100,
+  "n_pages": 965,
+  "run_class": "official",
+  "deviations_from_protocol": [
+    "float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol"
+  ],
+  "started_utc": "2026-12-11T03:52:01+00:00",
+  "notebook_version": "",
+  "git": {
+    "commit": "6cdbe73b8bfa7380eab3a3dea6ed3d0681746d78",
+    "dirty": true
+  },
+  "manifest": {
+    "version": "1.2.0",
+    "dataset_revision": "d973f3da3e60c8eaf566efa2f7d2a1515cba40ed",
+    "dataset_file_sha256": "1a584eddf008ad2730d03920628e90f92188b1791ea57ec71de17a501963b117",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "kaggle",
+    "kaggle_kernel_run_type": "Interactive",
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "cpu_count": 4,
+    "ram_gib": 31.3,
+    "disk_free_gib_at_cache": 2507.1,
+    "torch": "2.11.0+cu130",
+    "cuda_runtime": "13.0",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 8.98,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      }
+    ],
+    "libs": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.1.3",
+      "pyarrow": "23.0.1",
+      "huggingface_hub": "1.33.0",
+      "psutil": "5.9.5"
+    }
+  },
+  "model": {
+    "checkpoint": "vidore/colpali-v1.3-hf",
+    "revision": "133a9eb02947310513f52f8f0d39d622e0eab8dc",
+    "query_prefix": "Query: ",
+    "prefix_check_decoded": "<bos>Query: probe<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>\n",
+    "config": "fp16-full",
+    "quantization": null,
+    "dtype": "fp16",
+    "compute_dtype": "fp16",
+    "device": "cuda:1",
+    "page_batch_size": 4,
+    "protocol_batch_size": 4,
+    "model_load_seconds_excluded_from_timing": 6.293843485000025,
+    "transformers": "5.20.2",
+    "torch": "2.11.0+cu130",
+    "use_hub_kernels_env": "NO"
+  },
+  "config_selection": {
+    "attempts": [
+      {
+        "config": "fp16-full",
+        "batch_size": 4,
+        "outcome": "ok"
+      }
+    ],
+    "hf_cache": {
+      "hf_home": null,
+      "reason": "default cache has >= 8.0 GiB free"
+    },
+    "plan_skipped": []
+  },
+  "timing": {
+    "indexing": {
+      "repetitions": 3,
+      "warmup_pages": 4,
+      "total_seconds": {
+        "n": 3,
+        "mean": 315.33697432866666,
+        "std": 2.587678067870292,
+        "median": 316.9656214729998,
+        "p95": 317.360739556,
+        "min": 311.68456195700014,
+        "max": 317.360739556
+      },
+      "per_page_seconds_mean": 0.32677406666183073,
+      "boundary": "decoded page images -> processor + forward pass -> embeddings on device (model load and JPEG decode excluded)",
+      "peak_gpu_memory_per_repetition": [
+        {
+          "max_allocated_gib": 6.526,
+          "max_reserved_gib": 6.85
+        },
+        {
+          "max_allocated_gib": 6.759,
+          "max_reserved_gib": 7.088
+        },
+        {
+          "max_allocated_gib": 6.759,
+          "max_reserved_gib": 7.088
+        }
+      ],
+      "embedding_drift_between_repetitions_max_abs": 0.0
+    },
+    "query": {
+      "passes": 5,
+      "warmup_queries": 3,
+      "batch_size": 1,
+      "n_measurements": 500,
+      "encode_seconds": {
+        "n": 500,
+        "mean": 0.02979560460000721,
+        "std": 0.0015584727266864898,
+        "median": 0.029477521999751843,
+        "p95": 0.0318218029997297,
+        "min": 0.028378331000112667,
+        "max": 0.04636289300015051
+      },
+      "score_seconds": {
+        "n": 500,
+        "mean": 0.00523438784800328,
+        "std": 0.0002655499005531638,
+        "median": 0.005173701999865443,
+        "p95": 0.005749757000103273,
+        "min": 0.0048121929999069835,
+        "max": 0.006641915000273002
+      },
+      "total_seconds": {
+        "n": 500,
+        "mean": 0.035029992448010486,
+        "std": 0.001623447828080145,
+        "median": 0.03474004149961729,
+        "p95": 0.03706383700000515,
+        "min": 0.03333061400007864,
+        "max": 0.05157616800033793
+      },
+      "peak_gpu_memory": {
+        "max_allocated_gib": 6.328,
+        "max_reserved_gib": 7.562
+      },
+      "queries_whose_ranking_changed_between_passes": 0,
+      "boundary": "query string -> encode -> MaxSim over the pool -> sorted ranking"
+    }
+  },
+  "index_size": {
+    "vectors_per_page": 1030,
+    "dimension": 128,
+    "dtype": "torch.float16",
+    "in_memory_bytes": 254451200,
+    "on_disk_bytes": 254453129,
+    "kib_per_page": 257.5,
+    "paper_kib_per_page": 257.5,
+    "file": "src/artifacts/colpali_index_paper_healthcare_industry.pt"
+  },
+  "maxsim_crosscheck_vs_processor_score_retrieval": {
+    "max_relative_difference": 0.0003294179041404277,
+    "queries_checked": 2
+  },
+  "ties": {
+    "queries_with_gold_tied": 0,
+    "query_ids": []
+  },
+  "gold_ranks": {
+    "hc001": 1,
+    "hc002": 1,
+    "hc003": 1,
+    "hc004": 1,
+    "hc005": 1,
+    "hc006": 1,
+    "hc007": 1,
+    "hc008": 1,
+    "hc009": 1,
+    "hc010": 1,
+    "hc011": 1,
+    "hc012": 1,
+    "hc013": 1,
+    "hc014": 1,
+    "hc015": 1,
+    "hc016": 1,
+    "hc017": 1,
+    "hc018": 1,
+    "hc019": 1,
+    "hc020": 1,
+    "hc021": 1,
+    "hc022": 1,
+    "hc023": 1,
+    "hc024": 1,
+    "hc025": 1,
+    "hc026": 1,
+    "hc027": 3,
+    "hc028": 1,
+    "hc029": 1,
+    "hc030": 1,
+    "hc031": 1,
+    "hc032": 1,
+    "hc033": 1,
+    "hc034": 1,
+    "hc035": 1,
+    "hc036": 1,
+    "hc037": 1,
+    "hc038": 1,
+    "hc039": 1,
+    "hc040": 1,
+    "hc041": 1,
+    "hc042": 1,
+    "hc043": 3,
+    "hc044": 1,
+    "hc045": 1,
+    "hc046": 1,
+    "hc047": 1,
+    "hc048": 1,
+    "hc049": 1,
+    "hc050": 1,
+    "hc051": 1,
+    "hc052": 1,
+    "hc053": 1,
+    "hc054": 1,
+    "hc055": 1,
+    "hc056": 1,
+    "hc057": 1,
+    "hc058": 1,
+    "hc059": 1,
+    "hc060": 1,
+    "hc061": 1,
+    "hc062": 1,
+    "hc063": 1,
+    "hc064": 2,
+    "hc065": 1,
+    "hc066": 1,
+    "hc067": 1,
+    "hc068": 1,
+    "hc069": 1,
+    "hc070": 1,
+    "hc071": 1,
+    "hc072": 1,
+    "hc073": 1,
+    "hc074": 1,
+    "hc075": 1,
+    "hc076": 1,
+    "hc077": 2,
+    "hc078": 1,
+    "hc079": 1,
+    "hc080": 1,
+    "hc081": 1,
+    "hc082": 1,
+    "hc083": 1,
+    "hc084": 1,
+    "hc085": 1,
+    "hc086": 1,
+    "hc087": 1,
+    "hc088": 1,
+    "hc089": 1,
+    "hc090": 1,
+    "hc091": 1,
+    "hc092": 1,
+    "hc093": 1,
+    "hc094": 1,
+    "hc095": 1,
+    "hc096": 1,
+    "hc097": 1,
+    "hc098": 1,
+    "hc099": 1,
+    "hc100": 2
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 0.9789,
+    "recall@5": 1.0,
+    "n_queries": 100
+  },
+  "outputs": {
+    "rankings": "docs/results/rankings_colpali_paper_healthcare_industry.json",
+    "log": "docs/results/logs/colpali_paper_healthcare_industry_run.txt"
+  }
+}

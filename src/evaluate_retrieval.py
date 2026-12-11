@@ -207,6 +207,17 @@ HAND_CHECKED = {
         ("bm25", "pe034"): (3, 0.5, 1.0),
         ("bm25", "pe038"): (894, 0.0, 0.0),         # score 0, inside a tie of 165 zero-score pages
     },
+    "paper_government_reports": {
+        ("colpali", "gov029"): (4, 0.4307, 1.0),
+        ("bm25", "gov010"): (960, 0.0, 0.0),        # gold page has no OCR text: score 0, tie of 18 zero-score pages
+    },
+    "paper_healthcare_industry": {
+        ("bm25", "hc058"): (4, 0.4307, 1.0),
+        ("colpali", "hc027"): (3, 0.5, 1.0),
+    },
+    "paper_artificial_intelligence": {
+        ("colpali", "ai012"): (7, 0.0, 0.0),
+    },
 }
 
 
@@ -401,6 +412,32 @@ PAPER_TABLE2 = {
 }
 
 
+TOKEN_RE = __import__("re").compile(r"[^\W_]+")   # the BM25 tokenizer, used only to measure page text length
+
+
+def text_density_quartiles(per_task, tasks):
+    """Descriptive: BM25 vs ColPali by the amount of OCR text on the gold page (quartiles over all queries)."""
+    items = []
+    for t in tasks:
+        rows = per_task[t]["rows"]
+        for q in per_task[t]["query_ids"]:
+            n = per_task[t]["gold_tokens"].get(q)
+            if n is None or "bm25" not in rows or "colpali" not in rows:
+                return None
+            items.append((n, f"{t}/{q}", rows["bm25"][q]["ndcg@5"], rows["colpali"][q]["ndcg@5"]))
+    items.sort()
+    out, k = [], len(items)
+    for i in range(4):
+        part = items[i * k // 4:(i + 1) * k // 4]
+        out.append({"quartile": i + 1, "gold_page_ocr_tokens": [part[0][0], part[-1][0]], "n_queries": len(part),
+                    "bm25_ndcg@5": float(np.mean([x[2] for x in part])), "colpali_ndcg@5": float(np.mean([x[3] for x in part])),
+                    "delta_colpali_minus_bm25": float(np.mean([x[3] - x[2] for x in part])),
+                    "queries_bm25_better": sum(1 for x in part if x[2] > x[3] + 1e-12),
+                    "queries_colpali_better": sum(1 for x in part if x[3] > x[2] + 1e-12)})
+    return {"note": "quartiles of the number of OCR tokens on each query's gold page, pooled over tasks; whole-page BM25; "
+                    "descriptive only (no test, tasks mixed)", "quartiles": out}
+
+
 def stratified_bootstrap_indices(sizes, resamples=BOOTSTRAP_RESAMPLES, seed=SEED):
     """Per task, resampled query indices (queries are resampled *within* each task, as tasks are fixed)."""
     rng = np.random.default_rng(seed)
@@ -430,7 +467,11 @@ def aggregate(results, out):
             return 1
         metas = {n: load_json(results / f"run_metadata_{n}_{subset}.json") for n in rankings}
         rows = {n: per_query_table(n, rankings[n], manifest["qrels"], qids) for n in rankings}
-        per_task[task] = {"subset": subset, "query_ids": qids, "n_pages": len(pids), "rows": rows,
+        cache = results / rc.ocr_cache_name(manifest)
+        ocr_pages = load_json(cache)["pages"] if cache.exists() else {}
+        gold_tokens = {q: (len(TOKEN_RE.findall(ocr_pages[g]["text"].lower())) if g in ocr_pages else None)
+                       for q in qids for g in manifest["qrels"][q]}
+        per_task[task] = {"subset": subset, "query_ids": qids, "n_pages": len(pids), "rows": rows, "gold_tokens": gold_tokens,
                           "run_class": {n: m["run_class"] for n, m in metas.items()},
                           "git_commit": {n: (m["git"]["commit"] or "")[:8] for n, m in metas.items()}}
         tasks.append(task)
@@ -486,6 +527,7 @@ def aggregate(results, out):
     if "bm25" in systems and "bm25_chunk" in systems:
         comparisons["bm25_chunk_vs_bm25"] = macro_delta("bm25", "bm25_chunk")
     paper = [PAPER_TABLE2[t] for t in tasks if t in PAPER_TABLE2]
+    density = text_density_quartiles(per_task, tasks)
     result = {
         "task": "RE-06", "tasks": tasks, "systems": systems,
         "aggregation": "macro average over tasks (each task weighted equally, like the paper's Avg. column); intervals: "
@@ -494,6 +536,7 @@ def aggregate(results, out):
         "paper_table2_macro_over_these_tasks_x100": {
             "bm25_unstructured_ocr": float(np.mean([p["bm25_unstructured_ocr"] for p in paper])),
             "colpali": float(np.mean([p["colpali"] for p in paper]))} if len(paper) == len(tasks) else None,
+        "by_gold_page_text_length_descriptive": density,
         "all_runs_official": all(c == "official" for t in tasks for c in per_task[t]["run_class"].values()),
     }
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

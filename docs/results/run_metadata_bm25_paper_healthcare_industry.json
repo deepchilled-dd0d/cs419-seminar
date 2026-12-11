@@ -1,0 +1,380 @@
+{
+  "system": "bm25",
+  "subset": "paper_healthcare_industry",
+  "n_queries": 100,
+  "n_pages": 965,
+  "run_class": "official",
+  "deviations_from_protocol": [
+    "4 OCR workers, each Tesseract limited to one thread: per-page OCR time is a single-thread latency under parallel load; indexing time is OCR wall time / pages"
+  ],
+  "started_utc": "2026-12-11T05:23:15+00:00",
+  "notebook_version": null,
+  "git": {
+    "commit": "6cdbe73b8bfa7380eab3a3dea6ed3d0681746d78",
+    "dirty": true
+  },
+  "manifest": {
+    "version": "1.2.0",
+    "dataset_revision": "d973f3da3e60c8eaf566efa2f7d2a1515cba40ed",
+    "dataset_file_sha256": "1a584eddf008ad2730d03920628e90f92188b1791ea57ec71de17a501963b117",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "kaggle",
+    "kaggle_kernel_run_type": "Interactive",
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "cpu_count": 4,
+    "ram_gib": 31.3,
+    "disk_free_gib_at_cache": 2512.6,
+    "torch": "2.11.0+cu130",
+    "cuda_runtime": "13.0",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      }
+    ],
+    "libs": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.1.3",
+      "pyarrow": "23.0.1",
+      "huggingface_hub": "1.33.0",
+      "psutil": "5.9.5"
+    }
+  },
+  "ocr": {
+    "engine": "tesseract 5.3.4",
+    "pytesseract": "0.3.13",
+    "config": "--oem 1 --psm 3",
+    "lang": "eng",
+    "workers": 4,
+    "fresh_pages": 965,
+    "cache_hit_pages": 0,
+    "cache_file": "docs/results/ocr_text_tesseract_healthcare_industry.json",
+    "min_tokens_for_success": 20,
+    "extraction_failures": [
+      {
+        "page_id": "019630c5-a3db-46de-9fbd-aae72fedf6a3_p0001",
+        "n_tokens": 17
+      },
+      {
+        "page_id": "0de1da00-879e-4ec0-9559-07a9fba6b492_p0004",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "14f33919-9014-4458-a5ef-ee7465d403dd_p0003",
+        "n_tokens": 18
+      },
+      {
+        "page_id": "14f33919-9014-4458-a5ef-ee7465d403dd_p0006",
+        "n_tokens": 0
+      },
+      {
+        "page_id": "32f318b2-39e5-4211-95bf-32f2f493d06e_p0064",
+        "n_tokens": 3
+      },
+      {
+        "page_id": "32f318b2-39e5-4211-95bf-32f2f493d06e_p0078",
+        "n_tokens": 13
+      },
+      {
+        "page_id": "38cfca1e-2de4-4ada-ae59-fe3b434eccb5_p0476",
+        "n_tokens": 7
+      },
+      {
+        "page_id": "44aaee7d-3e43-433c-8b97-9e25e4d06721_p0005",
+        "n_tokens": 16
+      },
+      {
+        "page_id": "44aaee7d-3e43-433c-8b97-9e25e4d06721_p0015",
+        "n_tokens": 15
+      },
+      {
+        "page_id": "60ee5976-ceca-49c3-854c-f283ca13f677_p0027",
+        "n_tokens": 18
+      },
+      {
+        "page_id": "829d3214-4310-436e-bc52-51c7c718cda1_p0047",
+        "n_tokens": 1
+      },
+      {
+        "page_id": "897430eb-8e4c-4d87-b44a-caa87f2685e4_p0007",
+        "n_tokens": 10
+      },
+      {
+        "page_id": "ae0585f7-4d32-48ee-a9e0-67a42d79bf2e_p0255",
+        "n_tokens": 5
+      },
+      {
+        "page_id": "ae0585f7-4d32-48ee-a9e0-67a42d79bf2e_p0361",
+        "n_tokens": 5
+      },
+      {
+        "page_id": "ae0585f7-4d32-48ee-a9e0-67a42d79bf2e_p0525",
+        "n_tokens": 5
+      },
+      {
+        "page_id": "af74b540-468d-47ed-b148-c52349bb557b_p0006",
+        "n_tokens": 15
+      },
+      {
+        "page_id": "bd200485-b014-4fea-bf8e-3012c586bdb1_p0032",
+        "n_tokens": 4
+      },
+      {
+        "page_id": "bd200485-b014-4fea-bf8e-3012c586bdb1_p0043",
+        "n_tokens": 3
+      },
+      {
+        "page_id": "c89d2891-9bc8-456b-a996-d9e569f0327b_p0001",
+        "n_tokens": 10
+      },
+      {
+        "page_id": "cefc377c-f98b-49d7-8f6c-39ddbb6ff70e_p0068",
+        "n_tokens": 5
+      },
+      {
+        "page_id": "cefc377c-f98b-49d7-8f6c-39ddbb6ff70e_p0126",
+        "n_tokens": 5
+      },
+      {
+        "page_id": "d9622400-37fd-4cd3-892d-f90967d4ffdd_p0001",
+        "n_tokens": 17
+      },
+      {
+        "page_id": "de4f5506-1d03-4a7b-a243-1c0589599296_p0015",
+        "n_tokens": 19
+      },
+      {
+        "page_id": "e68c7dcc-16a9-4bca-ae68-0ed9026f9ce9_p0101",
+        "n_tokens": 17
+      },
+      {
+        "page_id": "e68c7dcc-16a9-4bca-ae68-0ed9026f9ce9_p0102",
+        "n_tokens": 8
+      },
+      {
+        "page_id": "e68c7dcc-16a9-4bca-ae68-0ed9026f9ce9_p0110",
+        "n_tokens": 1
+      },
+      {
+        "page_id": "ecbab32d-71d4-413b-9c92-e9b5160b6994_p0001",
+        "n_tokens": 19
+      },
+      {
+        "page_id": "ecbab32d-71d4-413b-9c92-e9b5160b6994_p0033",
+        "n_tokens": 13
+      },
+      {
+        "page_id": "ecbab32d-71d4-413b-9c92-e9b5160b6994_p0130",
+        "n_tokens": 14
+      }
+    ]
+  },
+  "bm25": {
+    "library": "rank_bm25",
+    "version": "0.2.2",
+    "class": "BM25Okapi",
+    "k1": 1.5,
+    "b": 0.75,
+    "epsilon": 0.25,
+    "tokenizer": "[^\\W_]+ on lower-cased text",
+    "unit": "whole page",
+    "corpus_size": 965,
+    "average_idf": 5.824236100009213,
+    "terms_with_negative_raw_idf": 18,
+    "negative_idf_handling": "rank_bm25 replaces idf<0 by epsilon * average_idf"
+  },
+  "chunking": null,
+  "timing": {
+    "indexing": {
+      "ocr_seconds_total": 3662.448865765,
+      "ocr_wall_seconds": 922.54677945,
+      "ocr_workers": 4,
+      "ocr_seconds_per_page": {
+        "n": 965,
+        "mean": 3.7952837987202073,
+        "std": 1.7638163771045647,
+        "median": 3.741041785999869,
+        "p95": 6.804765452000083,
+        "min": 0.6059830720000718,
+        "max": 10.821941388000141
+      },
+      "ocr_wall_seconds_per_page": 0.9560070253367876,
+      "ocr_repetitions": 1,
+      "ocr_timing_valid": true,
+      "tokenize_and_build_seconds": {
+        "n": 3,
+        "mean": 0.2319296520001141,
+        "std": 0.006070521432362328,
+        "median": 0.22999586500009173,
+        "p95": 0.24014031500018973,
+        "min": 0.22565277600006084,
+        "max": 0.24014031500018973
+      },
+      "tokenize_and_build_repetitions": 3,
+      "per_page_seconds_total": 0.9562408624103628,
+      "boundary": "encoded page bytes -> decode (untimed) -> OCR text -> tokens -> BM25 index; OCR is shared by both BM25 variants (model/data loading excluded)"
+    },
+    "query": {
+      "n_measurements": 500,
+      "passes": 5,
+      "batch_size": 1,
+      "seconds": {
+        "n": 500,
+        "mean": 0.003908866969999508,
+        "std": 0.0009917045813194003,
+        "median": 0.0037936559999707242,
+        "p95": 0.005443780999939918,
+        "min": 0.0018589710002743232,
+        "max": 0.009172461000162002
+      },
+      "boundary": "query string -> complete ranking of the pool (tokenize + score + page max + sort)"
+    },
+    "device": "cpu"
+  },
+  "index_size_bytes": {
+    "ocr_text_utf8": 2122237,
+    "bm25_pickle": 2244095
+  },
+  "ties": {
+    "queries_with_gold_tied": 0,
+    "query_ids": []
+  },
+  "gold_ranks": {
+    "hc001": 1,
+    "hc002": 1,
+    "hc003": 2,
+    "hc004": 3,
+    "hc005": 1,
+    "hc006": 1,
+    "hc007": 1,
+    "hc008": 1,
+    "hc009": 1,
+    "hc010": 1,
+    "hc011": 2,
+    "hc012": 1,
+    "hc013": 1,
+    "hc014": 1,
+    "hc015": 1,
+    "hc016": 1,
+    "hc017": 1,
+    "hc018": 1,
+    "hc019": 1,
+    "hc020": 1,
+    "hc021": 4,
+    "hc022": 1,
+    "hc023": 1,
+    "hc024": 1,
+    "hc025": 1,
+    "hc026": 1,
+    "hc027": 1,
+    "hc028": 1,
+    "hc029": 1,
+    "hc030": 1,
+    "hc031": 3,
+    "hc032": 1,
+    "hc033": 53,
+    "hc034": 4,
+    "hc035": 1,
+    "hc036": 3,
+    "hc037": 1,
+    "hc038": 1,
+    "hc039": 1,
+    "hc040": 1,
+    "hc041": 2,
+    "hc042": 4,
+    "hc043": 2,
+    "hc044": 1,
+    "hc045": 1,
+    "hc046": 1,
+    "hc047": 2,
+    "hc048": 1,
+    "hc049": 1,
+    "hc050": 1,
+    "hc051": 1,
+    "hc052": 1,
+    "hc053": 1,
+    "hc054": 1,
+    "hc055": 1,
+    "hc056": 1,
+    "hc057": 1,
+    "hc058": 4,
+    "hc059": 1,
+    "hc060": 1,
+    "hc061": 1,
+    "hc062": 1,
+    "hc063": 1,
+    "hc064": 1,
+    "hc065": 1,
+    "hc066": 1,
+    "hc067": 1,
+    "hc068": 1,
+    "hc069": 1,
+    "hc070": 1,
+    "hc071": 1,
+    "hc072": 1,
+    "hc073": 2,
+    "hc074": 3,
+    "hc075": 1,
+    "hc076": 1,
+    "hc077": 1,
+    "hc078": 1,
+    "hc079": 14,
+    "hc080": 1,
+    "hc081": 10,
+    "hc082": 2,
+    "hc083": 1,
+    "hc084": 1,
+    "hc085": 1,
+    "hc086": 1,
+    "hc087": 1,
+    "hc088": 1,
+    "hc089": 1,
+    "hc090": 2,
+    "hc091": 1,
+    "hc092": 1,
+    "hc093": 1,
+    "hc094": 1,
+    "hc095": 1,
+    "hc096": 1,
+    "hc097": 1,
+    "hc098": 1,
+    "hc099": 411,
+    "hc100": 353
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 0.8777,
+    "recall@5": 0.95,
+    "n_queries": 100
+  },
+  "outputs": {
+    "rankings": "docs/results/rankings_bm25_paper_healthcare_industry.json",
+    "log": "docs/results/logs/bm25_paper_healthcare_industry_run.txt"
+  }
+}

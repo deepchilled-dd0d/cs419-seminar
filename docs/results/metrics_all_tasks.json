@@ -1,0 +1,459 @@
+{
+  "task": "RE-06",
+  "tasks": [
+    "energy",
+    "government_reports",
+    "healthcare_industry",
+    "artificial_intelligence"
+  ],
+  "systems": [
+    "bm25",
+    "bm25_chunk",
+    "colpali"
+  ],
+  "aggregation": "macro average over tasks (each task weighted equally, like the paper's Avg. column); intervals: 95% percentile bootstrap resampling queries within each task (10,000 resamples, seed 419)",
+  "macro": {
+    "bm25": {
+      "ndcg@5": 0.8853971419838154,
+      "ndcg@5_ci95_stratified_bootstrap": [
+        0.8599265908180791,
+        0.9106801551017132
+      ],
+      "recall@5": 0.9425,
+      "recall@5_ci95_stratified_bootstrap": [
+        0.9199999999999999,
+        0.965
+      ]
+    },
+    "bm25_chunk": {
+      "ndcg@5": 0.8769879537540808,
+      "ndcg@5_ci95_stratified_bootstrap": [
+        0.8494348876041641,
+        0.9029275469226581
+      ],
+      "recall@5": 0.935,
+      "recall@5_ci95_stratified_bootstrap": [
+        0.9099999999999999,
+        0.9575
+      ]
+    },
+    "colpali": {
+      "ndcg@5": 0.9631443916364849,
+      "ndcg@5_ci95_stratified_bootstrap": [
+        0.9470926057565466,
+        0.977505324384035
+      ],
+      "recall@5": 0.9824999999999999,
+      "recall@5_ci95_stratified_bootstrap": [
+        0.97,
+        0.995
+      ]
+    }
+  },
+  "comparisons": {
+    "colpali_vs_bm25": {
+      "a": "bm25",
+      "b": "colpali",
+      "delta_ndcg@5_b_minus_a": 0.0777472496526696,
+      "delta_ci95_stratified_bootstrap": [
+        0.05210155745555121,
+        0.1038300682396116
+      ],
+      "queries_b_better": 65,
+      "queries_a_better": 14,
+      "queries_equal": 321,
+      "tasks_where_b_mean_higher": [
+        "energy",
+        "government_reports",
+        "healthcare_industry",
+        "artificial_intelligence"
+      ]
+    },
+    "colpali_vs_bm25_chunk": {
+      "a": "bm25_chunk",
+      "b": "colpali",
+      "delta_ndcg@5_b_minus_a": 0.08615643788240412,
+      "delta_ci95_stratified_bootstrap": [
+        0.06014925517324613,
+        0.11360247923136353
+      ],
+      "queries_b_better": 71,
+      "queries_a_better": 13,
+      "queries_equal": 316,
+      "tasks_where_b_mean_higher": [
+        "energy",
+        "government_reports",
+        "healthcare_industry",
+        "artificial_intelligence"
+      ]
+    },
+    "bm25_chunk_vs_bm25": {
+      "a": "bm25",
+      "b": "bm25_chunk",
+      "delta_ndcg@5_b_minus_a": -0.008409188229734521,
+      "delta_ci95_stratified_bootstrap": [
+        -0.02527113158676338,
+        0.00823296528221315
+      ],
+      "queries_b_better": 26,
+      "queries_a_better": 34,
+      "queries_equal": 340,
+      "tasks_where_b_mean_higher": [
+        "energy",
+        "healthcare_industry"
+      ]
+    }
+  },
+  "per_task": {
+    "energy": {
+      "subset": "paper_energy",
+      "n_queries": 100,
+      "n_pages": 977,
+      "run_class": {
+        "bm25": "official",
+        "bm25_chunk": "official",
+        "colpali": "official"
+      },
+      "git_commit": {
+        "bm25": "5bdecf07",
+        "bm25_chunk": "5bdecf07",
+        "colpali": "5bdecf07"
+      },
+      "bm25": {
+        "ndcg@5": 0.8460310788673668,
+        "ndcg@5_ci95_bootstrap": [
+          0.7820966759627149,
+          0.9056557479645448
+        ],
+        "recall@5": 0.9,
+        "recall@5_ci95_wilson": [
+          0.8256343377898756,
+          0.9447708631949274
+        ],
+        "mrr": 0.8341703718003498
+      },
+      "bm25_chunk": {
+        "ndcg@5": 0.8528970749847314,
+        "ndcg@5_ci95_bootstrap": [
+          0.7880505769961402,
+          0.912103186260223
+        ],
+        "recall@5": 0.9,
+        "recall@5_ci95_wilson": [
+          0.8256343377898756,
+          0.9447708631949274
+        ],
+        "mrr": 0.8437793178346515
+      },
+      "colpali": {
+        "ndcg@5": 0.9464871231437746,
+        "ndcg@5_ci95_bootstrap": [
+          0.9017819324116345,
+          0.9827964206794891
+        ],
+        "recall@5": 0.96,
+        "recall@5_ci95_wilson": [
+          0.9016292850152788,
+          0.9843366961172447
+        ],
+        "mrr": 0.9446843711843712
+      },
+      "paper_table2_ndcg@5_x100": {
+        "bm25_unstructured_ocr": 85.9,
+        "colpali": 91.0
+      },
+      "colpali_vs_bm25": {
+        "delta_ndcg@5_b_minus_a": 0.10045604427640775,
+        "delta_ci95_paired_bootstrap": [
+          0.043335051248165446,
+          0.16107255256205674
+        ]
+      },
+      "colpali_vs_bm25_chunk": {
+        "delta_ndcg@5_b_minus_a": 0.093590048159043,
+        "delta_ci95_paired_bootstrap": [
+          0.0368999483671678,
+          0.15372864195405717
+        ]
+      }
+    },
+    "government_reports": {
+      "subset": "paper_government_reports",
+      "n_queries": 100,
+      "n_pages": 972,
+      "run_class": {
+        "bm25": "official",
+        "bm25_chunk": "official",
+        "colpali": "official"
+      },
+      "git_commit": {
+        "bm25": "6cdbe73b",
+        "bm25_chunk": "6cdbe73b",
+        "colpali": "6cdbe73b"
+      },
+      "bm25": {
+        "ndcg@5": 0.8568249675918753,
+        "ndcg@5_ci95_bootstrap": [
+          0.7956335505854857,
+          0.913034778441345
+        ],
+        "recall@5": 0.92,
+        "recall@5_ci95_wilson": [
+          0.8500189223072278,
+          0.9589065387268155
+        ],
+        "mrr": 0.8411890743616287
+      },
+      "bm25_chunk": {
+        "ndcg@5": 0.8421393290375511,
+        "ndcg@5_ci95_bootstrap": [
+          0.7792834149796513,
+          0.8995800985009202
+        ],
+        "recall@5": 0.91,
+        "recall@5_ci95_wilson": [
+          0.8377378707781101,
+          0.9519274602313131
+        ],
+        "mrr": 0.8258871891280711
+      },
+      "colpali": {
+        "ndcg@5": 0.9608532532593068,
+        "ndcg@5_ci95_bootstrap": [
+          0.9343963431392889,
+          0.9839278926071438
+        ],
+        "recall@5": 1.0,
+        "recall@5_ci95_wilson": [
+          0.9630065012310038,
+          1.0
+        ],
+        "mrr": 0.9475
+      },
+      "paper_table2_ndcg@5_x100": {
+        "bm25_unstructured_ocr": 83.9,
+        "colpali": 92.7
+      },
+      "colpali_vs_bm25": {
+        "delta_ndcg@5_b_minus_a": 0.10402828566743151,
+        "delta_ci95_paired_bootstrap": [
+          0.05027525714151626,
+          0.16272002037597805
+        ]
+      },
+      "colpali_vs_bm25_chunk": {
+        "delta_ndcg@5_b_minus_a": 0.11871392422175564,
+        "delta_ci95_paired_bootstrap": [
+          0.06305489676612339,
+          0.18008361200540574
+        ]
+      }
+    },
+    "healthcare_industry": {
+      "subset": "paper_healthcare_industry",
+      "n_queries": 100,
+      "n_pages": 965,
+      "run_class": {
+        "bm25": "official",
+        "bm25_chunk": "official",
+        "colpali": "official"
+      },
+      "git_commit": {
+        "bm25": "6cdbe73b",
+        "bm25_chunk": "6cdbe73b",
+        "colpali": "6cdbe73b"
+      },
+      "bm25": {
+        "ndcg@5": 0.8777014426086523,
+        "ndcg@5_ci95_bootstrap": [
+          0.8236963786986911,
+          0.9265464876785728
+        ],
+        "recall@5": 0.95,
+        "recall@5_ci95_wilson": [
+          0.8882495301258955,
+          0.9784563209820079
+        ],
+        "mrr": 0.8552889578050433
+      },
+      "bm25_chunk": {
+        "ndcg@5": 0.8848818001716929,
+        "ndcg@5_ci95_bootstrap": [
+          0.8342867037000383,
+          0.931268269010225
+        ],
+        "recall@5": 0.96,
+        "recall@5_ci95_wilson": [
+          0.9016292850152788,
+          0.9843366961172447
+        ],
+        "mrr": 0.8614529411686349
+      },
+      "colpali": {
+        "ndcg@5": 0.9789278926071436,
+        "ndcg@5_ci95_bootstrap": [
+          0.9589278926071438,
+          0.9963092975357145
+        ],
+        "recall@5": 1.0,
+        "recall@5_ci95_wilson": [
+          0.9630065012310038,
+          1.0
+        ],
+        "mrr": 0.9716666666666667
+      },
+      "paper_table2_ndcg@5_x100": {
+        "bm25_unstructured_ocr": 87.2,
+        "colpali": 94.4
+      },
+      "colpali_vs_bm25": {
+        "delta_ndcg@5_b_minus_a": 0.1012264499984914,
+        "delta_ci95_paired_bootstrap": [
+          0.0501524133230647,
+          0.15568755818486044
+        ]
+      },
+      "colpali_vs_bm25_chunk": {
+        "delta_ndcg@5_b_minus_a": 0.09404609243545076,
+        "delta_ci95_paired_bootstrap": [
+          0.0447628098571417,
+          0.14743509322896353
+        ]
+      }
+    },
+    "artificial_intelligence": {
+      "subset": "paper_artificial_intelligence",
+      "n_queries": 100,
+      "n_pages": 968,
+      "run_class": {
+        "bm25": "official",
+        "bm25_chunk": "official",
+        "colpali": "official"
+      },
+      "git_commit": {
+        "bm25": "6cdbe73b",
+        "bm25_chunk": "6cdbe73b",
+        "colpali": "6cdbe73b"
+      },
+      "bm25": {
+        "ndcg@5": 0.9610310788673668,
+        "ndcg@5_ci95_bootstrap": [
+          0.9345800985009203,
+          0.9839278926071438
+        ],
+        "recall@5": 1.0,
+        "recall@5_ci95_wilson": [
+          0.9630065012310038,
+          1.0
+        ],
+        "mrr": 0.9478333333333333
+      },
+      "bm25_chunk": {
+        "ndcg@5": 0.9280336108223475,
+        "ndcg@5_ci95_bootstrap": [
+          0.8845207339661221,
+          0.9652371901428584
+        ],
+        "recall@5": 0.97,
+        "recall@5_ci95_wilson": [
+          0.9154806351014251,
+          0.9897454760557185
+        ],
+        "mrr": 0.9175555555555556
+      },
+      "colpali": {
+        "ndcg@5": 0.9663092975357145,
+        "ndcg@5_ci95_bootstrap": [
+          0.9289278926071438,
+          0.9963092975357145
+        ],
+        "recall@5": 0.97,
+        "recall@5_ci95_wilson": [
+          0.9154806351014251,
+          0.9897454760557185
+        ],
+        "mrr": 0.9693452380952381
+      },
+      "paper_table2_ndcg@5_x100": {
+        "bm25_unstructured_ocr": 92.8,
+        "colpali": 96.2
+      },
+      "colpali_vs_bm25": {
+        "delta_ndcg@5_b_minus_a": 0.005278218668347776,
+        "delta_ci95_paired_bootstrap": [
+          -0.035415015750918294,
+          0.04180225558875687
+        ]
+      },
+      "colpali_vs_bm25_chunk": {
+        "delta_ndcg@5_b_minus_a": 0.03827568671336713,
+        "delta_ci95_paired_bootstrap": [
+          -0.007796420679489142,
+          0.0844071586410217
+        ]
+      }
+    }
+  },
+  "paper_table2_macro_over_these_tasks_x100": {
+    "bm25_unstructured_ocr": 87.45,
+    "colpali": 93.575
+  },
+  "by_gold_page_text_length_descriptive": {
+    "note": "quartiles of the number of OCR tokens on each query's gold page, pooled over tasks; whole-page BM25; descriptive only (no test, tasks mixed)",
+    "quartiles": [
+      {
+        "quartile": 1,
+        "gold_page_ocr_tokens": [
+          0,
+          245
+        ],
+        "n_queries": 100,
+        "bm25_ndcg@5": 0.7675182020111414,
+        "colpali_ndcg@5": 0.9377964206794891,
+        "delta_colpali_minus_bm25": 0.17027821866834777,
+        "queries_bm25_better": 3,
+        "queries_colpali_better": 27
+      },
+      {
+        "quartile": 2,
+        "gold_page_ocr_tokens": [
+          246,
+          364
+        ],
+        "n_queries": 100,
+        "bm25_ndcg@5": 0.91351313810118,
+        "colpali_ndcg@5": 0.9756160631164486,
+        "delta_colpali_minus_bm25": 0.06210292501526842,
+        "queries_bm25_better": 1,
+        "queries_colpali_better": 15
+      },
+      {
+        "quartile": 3,
+        "gold_page_ocr_tokens": [
+          364,
+          478
+        ],
+        "n_queries": 100,
+        "bm25_ndcg@5": 0.9304743802857166,
+        "colpali_ndcg@5": 0.9876185950714291,
+        "delta_colpali_minus_bm25": 0.05714421478571255,
+        "queries_bm25_better": 1,
+        "queries_colpali_better": 12
+      },
+      {
+        "quartile": 4,
+        "gold_page_ocr_tokens": [
+          478,
+          938
+        ],
+        "n_queries": 100,
+        "bm25_ndcg@5": 0.9300828475372233,
+        "colpali_ndcg@5": 0.9515464876785729,
+        "delta_colpali_minus_bm25": 0.0214636401413497,
+        "queries_bm25_better": 9,
+        "queries_colpali_better": 11
+      }
+    ]
+  },
+  "all_runs_official": true
+}

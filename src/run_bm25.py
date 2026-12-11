@@ -25,13 +25,15 @@ def main(argv=None):
     ap.add_argument("--variants", nargs="+", choices=sorted(bm25_pipeline.VARIANTS), default=["page", "chunk"],
                     help="page = whole-page BM25 ('bm25'); chunk = paper-like chunks + max-pooling ('bm25_chunk')")
     ap.add_argument("--parquet", help="local copy of the pinned parquet file (skips download)")
+    ap.add_argument("--session-id", help="shared identifier when BM25 and ColPali are run as one paired session")
     ap.add_argument("--notebook-version", help="free text recorded in the run metadata (e.g. Kaggle version)")
     a = ap.parse_args(argv)
     if a.task:
         a.manifest, a.subset = rc.resolve_task(a.task, a.mode)
     return bm25_pipeline.run(subset=a.subset, manifest_path=a.manifest, out_dir=a.out_dir, index_reps=a.index_reps, force_ocr=a.force_ocr,
                              notebook_version=a.notebook_version, parquet_path=a.parquet,
-                             ocr_workers=a.ocr_workers, variants=tuple(a.variants))
+                             ocr_workers=a.ocr_workers, variants=tuple(a.variants),
+                             session_id=a.session_id)
 
 
 if __name__ == "__main__":

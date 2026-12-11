@@ -32,13 +32,15 @@ def main(argv=None):
     ap.add_argument("--allow-cpu", action="store_true", help="allow a very slow CPU run (smoke tests only)")
     ap.add_argument("--plan-only", action="store_true", help="print detected hardware and plan, then exit")
     ap.add_argument("--parquet", help="local copy of the pinned parquet file (skips download)")
+    ap.add_argument("--session-id", help="shared identifier when BM25 and ColPali are run as one paired session")
     ap.add_argument("--notebook-version", help="free text recorded in the run metadata (e.g. Kaggle version)")
     a = ap.parse_args(argv)
     if a.task:
         a.manifest, a.subset = rc.resolve_task(a.task, a.mode)
     return colpali_pipeline.run(subset=a.subset, manifest_path=a.manifest, out_dir=a.out_dir, index_reps=a.index_reps, batch_size=a.batch_size,
                                 force_config=a.force_config, allow_cpu=a.allow_cpu, notebook_version=a.notebook_version,
-                                parquet_path=a.parquet, plan_only=a.plan_only)
+                                parquet_path=a.parquet, plan_only=a.plan_only,
+                                session_id=a.session_id)
 
 
 if __name__ == "__main__":

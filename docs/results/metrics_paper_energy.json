@@ -143,121 +143,211 @@
   },
   "provenance_checks": [
     {
+      "check": "bm25: system matches file",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
       "check": "bm25: subset == paper_energy",
       "ok": true,
-      "detail": "paper_energy"
+      "detail": "paper_energy",
+      "required": true
+    },
+    {
+      "check": "bm25: subset counts match manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
     },
     {
       "check": "bm25: dataset revision pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
       "check": "bm25: dataset file sha256 pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
-      "check": "bm25: manifest version compatible with this subset",
+      "check": "bm25: manifest version compatible and seed match",
       "ok": true,
-      "detail": "1.1.0"
+      "detail": "1.1.0",
+      "required": true
     },
     {
-      "check": "bm25: run_class",
+      "check": "bm25: ranking hash matches run metadata",
+      "ok": false,
+      "detail": "hash unavailable for archived runs",
+      "required": false
+    },
+    {
+      "check": "bm25: run_class == official",
       "ok": true,
-      "detail": "official"
+      "detail": "official",
+      "required": true
+    },
+    {
+      "check": "bm25_chunk: system matches file",
+      "ok": true,
+      "detail": "",
+      "required": true
     },
     {
       "check": "bm25_chunk: subset == paper_energy",
       "ok": true,
-      "detail": "paper_energy"
+      "detail": "paper_energy",
+      "required": true
+    },
+    {
+      "check": "bm25_chunk: subset counts match manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
     },
     {
       "check": "bm25_chunk: dataset revision pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
       "check": "bm25_chunk: dataset file sha256 pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
-      "check": "bm25_chunk: manifest version compatible with this subset",
+      "check": "bm25_chunk: manifest version compatible and seed match",
       "ok": true,
-      "detail": "1.1.0"
+      "detail": "1.1.0",
+      "required": true
     },
     {
-      "check": "bm25_chunk: run_class",
+      "check": "bm25_chunk: ranking hash matches run metadata",
+      "ok": false,
+      "detail": "hash unavailable for archived runs",
+      "required": false
+    },
+    {
+      "check": "bm25_chunk: run_class == official",
       "ok": true,
-      "detail": "official"
+      "detail": "official",
+      "required": true
+    },
+    {
+      "check": "colpali: system matches file",
+      "ok": true,
+      "detail": "",
+      "required": true
     },
     {
       "check": "colpali: subset == paper_energy",
       "ok": true,
-      "detail": "paper_energy"
+      "detail": "paper_energy",
+      "required": true
+    },
+    {
+      "check": "colpali: subset counts match manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
     },
     {
       "check": "colpali: dataset revision pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
       "check": "colpali: dataset file sha256 pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
-      "check": "colpali: manifest version compatible with this subset",
+      "check": "colpali: manifest version compatible and seed match",
       "ok": true,
-      "detail": "1.1.0"
+      "detail": "1.1.0",
+      "required": true
     },
     {
-      "check": "colpali: run_class",
+      "check": "colpali: ranking hash matches run metadata",
+      "ok": false,
+      "detail": "hash unavailable for archived runs",
+      "required": false
+    },
+    {
+      "check": "colpali: run_class == official",
       "ok": true,
-      "detail": "official"
+      "detail": "official",
+      "required": true
     },
     {
       "check": "bm25 vs colpali: same code commit",
       "ok": true,
-      "detail": "5bdecf07 / 5bdecf07"
+      "detail": "5bdecf07 / 5bdecf07",
+      "required": false
     },
     {
       "check": "bm25 vs colpali: same platform",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": false
     },
     {
       "check": "bm25 vs colpali: same machine type (cpu count, RAM)",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": false
     },
     {
       "check": "bm25: OCR timing measured in this run (not from cache)",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": false
+    },
+    {
+      "check": "bm25 vs colpali: same benchmark session",
+      "ok": false,
+      "detail": "paired run identifier must be present in both metadata files",
+      "required": false
     },
     {
       "check": "bm25_chunk vs colpali: same code commit",
       "ok": true,
-      "detail": "5bdecf07 / 5bdecf07"
+      "detail": "5bdecf07 / 5bdecf07",
+      "required": false
     },
     {
       "check": "bm25_chunk vs colpali: same platform",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": false
     },
     {
       "check": "bm25_chunk vs colpali: same machine type (cpu count, RAM)",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": false
     },
     {
       "check": "bm25_chunk: OCR timing measured in this run (not from cache)",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": false
+    },
+    {
+      "check": "bm25_chunk vs colpali: same benchmark session",
+      "ok": false,
+      "detail": "paired run identifier must be present in both metadata files",
+      "required": false
     }
   ],
+  "same_session_timing_verified": false,
   "quality": {
     "bm25": {
       "n_queries": 100,
@@ -3431,6 +3521,9 @@
         }
       ],
       "timing_device": "cpu",
+      "session_id": null,
+      "notebook_version": null,
+      "cuda_driver_version": null,
       "ocr_engine": "tesseract 5.3.4",
       "ocr_extraction_failures": [
         {
@@ -3551,9 +3644,10 @@
       "query_seconds_mean": 0.004191270827997869,
       "query_seconds_p95": 0.005915140999945834,
       "query_n_measurements": 500,
-      "index_bytes": 1925699,
+      "index_bytes": 3758251,
+      "index_bytes_pickle": 1925699,
       "index_bytes_ocr_text": 1832552,
-      "index_kib_per_page": 1.9248366731704196,
+      "index_kib_per_page": 3.7565680575102354,
       "peak_gpu_memory": null,
       "ties_gold_tied_queries": [
         "pe038"
@@ -3585,6 +3679,9 @@
         }
       ],
       "timing_device": "cpu",
+      "session_id": null,
+      "notebook_version": null,
+      "cuda_driver_version": null,
       "ocr_engine": "tesseract 5.3.4",
       "ocr_extraction_failures": [
         {
@@ -3705,9 +3802,10 @@
       "query_seconds_mean": 0.008443235666000646,
       "query_seconds_p95": 0.012278287999833992,
       "query_n_measurements": 500,
-      "index_bytes": 2224264,
+      "index_bytes": 4056816,
+      "index_bytes_pickle": 2224264,
       "index_bytes_ocr_text": 1832552,
-      "index_kib_per_page": 2.2232679759467757,
+      "index_kib_per_page": 4.054999360286591,
       "peak_gpu_memory": null,
       "ties_gold_tied_queries": [
         "pe038"
@@ -3738,7 +3836,10 @@
           "free_gib": 14.46
         }
       ],
-      "timing_device": null,
+      "timing_device": "cuda:0",
+      "session_id": null,
+      "notebook_version": "",
+      "cuda_driver_version": null,
       "model_config": "fp16-full",
       "dtype": "fp16",
       "quantization": null,
@@ -3755,6 +3856,7 @@
       "query_n_measurements": 500,
       "index_bytes": 257615360,
       "index_kib_per_page": 257.5,
+      "index_bytes_on_disk": 257617198,
       "paper_index_kib_per_page": 257.5,
       "peak_gpu_memory_indexing_max_allocated_gib": 6.761,
       "peak_gpu_memory_query_max_allocated_gib": 6.361,

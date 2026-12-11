@@ -17,6 +17,14 @@ class RankingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rc.rank_pages({"a": float("nan"), "b": 1.0})
 
+    def test_diagnostic_full_paths_do_not_touch_official_paths(self):
+        official = rc.result_paths("colpali", "full", run_class="official")
+        for run_class in ("dev_quantized", "dev_cpu"):
+            diagnostic = rc.result_paths("colpali", "full", run_class=run_class)
+            self.assertTrue(set(official.values()).isdisjoint(diagnostic.values()))
+            self.assertIn(run_class, diagnostic["rankings"].name)
+        self.assertEqual(official["rankings"].name, "rankings_colpali.json")
+
     def test_incomplete_ranking_rejected(self):
         queries, pages = [{"query_id": "q1"}], [{"page_id": "a"}, {"page_id": "b"}]
         with self.assertRaises(ValueError):

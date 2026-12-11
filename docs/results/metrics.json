@@ -122,76 +122,133 @@
   },
   "provenance_checks": [
     {
+      "check": "bm25: system matches file",
+      "ok": true,
+      "detail": "",
+      "required": true
+    },
+    {
       "check": "bm25: subset == full",
       "ok": true,
-      "detail": "full"
+      "detail": "full",
+      "required": true
+    },
+    {
+      "check": "bm25: subset counts match manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
     },
     {
       "check": "bm25: dataset revision pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
       "check": "bm25: dataset file sha256 pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
-      "check": "bm25: manifest version compatible with this subset",
+      "check": "bm25: manifest version compatible and seed match",
       "ok": true,
-      "detail": "1.0.0 (subset unchanged since then)"
+      "detail": "1.0.0 (subset unchanged since then)",
+      "required": true
     },
     {
-      "check": "bm25: run_class",
+      "check": "bm25: ranking hash matches run metadata",
+      "ok": false,
+      "detail": "hash unavailable for archived runs",
+      "required": false
+    },
+    {
+      "check": "bm25: run_class == official",
       "ok": true,
-      "detail": "official"
+      "detail": "official",
+      "required": true
+    },
+    {
+      "check": "colpali: system matches file",
+      "ok": true,
+      "detail": "",
+      "required": true
     },
     {
       "check": "colpali: subset == full",
       "ok": true,
-      "detail": "full"
+      "detail": "full",
+      "required": true
+    },
+    {
+      "check": "colpali: subset counts match manifest",
+      "ok": true,
+      "detail": "",
+      "required": true
     },
     {
       "check": "colpali: dataset revision pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
       "check": "colpali: dataset file sha256 pinned in manifest",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": true
     },
     {
-      "check": "colpali: manifest version compatible with this subset",
+      "check": "colpali: manifest version compatible and seed match",
       "ok": true,
-      "detail": "1.0.0 (subset unchanged since then)"
+      "detail": "1.0.0 (subset unchanged since then)",
+      "required": true
     },
     {
-      "check": "colpali: run_class",
+      "check": "colpali: ranking hash matches run metadata",
+      "ok": false,
+      "detail": "hash unavailable for archived runs",
+      "required": false
+    },
+    {
+      "check": "colpali: run_class == official",
       "ok": true,
-      "detail": "official"
+      "detail": "official",
+      "required": true
     },
     {
       "check": "bm25 vs colpali: same code commit",
       "ok": true,
-      "detail": "20857542 / 20857542"
+      "detail": "20857542 / 20857542",
+      "required": false
     },
     {
       "check": "bm25 vs colpali: same platform",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": false
     },
     {
       "check": "bm25 vs colpali: same machine type (cpu count, RAM)",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": false
     },
     {
       "check": "bm25: OCR timing measured in this run (not from cache)",
       "ok": true,
-      "detail": ""
+      "detail": "",
+      "required": false
+    },
+    {
+      "check": "bm25 vs colpali: same benchmark session",
+      "ok": false,
+      "detail": "paired run identifier must be present in both metadata files",
+      "required": false
     }
   ],
+  "same_session_timing_verified": false,
   "quality": {
     "bm25": {
       "n_queries": 25,
@@ -838,6 +895,9 @@
       "ram_gib": 31.3,
       "gpus": [],
       "timing_device": "cpu",
+      "session_id": null,
+      "notebook_version": null,
+      "cuda_driver_version": null,
       "ocr_engine": "tesseract 5.3.4",
       "ocr_extraction_failures": [],
       "indexing_seconds_per_page_total": 2.4606471615600043,
@@ -853,9 +913,10 @@
       "query_seconds_mean": 0.0005649175280004784,
       "query_seconds_p95": 0.0007504459999836399,
       "query_n_measurements": 125,
-      "index_bytes": 247472,
+      "index_bytes": 434812,
+      "index_bytes_pickle": 247472,
       "index_bytes_ocr_text": 187340,
-      "index_kib_per_page": 2.41671875,
+      "index_kib_per_page": 4.2462109375,
       "peak_gpu_memory": null,
       "ties_gold_tied_queries": [
         "q008"
@@ -886,7 +947,10 @@
           "free_gib": 14.46
         }
       ],
-      "timing_device": null,
+      "timing_device": "cuda:1",
+      "session_id": null,
+      "notebook_version": "",
+      "cuda_driver_version": null,
       "model_config": "fp16-full",
       "dtype": "fp16",
       "quantization": null,
@@ -903,6 +967,7 @@
       "query_n_measurements": 125,
       "index_bytes": 26368000,
       "index_kib_per_page": 257.5,
+      "index_bytes_on_disk": 26369654,
       "paper_index_kib_per_page": 257.5,
       "peak_gpu_memory_indexing_max_allocated_gib": 6.343,
       "peak_gpu_memory_query_max_allocated_gib": 5.572,

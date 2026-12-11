@@ -217,7 +217,9 @@ def _evaluate_variant(name, units_by_page, page_ids, queries, pages, index_reps,
 
 
 def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_version=None,
-        manifest_path=rc.MANIFEST_PATH, parquet_path=None, ocr_workers=None, variants=("page", "chunk")):
+        manifest_path=rc.MANIFEST_PATH, parquet_path=None, ocr_workers=None, variants=("page", "chunk"),
+        session_id=None):
+    started_utc, git = rc.utc_now(), rc.git_state()   # before any output is written (git dirty = code state)
     hardware.choose_hf_home(needed_gib=1.0)      # dataset file is 274 MB; before any Hugging Face import
     log_paths = rc.result_paths("bm25", subset, out_dir)
     log = rc.setup_logger(log_paths["log"], "bm25").info
@@ -269,10 +271,11 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
         res = _evaluate_variant(name, units[key], page_ids, queries, pages, index_reps, log)
         paths = rc.result_paths(name, subset, out_dir)
         rankings, bm25 = res["rankings"], res["index"].bm25
-        rc.write_json(paths["rankings"], rc.rankings_to_json(rankings))
+        rankings_sha256 = rc.write_json(paths["rankings"], rc.rankings_to_json(rankings))
         meta = rc.run_header(name, subset, manifest, profile,
                              run_class="official" if hardware.is_official_subset(subset) else f"dev_{subset}",
-                             deviations=deviations, notebook_version=notebook_version)
+                             deviations=deviations, notebook_version=notebook_version, session_id=session_id,
+                             started_utc=started_utc, git=git)
         meta.update({
             "ocr": ocr_meta,
             "bm25": {"library": "rank_bm25", "version": _ver("rank_bm25"), "class": "BM25Okapi", "k1": BM25_K1,
@@ -293,7 +296,8 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
                     "ocr_timing_valid": hits == 0,
                     "tokenize_and_build_seconds": rc.summarize(res["build_times"]),
                     "tokenize_and_build_repetitions": len(res["build_times"]),
-                    "per_page_seconds_total": ((ocr_wall + res["build_times"][0]) / n) if hits == 0 else None,
+                    "per_page_seconds_total": ((ocr_wall + rc.summarize(res["build_times"])["mean"]) / n)
+                    if hits == 0 else None,
                     "boundary": "encoded page bytes -> decode (untimed) -> OCR text -> tokens -> BM25 index; OCR is shared "
                                 "by both BM25 variants (model/data loading excluded)",
                 },
@@ -307,7 +311,8 @@ def run(subset="full", out_dir=None, index_reps=3, force_ocr=False, notebook_ver
             "ties": rc.tie_stats(rankings, qrels),
             "gold_ranks": rc.gold_ranks(rankings, qrels),
             "sanity_metrics_not_official": rc.quick_metrics(rankings, qrels),
-            "outputs": {"rankings": rc.rel_path(paths["rankings"]), "log": rc.rel_path(log_paths["log"])},
+            "outputs": {"rankings": rc.rel_path(paths["rankings"]), "log": rc.rel_path(log_paths["log"]),
+                        "rankings_sha256": rankings_sha256},
         })
         rc.write_json(paths["metadata"], meta)
         log(f"{name}: sanity only (official metric = RE-06): {meta['sanity_metrics_not_official']}")

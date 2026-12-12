@@ -43,7 +43,7 @@ The vectors below are a toy example of ours in two dimensions, not model output.
 \end{tabular}
 \end{center}
 
-A is ranked first because it has a strong match for \emph{each} query vector. If each side is first averaged into a single vector, the query becomes $(0.5,0.5)$, A becomes $(0.5,0.5)$ and B becomes $(0.7,0.7)$. The dot products are $0.5$ for A and $0.7$ for B, so B is wrongly ranked first: averaging blends A's two separate matches into one weak vector. This is the intuition behind the paper's ablation, where BiPali (the same backbone with a single pooled vector) reaches 58.8 average nDCG@5 on ViDoRe, against 81.3 for ColPali (paper Table~2).
+A is ranked first because it has a strong match for \emph{each} query vector. If each side is first averaged into a single vector, the query becomes $(0.5,0.5)$, A becomes $(0.5,0.5)$ and B becomes $(0.7,0.7)$. Their raw dot products are $0.5$ for A and $0.7$ for B, but after normalisation for cosine similarity the pooled page vectors point in the same direction and tie. This toy shows how pooling loses A's distinct matches; it does not reproduce the paper's separately trained BiPali model, which reaches 58.8 average nDCG@5 on ViDoRe against 81.3 for ColPali (paper Table~2).
 
 \subsection{Training by the authors}
 Our team does not train ColPali; the experiments in this report use a released checkpoint for inference only. We describe the authors' training because it explains what the scores in \cref{eq:maxsim} mean.

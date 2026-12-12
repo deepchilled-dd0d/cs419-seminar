@@ -1,0 +1,230 @@
+% WR-06: results and discussion. Owner: Thinh. Reviewer: Ky. Last updated 12/12/2026 (Asia/Ho_Chi_Minh).
+% Every team number comes from docs/results/metrics_all_tasks.json, metrics_paper_<task>.json, metrics.json
+% and the run metadata; see docs/results/comparison.md (v3.1) for the same numbers with file pointers.
+% Needs \usepackage{booktabs} in main.tex.
+\section{Results and Discussion}
+\label{sec:results}
+
+This section keeps three kinds of statement apart. \textbf{Team measurements} come from our saved rankings and run metadata under the conditions of Section~\ref{sec:setup}. \textbf{Paper findings} are quoted with their source and their own evaluation conditions. \textbf{Interpretation} is labelled as such and is kept to Section~\ref{sec:results_discussion}. All quality numbers are on a 0--100 scale (nDCG@5 $\times$ 100), as in the paper, unless stated otherwise.
+
+\subsection{Retrieval quality (team measurement)}
+\label{sec:results_quality}
+
+Table~\ref{tab:results_ndcg} gives nDCG@5 for the three systems on the four tasks. Each task has 100 queries ranked over its own pool of 965--977 pages.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{nDCG@5 $\times$ 100 with 95\% bootstrap intervals. Per task: 100 queries, about 970 candidate pages. Macro average: each task weighted equally; its interval resamples queries within each task. Best mean per row in bold.}
+\label{tab:results_ndcg}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Task & BM25, whole page & BM25, chunks & ColPali v1.3 \\
+\midrule
+Energy & 84.6 [78.2, 90.6] & 85.3 [78.8, 91.2] & \textbf{94.6} [90.2, 98.3] \\
+Government reports & 85.7 [79.6, 91.3] & 84.2 [77.9, 90.0] & \textbf{96.1} [93.4, 98.4] \\
+Healthcare industry & 87.8 [82.4, 92.7] & 88.5 [83.4, 93.1] & \textbf{97.9} [95.9, 99.6] \\
+Artificial intelligence & 96.1 [93.5, 98.4] & 92.8 [88.5, 96.5] & \textbf{96.6} [92.9, 99.6] \\
+\midrule
+Macro average & 88.5 [86.0, 91.1] & 87.7 [84.9, 90.3] & \textbf{96.3} [94.7, 97.8] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Secondary measures from the same rankings: Recall@5 / Recall@1 / MRR, as fractions of the 100 queries per task.}
+\label{tab:results_secondary}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Task & BM25, whole page & BM25, chunks & ColPali v1.3 \\
+\midrule
+Energy & 0.90 / 0.78 / 0.834 & 0.90 / 0.80 / 0.844 & 0.96 / 0.93 / 0.945 \\
+Government reports & 0.92 / 0.78 / 0.841 & 0.91 / 0.75 / 0.826 & 1.00 / 0.91 / 0.948 \\
+Healthcare industry & 0.95 / 0.79 / 0.855 & 0.96 / 0.79 / 0.862 & 1.00 / 0.95 / 0.972 \\
+Artificial intelligence & 1.00 / 0.91 / 0.948 & 0.97 / 0.87 / 0.918 & 0.97 / 0.96 / 0.969 \\
+\midrule
+Macro average (R@5 / R@1) & 0.943 / 0.815 & 0.935 / 0.803 & 0.983 / 0.938 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Paired differences.}
+Table~\ref{tab:results_delta} compares the systems query by query on the same pages.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Paired differences in nDCG@5 $\times$ 100 with 95\% paired bootstrap intervals, and the number of queries on which the first system scores higher / lower / equal. Intervals that exclude zero are in bold.}
+\label{tab:results_delta}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Task & ColPali $-$ BM25 page & ColPali $-$ BM25 chunks & BM25 chunks $-$ BM25 page \\
+\midrule
+Energy & \textbf{+10.0} [+4.3, +16.1] & \textbf{+9.4} [+3.7, +15.4] & +0.7 [$-$2.7, +4.2] \\
+Government reports & \textbf{+10.4} [+5.0, +16.3] & \textbf{+11.9} [+6.3, +18.0] & $-$1.5 [$-$4.8, +1.7] \\
+Healthcare industry & \textbf{+10.1} [+5.0, +15.6] & \textbf{+9.4} [+4.5, +14.7] & +0.7 [$-$2.8, +4.3] \\
+Artificial intelligence & +0.5 [$-$3.5, +4.2] & +3.8 [$-$0.8, +8.4] & \textbf{$-$3.3} [$-$6.6, $-$0.6] \\
+\midrule
+Macro average & \textbf{+7.8} [+5.2, +10.4] & \textbf{+8.6} [+6.0, +11.4] & $-$0.8 [$-$2.5, +0.8] \\
+Queries higher / lower / equal & 65 / 14 / 321 & 71 / 13 / 316 & 26 / 34 / 340 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The measurements show the following.
+\begin{itemize}
+  \item \textbf{ColPali has the highest mean on every task.} Its macro nDCG@5 is 96.3, against 88.5 for whole-page BM25 and 87.7 for chunked BM25. The macro gaps of +7.8 and +8.6 have intervals well above zero.
+  \item \textbf{The gap is about 10 points on three tasks and near zero on AI.} On Energy, Government reports and Healthcare, ColPali leads both BM25 variants by 9--12 points, and every interval excludes zero. On Artificial intelligence, whole-page BM25 reaches 96.1 against ColPali's 96.6, and both intervals for the difference contain zero.
+  \item \textbf{Most queries are tied.} On 321 of 400 queries the two systems give the same nDCG@5, usually because both place the gold page first. The macro gap comes from the remaining 79 queries, of which ColPali wins 65.
+  \item \textbf{Chunking did not help.} Max-over-chunks scoring is not better than whole-page BM25 overall ($-$0.8, interval [$-$2.5, +0.8]). It is worse on AI ($-$3.3, interval excluding zero), and on the other tasks the difference stays within $\pm$1.5 points.
+  \item \textbf{ColPali places the gold page first more often.} Its macro Recall@1 is 0.938, against 0.815 and 0.803 for the two BM25 variants. Its Recall@5 is 1.00 on Government reports and Healthcare: every gold page is in the top five.
+\end{itemize}
+
+\subsection{Comparison with the published results}
+\label{sec:results_paper}
+
+\paragraph{Paper findings.}
+Table~2 of the paper reports nDCG@5 on every ViDoRe task. Its text baseline is Unstructured with OCR, chunking and BM25, with page scores taken as the maximum over chunks; its ColPali is the model trained in the paper. Over all ViDoRe tasks, the averages are 65.5 for this baseline and 81.3 for ColPali (Faysse et al., 2025, Table~2). Table~\ref{tab:results_paper} lists the four tasks we ran.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Published nDCG@5 $\times$ 100 (Faysse et al., 2025, Table~2, row ``Unstructured + OCR / BM25'' and row ``ColPali'') next to the team's measurements on the same splits, queries and labels. Gaps are ColPali minus the text baseline; the team gap uses the chunked baseline, which the protocol designates for comparisons with the paper.}
+\label{tab:results_paper}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Text baseline} & \multicolumn{2}{c}{ColPali} & \multicolumn{2}{c}{Gap} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Task & Paper & Team (page / chunks) & Paper & Team (v1.3) & Paper & Team \\
+\midrule
+Energy & 85.9 & 84.6 / 85.3 & 91.0 & 94.6 & +5.1 & +9.4 \\
+Government reports & 83.9 & 85.7 / 84.2 & 92.7 & 96.1 & +8.8 & +11.9 \\
+Healthcare industry & 87.2 & 87.8 / 88.5 & 94.4 & 97.9 & +7.2 & +9.4 \\
+Artificial intelligence & 92.8 & 96.1 / 92.8 & 96.2 & 96.6 & +3.4 & +3.8 \\
+\midrule
+Average of these four & 87.5 & 88.5 / 87.7 & 93.6 & 96.3 & +6.1 & +8.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What is shared and what differs.}
+The splits, queries, gold pages, cut-off and metric are the same as in the paper. Four conditions differ.
+\begin{itemize}
+  \item \textbf{Text pipeline.} The paper used Unstructured with layout detection; we used Tesseract with whole pages or blank-line chunks.
+  \item \textbf{Checkpoint.} The paper evaluated its own ColPali model; we used the later public release \texttt{colpali-v1.3-hf}.
+  \item \textbf{Hardware and precision.} The paper used an NVIDIA L4 with bfloat16; we used a Tesla T4 with float16.
+  \item \textbf{Pool.} Our pools contain 965--977 distinct pages, because some of the 1,000 rows repeat a page. We do not know how the paper counted the repeated rows.
+\end{itemize}
+
+\paragraph{Team measurements against the paper.}
+Our text baselines score within $-$1.3 to +3.3 points of the paper's on every task. Our ColPali scores 0.4 to 3.6 points above the paper's ColPali on every task. The ranking of the systems is the same: ColPali is ahead on all four tasks in both studies, and AI has the smallest gap in both.
+
+\subsection{Where each system wins (team measurement, descriptive)}
+\label{sec:results_breakdown}
+
+To see which pages drive the gap, the 400 queries were split into quartiles by the number of OCR tokens on their gold page, pooling all tasks (Table~\ref{tab:results_density}).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{nDCG@5 (0--1 scale) by the amount of OCR text on the gold page. 100 queries per quartile, all four tasks pooled. Whole-page BM25 is compared with ColPali. The last column counts the queries on which one system scores higher. Descriptive only: no test is applied and the quartiles mix tasks.}
+\label{tab:results_density}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+OCR tokens on the gold page & BM25 & ColPali & $\Delta$ & BM25 / ColPali higher \\
+\midrule
+0--245 (least text) & 0.768 & 0.938 & +0.170 & 3 / 27 \\
+246--364 & 0.914 & 0.976 & +0.062 & 1 / 15 \\
+364--478 & 0.930 & 0.988 & +0.057 & 1 / 12 \\
+478--938 (most text) & 0.930 & 0.952 & +0.021 & 9 / 11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+ColPali's advantage is largest on the pages with the least text, at 17 points. It falls to about 2 points on the densest pages, where BM25 wins 9 of the 20 queries on which the systems differ.
+
+\paragraph{Retrieval examples.}
+Table~\ref{tab:results_examples} lists single queries from the saved rankings. The ranks are measurements; the reasons in the last column come from reading the OCR text and are the team's reading, not a tested cause.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Gold-page rank for selected queries (BM25 whole page / BM25 chunks / ColPali), out of about 970 pages.}
+\label{tab:results_examples}
+\begin{tabular}{@{}p{0.38\textwidth}cp{0.36\textwidth}@{}}
+\toprule
+Query & Ranks & What the OCR text shows \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{ColPali ahead}} \\
+\texttt{gov010} ``What kind of countries face challenges in public financial management according to the image?'' & 960 / 960 / 1 & The gold page yields 0 OCR tokens, so BM25 scores it 0. \\
+\texttt{pe020} ``Which hour of the day had the highest overall electricity generation in 2019?'' & 604 / 541 / 1 & The answer is the peak of a chart, not a word on the page. \\
+\texttt{hc099} ``What are the final outcomes of the emergency department discharge process?'' & 411 / 313 / 1 & A flowchart with 115 OCR tokens. \\
+\texttt{pe050} ``Which country is Leszek Twardy's organization located in?'' & 101 / 92 / 1 & A name and address list; only \texttt{twardy} matches a query term. \\
+\texttt{pe038} ``What are the major greenhouse gases mentioned in the table?'' & 894 / 894 / 52 & A sideways table; the OCR text is garbled. Neither system finds it. \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{BM25 ahead}} \\
+\texttt{ai058} ``What are the main approaches for representing mental objects in Artificial Intelligence?'' & 1 / 1 / 8 & Dense running text (609 tokens) sharing many query words. \\
+\texttt{pe024} ``What is one of the reasons mentioned for the United States to be concerned about the security of its energy supply according to the passage?'' & 1 / 1 / 15 & Dense running text (604 tokens). \\
+\texttt{ai071} ``What are the possible outcomes of an innovative use of COTS (Commercial Off-The-Shelf) technology in training/education as shown in the image?'' & 1 / 1 / 6 & Running text (191 tokens) that contains rare query terms such as \texttt{cots}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Queries that refer to unseen context are a further case. In Government reports, the six queries flagged \texttt{context\_cue} average 0.544 nDCG@5 for BM25 and 0.917 for ColPali. The team's failure analysis of the pilot subset (RE-07) examines \texttt{q008} and \texttt{q012} (here \texttt{pe038} and \texttt{pe050}) on the original page images.
+
+\subsection{Efficiency (team measurement)}
+\label{sec:results_efficiency}
+
+Table~\ref{tab:results_efficiency} gives the measured costs. BM25 and ColPali ran in separate notebook sessions on the same machine type (Section~\ref{sec:setup_timing}). BM25 times are CPU times and ColPali times are GPU times, so the table compares two deployments, not two algorithms on identical hardware.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Measured costs per task. OCR: wall time per page with 4 parallel workers. Query: mean over 500 measurements, batch size 1, from query string to the complete ranking. Peak GPU memory is \texttt{max\_memory\_allocated}.}
+\label{tab:results_efficiency}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{BM25 (CPU)} & \multicolumn{3}{c}{ColPali (T4, float16)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+ & OCR & Query & Indexing & Query & Peak memory \\
+Task & per page & page / chunks & per page & encode + MaxSim & index / query \\
+\midrule
+Energy & 0.84 s & 4.2 / 8.4 ms & 0.308 s & 33.9 ms (28.6 + 5.3) & 6.76 / 6.36 GiB \\
+Government & 1.00 s & 4.0 / 9.1 ms & 0.390 s & 37.0 ms (31.1 + 6.0) & 6.77 / 6.32 GiB \\
+Healthcare & 0.96 s & 3.9 / 8.7 ms & 0.327 s & 35.0 ms (29.8 + 5.2) & 6.76 / 6.33 GiB \\
+AI & 0.91 s & 3.8 / 8.1 ms & 0.388 s & 36.8 ms (30.9 + 5.8) & 6.76 / 6.34 GiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Indexing.} ColPali needed 0.31--0.39 s per page, which is 2.3--2.9 times faster than parallel OCR (0.84--1.00 s per page). A single Tesseract call took 3.4--4.0 s per page under this parallel load. Building the BM25 index from the OCR text took about 0.2 s for a whole pool. Model loading (about 73 s) is excluded.
+  \item \textbf{Queries.} A ColPali query took 34--37 ms, about 4--10 times longer than BM25. Most of it is query encoding (29--31 ms); MaxSim over about 970 pages and sorting took 5--6 ms.
+  \item \textbf{Storage.} ColPali stores 1,030 $\times$ 128 float16 values per page, which is 257.5 KiB per page on every task. BM25 needs 3.8--4.5 KiB per page for whole pages and 4.1--4.9 KiB for chunks, counting the serialized index plus the OCR text. ColPali's index is therefore about 53--69 times larger.
+  \item \textbf{Paper reference.} The paper reports 0.39 s per page for ColPali indexing on an L4, about 30 ms per query encoding, about 1 ms of late interaction per 1,000 pages, and 257.5 KB per page (Faysse et al., 2025, \S5.2, Table~4 and Table~5). Our indexing and encoding times are of the same order on a different GPU. Our scoring time includes Python sorting of the ranking, so it is not comparable with the paper's 1 ms.
+\end{itemize}
+
+\subsection{Pilot run on a 100-page pool (team measurement)}
+\label{sec:results_pilot}
+
+Before the paper-sized runs, the team evaluated the frozen pilot subset: 25 Energy queries over 100 pages, with whole-page BM25 only. BM25 reached nDCG@5 0.920 (95\% interval [0.800, 1.000]) and ColPali 0.977 ([0.932, 1.000]). ColPali's Recall@5 was 1.00 (Wilson interval [0.87, 1.00]): it placed 24 gold pages first and one fourth. The difference of +0.057 had the interval [0.000, +0.155] and came from two queries, \texttt{q008} and \texttt{q012}. These are the same pages as \texttt{pe038} and \texttt{pe050} above.
+
+With only 100 candidates, both systems were close to the maximum score and the comparison rested on two queries. This is why the protocol was amended to rank all pages of each task. In the larger pools the same two pages fall much lower for BM25: \texttt{q008}/\texttt{pe038} moves from rank 91 to 894, and \texttt{q012}/\texttt{pe050} from 34 to 101. The pilot result should not be read as an estimate for the full task.
+
+\subsection{Discussion (interpretation)}
+\label{sec:results_discussion}
+
+The statements below interpret the measurements above. They are the team's reading, not additional measurements.
+
+\begin{enumerate}
+  \item \textbf{The experiment supports the paper's main retrieval claim on these four tasks.} ColPali beats an OCR + BM25 pipeline by 7.8--8.6 points on the macro average, in the same direction as the paper's +6.1 on the same tasks. This covers English synthetic practical tasks only. It says nothing about the academic tasks, the French task, or real user queries.
+  \item \textbf{The gap does not come from a weak baseline.} Our text baselines are as strong as the paper's (macro 88.5 and 87.7 against 87.5). The higher ColPali scores than in the paper are most likely due to the later v1.3 checkpoint, but we did not test this.
+  \item \textbf{The advantage depends on how much of the page is text.} ColPali gains most where OCR yields little usable text: image-only pages, charts, diagrams, rotated tables and lists. On dense running text that shares words with the query, BM25 is competitive and sometimes better. AI, the task where BM25 is strongest in both the paper and our runs, fits this pattern. The density analysis is descriptive and pools tasks, so it suggests the pattern rather than proving it.
+  \item \textbf{Simple chunking is not the paper's chunking.} Our max-over-chunks variant did not improve on whole pages and was worse on AI. The paper's chunks come from a layout-aware pipeline, so this result does not contradict the paper. It shows that naive paragraph chunks of OCR text do not reproduce the benefit.
+  \item \textbf{ColPali buys quality with memory and query time.} On our machine it indexed pages faster than OCR, but each query took several times longer than BM25. It also needs a GPU with about 7 GiB free, and its index is 53--69 times larger. Whether this trade-off is worth it depends on the share of visually rich pages in a collection. The token pooling studied in the paper is one way to reduce the storage cost (Section~\ref{sec:limitations}).
+\end{enumerate}

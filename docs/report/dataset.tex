@@ -1,0 +1,74 @@
+% WR-05 (part 1 of 2): dataset. Owner: Thinh. Reviewer: Ky. Last updated 12/12/2026 (Asia/Ho_Chi_Minh).
+% Sources: docs/summary/evaluation_protocol.tex (v1.2.0), docs/results/evaluation_manifest.json (v1.1.0),
+% docs/results/manifests/<task>_manifest.json (v1.2.0).
+% Needs \usepackage{booktabs} in main.tex.
+\section{Dataset}
+\label{sec:dataset}
+
+This section describes the data the team evaluated on. Statements about how the benchmark was built come from the paper and are cited. Counts and identifiers were measured by the team from the pinned files.
+
+\subsection{Source: ViDoRe practical tasks}
+\label{sec:dataset_source}
+
+\paragraph{Published construction.}
+ViDoRe combines \emph{academic} tasks, built from existing visual question answering datasets, with \emph{practical} tasks built for the benchmark. Each practical task covers one topic and contains about 1,000 PDF pages and 100 queries. The authors collected publicly available PDFs per topic, generated queries from single pages with Claude-3 Sonnet, and had annotators filter the generated queries. Each query is therefore tied to the page it was generated from, and that page is its relevance label. Systems are compared on nDCG@5 (Faysse et al., 2025, \S3.1, Table~1 and Appendix~A.2).
+
+\paragraph{Tasks used by the team.}
+We use the four English synthetic practical tasks: Energy, Government reports, Healthcare industry and Artificial intelligence. Each is a Hugging Face Hub dataset named
+\texttt{vidore/syntheticDocQA\_<topic>\_test}. Two task groups were left out. The French \texttt{shiftproject} task would change both the OCR language and the question being asked. The academic tasks do not have a shared 1,000-page candidate pool. The page images come from born-digital PDFs, so a failure of the OCR baseline is not simply a scanning artefact.
+
+\subsection{Pinned files and measured structure}
+\label{sec:dataset_structure}
+
+Each split is one Parquet file on the Hugging Face Hub. The team pinned every file to a repository revision and checked its SHA-256 before use (Table~\ref{tab:dataset_tasks}). The loader also checks the SHA-256 of every page image against the value stored in the manifest. The page images themselves are not committed to the repository. All four splits are released under the MIT licence.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{The four ViDoRe splits as pinned and measured by the team. Revision and file hash are truncated; the full values are in the manifests. $^{a}$~Energy's two flags (\texttt{pe038}, \texttt{pe039}) were set by hand as \texttt{context\_dependent}; the others come from a regular expression.}
+\label{tab:dataset_tasks}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Energy & Government & Healthcare & AI \\
+\midrule
+Revision (commit) & \texttt{a2f2f358} & \texttt{91cf6657} & \texttt{d973f3da} & \texttt{5694fec6} \\
+File SHA-256 & \texttt{2b690d4b} & \texttt{2e17b2fb} & \texttt{1a584edd} & \texttt{af23787f} \\
+Parquet rows & 1,000 & 1,000 & 1,000 & 1,000 \\
+Queries & 100 & 100 & 100 & 100 \\
+Unique pages = candidate pool & 977 & 972 & 965 & 968 \\
+Distinct gold pages & 77 & 72 & 65 & 68 \\
+Pages gold for $>1$ query & 20 & 23 & 28 & 29 \\
+Source PDFs & 87 & 93 & 85 & 79 \\
+Pages with repeated image bytes & 4 & 0 & 3 & 0 \\
+Queries flagged \texttt{context\_cue} & 2$^{a}$ & 6 & 3 & 10 \\
+Query IDs & \texttt{pe001}--\texttt{pe100} & \texttt{gov001}--\texttt{gov100} & \texttt{hc001}--\texttt{hc100} & \texttt{ai001}--\texttt{ai100} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three properties of the files shaped the design.
+
+\begin{enumerate}
+  \item \textbf{The page is the retrieval unit, not the row.} A page with several queries appears as several rows, so 1,000 rows hold only 965--977 distinct pages (identified by \texttt{image\_filename}). A page ID has the form \texttt{<source-pdf-uuid>\_p<page>}, for example \texttt{1da66e0e-0228-4095-b05a-ab0acc86ca16\_p0005}. The paper states 1,000 pages per task; we do not know whether it counted repeated rows as separate candidates.
+  \item \textbf{Only page images are provided.} The files contain no text layer. A text retriever therefore has to run OCR first, and OCR quality becomes part of what the baseline measures.
+  \item \textbf{A few pages are byte-identical.} Seven pages (four in Energy, three in Healthcare) have the same image bytes as another page. They are kept in the pool. Both systems give such pages identical scores, and the fixed tie rule (Section~\ref{sec:setup_metrics}) orders them.
+\end{enumerate}
+
+\subsection{Evaluation sets}
+\label{sec:dataset_subsets}
+
+\paragraph{Main setting: the paper's pool.}
+For each task, all 100 queries are ranked over all unique pages of that split, matching the paper's setting of about 1,000 candidates per task. Each task keeps its own pool; queries never search another task's pages. This gives 400 queries in total. The subsets are named \texttt{paper\_<task>} in the manifests.
+
+\paragraph{Relevance labels.}
+Labels are binary with one gold page per query: the page the query was generated from has gain~1, and every other page in the pool has gain~0. This follows the benchmark's construction. A page that also answers the query but is not the source page counts as a miss, so the scores are conservative. This matters for pages with near-identical content, such as tables of similar projects.
+
+\paragraph{Query wording.}
+The queries are generated questions, for example ``Which hour of the day had the highest overall electricity generation in 2019?'' (\texttt{pe020}). Some refer to context the reader cannot see, such as ``according to the image'' or ``in the table''. The \texttt{context\_cue} flag in Table~\ref{tab:dataset_tasks} marks these queries with a regular expression. The flag is used only in error analysis and removes nothing.
+
+\paragraph{Pilot subset (superseded).}
+The team first froze a smaller Energy subset: 25 queries and a 100-page pool (25 gold pages and 75 distractors), drawn with seed 419 (manifest version 1.0.0). Distractors were pages without a query whose image bytes occur only once. On this pool both systems scored close to the maximum; Section~\ref{sec:results_pilot} reports those numbers. Protocol amendments 1.1.0 and 1.2.0 then added the paper-sized pools above. Nothing in the pilot was changed, and it is reported separately.
+
+\paragraph{Pool size and chance level.}
+A random ranking places the gold page in the top five with probability $5/|D|$. That is 5\% for the 100-page pilot and about 0.5\% for a pool of about 970 pages. The expected nDCG@5 of a random ranking is $\frac{1}{|D|}\sum_{r=1}^{5} 1/\log_2(r+1)$, which is 0.0295 for 100 pages and about 0.003 for the paper's pools.

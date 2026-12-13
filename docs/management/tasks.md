@@ -1,7 +1,7 @@
 # Task division: ColPali seminar
 
-**Version:** 1.3.1\
-**Last edited:** 11/12/2026\
+**Version:** 1.3.2\
+**Last edited:** 12/12/2026\
 **Project overview:** [overview.md](overview.md)  
 **Task-plan reference:** [ref.md](ref.md)  
 
@@ -49,8 +49,8 @@ Expected window: 10/12/2026–17/12/2026. Use LaTeX section sources under `docs/
 | WR-02 | **Not started** — introduction source absent. | Write the introduction: motivation, problem, guiding question, paper contributions, and seminar scope. | Lạc | `docs/report/introduction.tex` | 11/12/2026 | Draw on RE-01; Nhi reviews. |
 | WR-03 | **Not started** — background source absent. | Write the background and related work: text extraction, BM25, dense retrieval, and visual retrieval. | Kỳ | `docs/report/background.tex` | 11/12/2026 | Draw on RE-02; Duyên checks accuracy and Nhi reviews clarity. |
 | WR-04 | **Not started** — report method source absent. | Write ColPali's method, pipeline, and scoring example. Separate the authors' training procedure from our inference experiment. | Duyên | `docs/report/method.tex` | 12/12/2026 | Draw on RE-01/RE-03; Lạc reviews. |
-| WR-05 | **Not started** — dataset and setup sources absent. | Write the dataset and experimental setup: subset, candidates, labels, model, baseline, hardware, metrics, and reproducible procedure. | Thịnh | `docs/report/dataset.tex`; `docs/report/experimental_setup.tex` | 12/12/2026 | Draw on RE-04–RE-06/RE-08; Kỳ verifies Kaggle details. |
-| WR-06 | **Not started** — report results source absent. | Write results and discussion with comparable tables, explicit measurement conditions, and retrieval examples. | Thịnh | `docs/report/results.tex` | 13/12/2026 | Draw on RE-06/RE-07 and WR-05; Kỳ reviews. Separate paper findings, team measurements, and interpretation. |
+| WR-05 | **In progress** — drafts of [dataset](../report/dataset.tex) and [experimental setup](../report/experimental_setup.tex) cover the four-task paper-pool runs; awaiting Kỳ's check of the Kaggle details. | Write the dataset and experimental setup: subset, candidates, labels, model, baseline, hardware, metrics, and reproducible procedure. | Thịnh | `docs/report/dataset.tex`; `docs/report/experimental_setup.tex` | 12/12/2026 | Draw on RE-04–RE-06/RE-08; Kỳ verifies Kaggle details. |
+| WR-06 | **In progress** — [results draft](../report/results.tex) reports the four-task runs, paper comparison, examples and efficiency; awaiting Kỳ's review. | Write results and discussion with comparable tables, explicit measurement conditions, and retrieval examples. | Thịnh | `docs/report/results.tex` | 13/12/2026 | Draw on RE-06/RE-07 and WR-05; Kỳ reviews. Separate paper findings, team measurements, and interpretation. |
 | WR-07 | **In progress** — [draft](../report/limitations.tex) predates saved team results and needs integration. | Write limitations, failure analysis, and proposed improvements. | Nhi | `docs/report/limitations.tex` | 13/12/2026 | Draw on RE-07 and WR-04–WR-06 drafts; Duyên reviews. State what the small experiment can establish. |
 | WR-08 | **In progress** — [draft](../report/conclusion.tex) still describes the completed experiment as planned. | Write the conclusion, answering the guiding question using the evidence presented. | Nhi | `docs/report/conclusion.tex` | 16/12/2026 | Depends on WR-02–WR-07 drafts. Distinguish tested findings from proposed improvements. |
 | WR-09 | **Not started** — [report main](../report/main.tex) is empty; references and build instructions absent. | Compile and format references, integrate all sections, and compile the report. Resolve citations, asset paths, terminology, and unsupported claims. | Lạc | `docs/report/main.tex`; `docs/report/references.bib`; build instructions in `docs/report/README.md` | 17/12/2026 | Depends on WR-01–WR-08; Nhi checks the compiled report. Compile PDFs locally; commit sources and instructions. |

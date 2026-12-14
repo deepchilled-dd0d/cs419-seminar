@@ -98,11 +98,11 @@ These quartiles mix tasks, and no test is applied. The table is a description, n
 
 | Pattern | Examples (gold rank BM25 → ColPali) |
 | --- | --- |
-| Picture-only page, so OCR finds no text | gov010 "… according to the image": 0 OCR tokens, BM25 score 0 (960th) → ColPali 1st |
+| Visible heading missed by OCR | gov010 "… according to the image": the heading gives the answer, but OCR yields 0 tokens. BM25 score 0 (960th) → ColPali 1st. [Page inspection](error_analysis.md#gov010--a-visible-heading-absent-from-ocr) |
 | Diagram or flowchart | hc099 / hc100, emergency-department discharge flowchart (115 tokens): 411 / 353 → 1 / 2 |
 | Chart whose answer is visual | pe020 "which hour had the highest generation": 604 → 1 |
 | Broken OCR (rotated page) | pe038: 894 (score 0) → 52 |
-| Little term overlap on list pages | gov060 / gov061, an abbreviation list (100 tokens): 9 / 69 → 2 / 1; pe050 (= q012), a name and address list: 101 → 1. Its OCR contains "Twardy, L." and "Poland", but only `twardy` matches a query term; whether the layout (names separated from addresses) is the cause would need the original page |
+| Little term overlap on list pages | gov060 / gov061, an abbreviation list (100 tokens): 9 / 69 → 2 / 1. For pe050 (= q012), the directory page is 101st → 1st. The original aligns the surname with the Warsaw address, while OCR reads those fields in separate blocks and only `twardy` matches a query token. [Page inspection](error_analysis.md#pe050--the-surname-is-the-only-exact-query-token) |
 | Query refers to unseen context | Government reports: the 6 queries flagged `context_cue` ("the image", "this text", …) average BM25 0.544 vs ColPali 0.917 |
 
 **ColPali's losses are mostly on dense running text, where the query shares many words with the page.**
@@ -124,7 +124,7 @@ These quartiles mix tasks, and no test is applied. The table is a description, n
 | Healthcare industry | 0.96 s | 3.9 / 8.7 ms | 0.327 s | 35.0 ms (29.8 + 5.2) | 6.76 / 6.33 GiB |
 | Artificial intelligence | 0.91 s | 3.8 / 8.1 ms | 0.388 s | 36.8 ms (30.9 + 5.8) | 6.76 / 6.34 GiB |
 
-- **Stored index size.** ColPali uses 257.5 KiB per page on disk everywhere (1030 × 128 × fp16 plus a small file header). BM25 is counted as the serialized `BM25Okapi` object **plus** the UTF-8 OCR text it needs: 3.8–4.5 KiB per page for whole pages and 4.1–4.9 KiB per page for chunks. This differs from the paper's sparse-embedding size (section 7).
+- **Stored index size.** ColPali uses 257.5 KiB per page on disk everywhere (1030 × 128 × fp16 plus a small file header). BM25 is counted as the serialized `BM25Okapi` object **plus** the UTF-8 OCR text it needs: 3.76–4.45 KiB per page for whole pages and 4.05–4.87 KiB per page for chunks. This differs from the paper's sparse-embedding size (section 7).
 - **OCR latency.** A single Tesseract call took 3.4–4.0 s per page under parallel load. Tokenize and build of the whole corpus took about 0.2 s.
 - **ColPali indexing varied between tasks** (0.31–0.39 s/page), but was stable within a task: the standard deviation across repetitions was at most 5.8 s for a whole pass of ~970 pages. Whether the cause is page size or Kaggle machine load was not checked.
 - **Separate sessions, one machine type.** BM25 and ColPali ran in separate notebooks (separate sessions) on the same machine type, and these runs carry no shared `session_id`. Treat the timings as per-run observations. The protocol's same-session comparison needs a paired rerun (`RUN_PAIRED = True` in `colpali_evaluation.ipynb`, which runs BM25 with fresh OCR and then ColPali under one `session_id`). The BM25 numbers are CPU time; the ColPali numbers are GPU time.

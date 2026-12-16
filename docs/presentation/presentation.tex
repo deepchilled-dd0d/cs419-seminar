@@ -1,0 +1,110 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\title{Visual Document Retrieval with ColPali}
+\subtitle{A four-task comparison with OCR + BM25}
+\author{Group Buffer Overflow}
+\institute{CS419 Seminar}
+\date{December 2026}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Why retrieve whole document pages?}
+\begin{itemize}
+\item Relevant evidence may live in a chart, table, diagram, or page layout.
+\item Text retrieval needs an ingestion pipeline: extraction or OCR, layout handling, and chunking.
+\item Information lost during ingestion cannot be recovered by the ranking model.
+\end{itemize}
+\vfill\small Faysse et al., “ColPali: Efficient Document Retrieval with Vision Language Models,” ICLR 2025, Sections 1--3.
+\end{frame}
+\begin{frame}{Research question and scope}
+\begin{block}{Question}On the same pages, queries, and labels, how does direct retrieval from page images compare with OCR + BM25?\end{block}
+\begin{itemize}
+\item Four English ViDoRe practical tasks: Energy, Government reports, Healthcare, Artificial intelligence.
+\item 100 queries per task; each ranks 965--977 unique pages (400 queries total).
+\item Team measurements use ColPali v1.3; they are not a reproduction of the paper's full benchmark.
+\end{itemize}
+\end{frame}
+\begin{frame}{Two ways to represent a page}
+\begin{columns}[T]
+\column{.48\textwidth}\textbf{OCR + BM25}\begin{enumerate}\item OCR page image\item Index text, optionally in chunks\item Match query words\end{enumerate}
+\column{.48\textwidth}\textbf{ColPali}\begin{enumerate}\item Encode page image directly\item Keep patch-level vectors\item Match query vectors to page vectors\end{enumerate}
+\end{columns}
+\vfill\small Our baseline uses Tesseract 5.3.4 and BM25; chunked variant takes the maximum chunk score per page.
+\end{frame}
+\begin{frame}{ColPali: encode once, compare at query time}
+\begin{center}\includegraphics[width=.86\linewidth,height=.66\textheight,keepaspectratio]{../assets/colpali_pipeline.png}\end{center}
+\small Page image and query are encoded separately. ColPali stores 1,030 vectors of 128 dimensions per page; late interaction matches each query vector to its best page vector.\par\vfill\scriptsize Architecture adapted from Faysse et al. (2025), Sections 4.1--4.2; project asset: \texttt{docs/assets/colpali\_pipeline.svg}.
+\end{frame}
+\begin{frame}{Late interaction preserves multiple matches}
+\[
+s(q,d)=\sum_i\max_j\mathbf q_i^\mathsf T\mathbf d_j
+\]
+\begin{itemize}
+\item Each query vector selects its strongest matching page vector.
+\item Summing these matches rewards pages that cover several parts of a query.
+\item The page vectors are computed offline; query encoding and scoring happen online.
+\end{itemize}
+\small The formula describes the model; the team's ranks below use the released checkpoint.
+\end{frame}
+\begin{frame}{Evaluation design}
+\begin{itemize}
+\item Same pinned page pools, queries, single gold page, and ranking metric across systems.
+\item Systems: whole-page BM25, paragraph-chunk BM25, ColPali v1.3.
+\item Primary metric: nDCG@5; intervals use 10,000 query bootstrap resamples.
+\item Machine: Kaggle, Tesla T4, float16 for ColPali; BM25 on CPU.
+\end{itemize}
+\small Chunking is a simple OCR approximation, not the paper's layout-aware Unstructured pipeline.
+\end{frame}
+\begin{frame}{ColPali leads the macro average}
+\begin{center}\begin{tabular}{lccc}\toprule
+Task & BM25 page & BM25 chunks & ColPali v1.3\\\midrule
+Energy & 84.6 & 85.3 & \textbf{94.6}\\
+Government & 85.7 & 84.2 & \textbf{96.1}\\
+Healthcare & 87.8 & 88.5 & \textbf{97.9}\\
+Artificial intelligence & 96.1 & 92.8 & \textbf{96.6}\\\midrule
+Macro average & 88.5 & 87.7 & \textbf{96.3}\\\bottomrule
+\end{tabular}\end{center}
+\small nDCG@5 × 100; each task weighted equally. ColPali -- page BM25: +7.8 points [5.2, 10.4] paired 95\% interval.
+\end{frame}
+\begin{frame}{Where the gains appear}
+\begin{itemize}
+\item Energy, Government, Healthcare: ColPali gains about 10 points over whole-page BM25.
+\item Artificial intelligence: means are close (96.6 vs 96.1); paired interval includes zero.
+\item 321 of 400 queries tie in nDCG@5; on remaining queries ColPali wins 65 and loses 14.
+\item Chunking changes the macro mean by --0.8 points [--2.5, +0.8].
+\end{itemize}
+\end{frame}
+\begin{frame}{A team example: a chart query}
+\begin{columns}[T]\column{.49\textwidth}\centering
+\includegraphics[width=\linewidth,height=.55\textheight,keepaspectratio]{../assets/re07_q008_gold.jpg}
+\column{.47\textwidth}\textbf{Energy query pe038}\par “What are the major greenhouse gases mentioned in the table?”\par\vspace{.5em}Gold page rank (page BM25 / chunks / ColPali): \textbf{894 / 894 / 52}. The gold page is a sideways table with garbled OCR text; neither system places it in the top five.\end{columns}
+\vfill\scriptsize Team retrieval example from saved rankings and project asset \texttt{re07\_q008\_gold.jpg}; example page from ViDoRe syntheticDocQA Energy (MIT-licensed split).\
+\end{frame}
+\begin{frame}{Quality comes with a resource trade-off}
+\begin{tabular}{lcc}\toprule & BM25 page & ColPali\\\midrule
+Indexing per page & OCR 0.84--1.00 s & 0.31--0.39 s\\
+Query latency & 3.8--4.2 ms & 34--37 ms\\
+Index storage per page & 3.8--4.5 KiB & 257.5 KiB\\\bottomrule\end{tabular}
+\vfill\small Measurements on our setup; OCR used four parallel CPU workers. ColPali index is 53--69× larger. Query includes full ranking and sorting.
+\end{frame}
+\begin{frame}{What the results do and do not show}
+\begin{itemize}
+\item Results favor visual retrieval for these four tasks, especially pages with little OCR text.
+\item BM25 remains competitive on dense text; the AI task has a near tie.
+\item Scope is limited to English synthetic practical queries, one later checkpoint, and one hardware setup.
+\item We did not test French, academic tasks, natural user queries, or million-page scaling.
+\end{itemize}
+\end{frame}
+\begin{frame}{Takeaways}
+\begin{enumerate}
+\item Direct page-image retrieval achieved 96.3 macro nDCG@5, versus 88.5 for whole-page OCR + BM25.
+\item Simple OCR chunking did not improve BM25 in this experiment.
+\item ColPali indexed faster here, but queried slower and stored a much larger index.
+\end{enumerate}
+\vfill\small Team measurements: docs/report/results.tex. Published method: Faysse et al., ICLR 2025, \url{https://arxiv.org/abs/2407.01449v6}.
+\end{frame}
+\end{document}

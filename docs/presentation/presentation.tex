@@ -1,5 +1,37 @@
 \documentclass[aspectratio=169]{beamer}
 \usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{Ink}{HTML}{18324B}
+\definecolor{Teal}{HTML}{147D83}
+\definecolor{Mist}{HTML}{EAF2F3}
+\definecolor{Body}{HTML}{263746}
+\definecolor{Muted}{HTML}{526575}
+\setbeamercolor{normal text}{fg=Body,bg=white}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{frametitle}{fg=Ink,bg=white}
+\setbeamercolor{subtitle}{fg=white}
+\setbeamercolor{author}{fg=Ink}
+\setbeamercolor{institute}{fg=Muted}
+\setbeamercolor{date}{fg=Muted}
+\setbeamercolor{palette primary}{fg=white,bg=Ink}
+\setbeamercolor{palette secondary}{fg=white,bg=Ink}
+\setbeamercolor{palette tertiary}{fg=white,bg=Teal}
+\setbeamercolor{palette quaternary}{fg=white,bg=Ink}
+\setbeamercolor{block title}{fg=white,bg=Teal}
+\setbeamercolor{block body}{fg=Body,bg=Mist}
+\setbeamercolor{itemize item}{fg=Teal}
+\setbeamercolor{itemize subitem}{fg=Teal}
+\setbeamercolor{enumerate item}{fg=Teal}
+\setbeamercolor{author in head/foot}{fg=white,bg=Ink}
+\setbeamercolor{title in head/foot}{fg=white,bg=Ink}
+\setbeamercolor{date in head/foot}{fg=white,bg=Ink}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\scriptsize\ensuremath{\blacktriangleright}}}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{frametitle}{\vskip0.35em\insertframetitle\par\vskip0.35em\color{Teal}\rule{\linewidth}{0.6pt}}
+\setlength{\leftmargini}{1.35em}
+\setlength{\parskip}{0.25em}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{graphicx}
@@ -107,9 +139,9 @@ Macro average & 88.5 & 87.7 & \textbf{96.3}\\\bottomrule
 \end{frame}
 \begin{frame}{Measured example: a table query}
 \begin{columns}[T,onlytextwidth]
-\column{.47\textwidth}\centering
-\rotatebox{-90}{\includegraphics[height=.52\textheight,keepaspectratio]{../assets/re07_q008_gold.jpg}}
-\column{.49\textwidth}\textbf{Energy query pe038}\par “What are the major greenhouse gases mentioned in the table?”\par\vspace{.5em}Gold-page rank (page BM25 / chunks / ColPali): \textbf{894 / 894 / 52}. The gold page is a sideways table with garbled OCR; none places it in the top five.
+\column{.60\textwidth}\centering
+\rotatebox{-90}{\includegraphics[height=.78\textheight,keepaspectratio]{../assets/re07_q008_gold.jpg}}
+\column{.36\textwidth}\textbf{Energy query pe038}\par “What are the major greenhouse gases mentioned in the table?”\par\vspace{.5em}Gold-page rank (page BM25 / chunks / ColPali): \textbf{894 / 894 / 52}. The gold page is a sideways table with garbled OCR; none places it in the top five.
 \end{columns}
 \vfill\scriptsize Team retrieval example from saved rankings; gold-page image from ViDoRe syntheticDocQA Energy, MIT-licensed split.
 \end{frame}

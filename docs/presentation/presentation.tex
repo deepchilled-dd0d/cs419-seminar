@@ -36,8 +36,8 @@
 \vfill\small Our baseline uses Tesseract 5.3.4 and BM25; chunked variant takes the maximum chunk score per page.
 \end{frame}
 \begin{frame}{ColPali: encode once, compare at query time}
-\begin{center}\includegraphics[width=.86\linewidth,height=.66\textheight,keepaspectratio]{../assets/colpali_pipeline.png}\end{center}
-\small Page image and query are encoded separately. ColPali stores 1,030 vectors of 128 dimensions per page; late interaction matches each query vector to its best page vector.\par\vfill\scriptsize Architecture adapted from Faysse et al. (2025), Sections 4.1--4.2; project asset: \texttt{docs/assets/colpali\_pipeline.svg}.
+\begin{center}\includegraphics[width=.88\linewidth,height=.56\textheight,keepaspectratio]{../assets/colpali_paper_figure1.png}\end{center}
+\small The paper contrasts text extraction and chunking with direct page-image encoding and late interaction. The figure reports the paper's own nDCG@5 and latency values.\par\vfill\scriptsize Reproduced from Figure 1, Faysse et al., “ColPali: Efficient Document Retrieval with Vision Language Models,” ICLR 2025, p. 2, arXiv:2407.01449v6.
 \end{frame}
 \begin{frame}{Late interaction preserves multiple matches}
 \[
@@ -78,7 +78,7 @@ Macro average & 88.5 & 87.7 & \textbf{96.3}\\\bottomrule
 \item Chunking changes the macro mean by --0.8 points [--2.5, +0.8].
 \end{itemize}
 \end{frame}
-\begin{frame}{A team example: a chart query}
+\begin{frame}{A team example: a table query}
 \begin{columns}[T]\column{.49\textwidth}\centering
 \includegraphics[width=\linewidth,height=.55\textheight,keepaspectratio]{../assets/re07_q008_gold.jpg}
 \column{.47\textwidth}\textbf{Energy query pe038}\par “What are the major greenhouse gases mentioned in the table?”\par\vspace{.5em}Gold page rank (page BM25 / chunks / ColPali): \textbf{894 / 894 / 52}. The gold page is a sideways table with garbled OCR text; neither system places it in the top five.\end{columns}

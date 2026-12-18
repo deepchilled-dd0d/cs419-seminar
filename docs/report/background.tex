@@ -1,3 +1,4 @@
+\FloatBarrier
 \section{Background}
 \label{sec:background}
 
@@ -21,7 +22,7 @@ After ingestion, the system still needs a way to compare the query with the extr
     \item \textbf{Late-interaction models:} ColBERT encodes queries and documents separately but keeps one vector per token instead of one vector for the whole document. The detailed comparison between tokens is delayed until search time.
 \end{enumerate}
 
-All of these methods can rank extracted text, but they cannot directly use a figure or page layout that the ingestion pipeline did not preserve. For our BM25 baseline, we apply OCR (specifically, Kaggle's Tesseract OCR when running on Kaggle) to the candidate page images and index the text of each entire page. This is simpler than the paper's layout-aware Unstructured pipeline.
+All of these methods can rank extracted text, but they cannot directly use a figure or page layout that the ingestion pipeline did not preserve. For our BM25 baseline, we apply OCR (specifically, Kaggle's Tesseract OCR when running on Kaggle) to the candidate page images and index either entire pages or paragraph-aligned chunks, with maximum chunk scores aggregated to pages. This is simpler than the paper's layout-aware Unstructured pipeline.
 
 \subsection{Visual document retrieval:}
 Another option is to embed page images directly instead of extracted text. Contrastive vision--language models such as Jina CLIP, Nomic Embed Vision, and SigLIP encode the query and the page image into one vector each, so they work like bi-encoders (paper Section~3.2). In the paper's evaluation, these models lag behind the best Unstructured pipelines. The authors also fine-tune SigLIP into a single-vector model (BiSigLIP) and average-pool PaliGemma's patch outputs into one vector (BiPali) (paper Section~5.1). ColPali differs from these models by keeping one vector per patch and using late interaction.

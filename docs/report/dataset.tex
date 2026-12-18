@@ -2,6 +2,7 @@
 % Sources: docs/summary/evaluation_protocol.tex (v1.2.0), docs/results/evaluation_manifest.json (v1.1.0),
 % docs/results/manifests/<task>_manifest.json (v1.2.0).
 % Needs \usepackage{booktabs} in main.tex.
+\FloatBarrier
 \section{Dataset}
 \label{sec:dataset}
 
@@ -11,7 +12,7 @@ This section describes the data the team evaluated on. Statements about how the 
 \label{sec:dataset_source}
 
 \paragraph{Published construction.}
-ViDoRe combines \emph{academic} tasks, built from existing visual question answering datasets, with \emph{practical} tasks built for the benchmark. Each practical task covers one topic and contains about 1,000 PDF pages and 100 queries. The authors collected publicly available PDFs per topic, generated queries from single pages with Claude-3 Sonnet, and had annotators filter the generated queries. Each query is therefore tied to the page it was generated from, and that page is its relevance label. Systems are compared on nDCG@5 (Faysse et al., 2025, \S3.1, Table~1 and Appendix~A.2).
+ViDoRe~\cite{faysse2025colpali,vidoredata} combines \emph{academic} tasks, built from existing visual question answering datasets, with \emph{practical} tasks built for the benchmark. Each practical task covers one topic and contains about 1,000 PDF pages and 100 queries. The authors collected publicly available PDFs per topic, generated queries from single pages with Claude-3 Sonnet, and had annotators filter the generated queries. Each query is therefore tied to the page it was generated from, and that page is its relevance label. Systems are compared on nDCG@5 (Faysse et al., 2025, \S3.1, Table~1 and Appendix~A.2).
 
 \paragraph{Tasks used by the team.}
 We use the four English synthetic practical tasks: Energy, Government reports, Healthcare industry and Artificial intelligence. Each is a Hugging Face Hub dataset named
@@ -28,6 +29,7 @@ Each split is one Parquet file on the Hugging Face Hub. The team pinned every fi
 \setlength{\tabcolsep}{3pt}
 \caption{The four ViDoRe splits as pinned and measured by the team. Revision and file hash are truncated; the full values are in the manifests. $^{a}$~Energy's two flags (\texttt{pe038}, \texttt{pe039}) were set by hand as \texttt{context\_dependent}; the others come from a regular expression.}
 \label{tab:dataset_tasks}
+\begin{fittable}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
  & Energy & Government & Healthcare & AI \\
@@ -45,6 +47,7 @@ Queries flagged \texttt{context\_cue} & 2$^{a}$ & 6 & 3 & 10 \\
 Query IDs & \texttt{pe001}--\texttt{pe100} & \texttt{gov001}--\texttt{gov100} & \texttt{hc001}--\texttt{hc100} & \texttt{ai001}--\texttt{ai100} \\
 \bottomrule
 \end{tabular}
+\end{fittable}
 \end{table}
 
 Three properties of the files shaped the design.
@@ -62,7 +65,7 @@ Three properties of the files shaped the design.
 For each task, all 100 queries are ranked over all unique pages of that split, matching the paper's setting of about 1,000 candidates per task. Each task keeps its own pool; queries never search another task's pages. This gives 400 queries in total. The subsets are named \texttt{paper\_<task>} in the manifests.
 
 \paragraph{Relevance labels.}
-Labels are binary with one gold page per query: the page the query was generated from has gain~1, and every other page in the pool has gain~0. This follows the benchmark's construction. A page that also answers the query but is not the source page counts as a miss, so the scores are conservative. This matters for pages with near-identical content, such as tables of similar projects.
+Labels are binary with one gold page per query: the page the query was generated from has gain~1, and every other page in the pool has gain~0. This follows the benchmark's construction. A page that also answers the query but is not the source page counts as a miss, so the scores measure agreement with source-page labels rather than exhaustive relevance judgments. This matters for pages with near-identical content, such as tables of similar projects.
 
 \paragraph{Query wording.}
 The queries are generated questions, for example ``Which hour of the day had the highest overall electricity generation in 2019?'' (\texttt{pe020}). Some refer to context the reader cannot see, such as ``according to the image'' or ``in the table''. The \texttt{context\_cue} flag in Table~\ref{tab:dataset_tasks} marks these queries with a regular expression. The flag is used only in error analysis and removes nothing.

@@ -7,6 +7,11 @@
 
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage{graphicx}
+% Fit wide tables using graphicx, without an additional package dependency.
+\newsavebox{\tablebox}
+\newenvironment{fittable}{\begin{lrbox}{\tablebox}}{\end{lrbox}\ifdim\wd\tablebox>\textwidth\resizebox{\textwidth}{!}{\usebox{\tablebox}}\else\usebox{\tablebox}\fi}
+\usepackage{placeins}
+\usepackage{xurl}
 \usepackage{booktabs}
 \usepackage{enumitem}
 
@@ -16,28 +21,28 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.6em}
 
-\title{CS419 Seminar Report}
+\title{ColPali: Efficient Document Retrieval with Vision Language Models\\CS419 Seminar Report}
 \author{Group "Buffer Overflow"}
-\date{\today}
+\date{18 December 2026}
 
 \begin{document}
 
 \maketitle
 
+\input{abstract}
+\tableofcontents
+\clearpage
 \input{introduction}
 \input{background}
 \input{method}
-\input{experimental_setup}
 \input{dataset}
+\input{experimental_setup}
 \input{results}
 \input{limitations}
 \input{conclusion}
 
-\begin{thebibliography}{1}
-\bibitem{faysse2025colpali}
-Manuel Faysse et al.
-\emph{ColPali: Efficient Document Retrieval with Vision Language Models}.
-ICLR, 2025. \url{https://arxiv.org/abs/2407.01449v6}.
-\end{thebibliography}
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
 
 \end{document}

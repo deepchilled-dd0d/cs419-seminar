@@ -1,0 +1,123 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,amsmath}
+\setbeamertemplate{navigation symbols}{}
+\title[ColPali]{ColPali: Efficient Document Retrieval\\with Vision Language Models}
+\subtitle{CS419 seminar: paper explanation and team evaluation}
+\author{Buffer Overflow}
+\date{18 December 2026}
+\newcommand{\source}[1]{\vfill{\tiny Source: #1\par}}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{1. Why retrieve whole pages?}
+\begin{itemize}
+\item A document page conveys information through text, charts, tables and layout.
+\item OCR can lose evidence before a text retriever sees the page.
+\item Guiding question: how does direct image retrieval compare with OCR + BM25 on the same pages and queries?
+\end{itemize}
+\source{Faysse et al. (2025), Sections 1--3.}
+\end{frame}
+\begin{frame}{2. Paper contributions and scope}
+\begin{itemize}
+\item ViDoRe: page retrieval across ten academic and practical tasks, including English and French.
+\item ColPali: image-page embeddings with multiple vectors and late interaction.
+\item Published ten-task average nDCG@5: 81.3 versus 65.5 for Unstructured + OCR + BM25 (0--100).
+\item Team experiment: four English practical tasks, inference with a later v1.3 checkpoint; no training.
+\end{itemize}
+\source{Faysse et al., Tables 1--2; team manifests and run metadata in docs/results/.}
+\end{frame}
+\begin{frame}{3. Background and the team baseline}
+\begin{itemize}
+\item BM25 uses term rarity, frequency saturation and document length; missing OCR terms cannot match.
+\item Dense bi-encoders store one vector per text chunk; cross-encoders jointly process each query--candidate pair.
+\item Team baseline: Tesseract 5.3.4, English; BM25 $k_1=1.5$, $b=0.75$, no stemming.
+\item Whole pages versus paragraph chunks (1,200-character limit); page score is the maximum chunk score.
+\item The paper uses Unstructured with layout processing: our chunking approximates that pipeline.
+\end{itemize}
+\source{Paper Sections 2--3; src/bm25\_pipeline.py and run metadata.}
+\end{frame}
+\begin{frame}{4. Offline indexing and online retrieval}
+\begin{block}{Offline: once per page}
+Page image $\rightarrow$ SigLIP $\rightarrow$ Gemma-2B $\rightarrow$ 128-dimensional projection and normalization $\rightarrow$ stored page matrix.
+\end{block}
+\begin{block}{Online: once per query}
+Text query $\rightarrow$ same language model and projection $\rightarrow$ query matrix $\rightarrow$ MaxSim over stored pages $\rightarrow$ ranking.
+\end{block}
+\begin{itemize}
+\item PaliGemma-3B backbone; 1,024 patch + 6 instruction positions = 1,030 page vectors.
+\item Authors train projection and LoRA adapters with the vision encoder frozen; team uses checkpoint inference only.
+\end{itemize}
+\source{Faysse et al., Section 4; team method section. Diagram is a team schematic.}
+\end{frame}
+\begin{frame}{5. MaxSim preserves separate matches}
+\[s(q,d)=\sum_{i=1}^{N_q}\max_{1\le j\le N_d}\mathbf q_i^\mathsf{T}\mathbf d_j\]
+Each query vector selects its best page-vector match; sum these similarities.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Toy page & Vectors & Best matches & Score\\\midrule
+A & $(1,0),(0,1)$ & $1,1$ & 2\\
+B & $(0.7,0.7),(0.7,0.7)$ & $0.7,0.7$ & 1.4\\\bottomrule
+\end{tabular}
+\end{center}
+Toy query: $(1,0),(0,1)$; illustrative vectors, not model output.
+
+Authors' loss: $\log(1+\exp(s^- - s^+))$, averaged over pairs; $s^-$ is the hardest in-batch negative, $s^+$ the gold page.
+\source{Faysse et al., Section 4.1; toy example by the team.}
+\end{frame}
+\begin{frame}{6. Team evaluation protocol}
+\begin{itemize}
+\item Energy / Government / Healthcare / AI: 100 queries each, with 977 / 972 / 965 / 968 distinct candidate pages.
+\item One source-page gold label per query; complete rankings, ties by page ID ascending. Pinned datasets and image hashes.
+\item nDCG@5 primary; Recall@5 secondary. With one gold at rank $r\le5$, nDCG@5 is $1/\log_2(r+1)$; otherwise zero.
+\item 95\% paired bootstrap over queries, 10,000 resamples, seed 419. Macro average weights tasks equally.
+\item Kaggle T4, float16, page batch 4; CPU OCR. Separate timing sessions; source changes were uncommitted.
+\end{itemize}
+\source{Team manifests, run metadata, src/evaluate\_retrieval.py; report Sections 4--5.}
+\end{frame}
+\begin{frame}{7. Team quality and resource costs}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+nDCG@5 $\times100$ & BM25 page & BM25 chunks & ColPali v1.3\\\midrule
+Energy &84.6&85.3&94.6\\
+Government &85.7&84.2&96.1\\
+Healthcare &87.8&88.5&97.9\\
+AI &96.1&92.8&96.6\\\midrule
+Macro &88.5&87.7&96.3\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Gain over whole-page BM25: +7.8 [5.2, 10.4]; AI difference includes zero. These four tasks differ from the paper's ten-task average.
+\item ColPali: 0.31--0.39 s/page indexing, 34--37 ms/query, 257.5 KiB/page; BM25 queries: 3.8--9.1 ms.
+\item CPU OCR: 0.84--1.00 s/page with four workers; deployment comparison from separate sessions.
+\end{itemize}
+\source{docs/results/metrics\_all\_tasks.json and run metadata; report results tables.}
+\end{frame}
+\begin{frame}{8. Offline example: a rotated table}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\includegraphics[width=\linewidth,height=0.65\textheight,keepaspectratio]{../assets/re07_q008_gold.jpg}
+\column{0.49\textwidth}
+Energy \texttt{pe038}: ``What are the major greenhouse gases mentioned in the table?''
+\begin{itemize}
+\item Gold ranks: BM25 page 894; chunks 894; ColPali 52, over 977 pages.
+\item Both systems miss the top five.
+\item OCR is garbled; rotation and fine text are possible difficulties, not proven causes.
+\item Pilot \texttt{q008}: ranks 91 / 4 in its smaller 100-page pool. Do not mix these settings.
+\end{itemize}
+\end{columns}
+\source{Team rankings and error\_analysis.md; image from pinned ViDoRe Energy split (MIT).}
+\end{frame}
+\input{limitations_and_conclusion}
+\begin{frame}{References and reproducibility}
+\small
+\begin{itemize}
+\item Faysse et al. ColPali: Efficient Document Retrieval with Vision Language Models. ICLR 2025. \url{https://arxiv.org/abs/2407.01449v6}
+\item Released checkpoint: \url{https://huggingface.co/vidore/colpali-v1.3-hf}, revision \texttt{133a9eb0}.
+\item Team sources: report, code, pinned manifests, rankings, OCR caches and metadata in this repository.
+\item Build and offline-demo instructions: \texttt{docs/presentation/README.md}. Full experiment instructions: \texttt{src/README.md}.
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,164 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{Ink}{HTML}{18324B}
+\definecolor{Teal}{HTML}{147D83}
+\definecolor{Mist}{HTML}{EAF2F3}
+\definecolor{Body}{HTML}{263746}
+\definecolor{Muted}{HTML}{526575}
+\setbeamercolor{normal text}{fg=Body,bg=white}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{frametitle}{fg=Ink,bg=white}
+\setbeamercolor{subtitle}{fg=white}
+\setbeamercolor{author}{fg=Ink}
+\setbeamercolor{institute}{fg=Muted}
+\setbeamercolor{date}{fg=Muted}
+\setbeamercolor{palette primary}{fg=white,bg=Ink}
+\setbeamercolor{palette secondary}{fg=white,bg=Ink}
+\setbeamercolor{palette tertiary}{fg=white,bg=Teal}
+\setbeamercolor{palette quaternary}{fg=white,bg=Ink}
+\setbeamercolor{block title}{fg=white,bg=Teal}
+\setbeamercolor{block body}{fg=Body,bg=Mist}
+\setbeamercolor{itemize item}{fg=Teal}
+\setbeamercolor{itemize subitem}{fg=Teal}
+\setbeamercolor{enumerate item}{fg=Teal}
+\setbeamercolor{author in head/foot}{fg=white,bg=Ink}
+\setbeamercolor{title in head/foot}{fg=white,bg=Ink}
+\setbeamercolor{date in head/foot}{fg=white,bg=Ink}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\scriptsize\ensuremath{\blacktriangleright}}}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{frametitle}{\vskip0.35em\insertframetitle\par\vskip0.35em\color{Teal}\rule{\linewidth}{0.6pt}}
+\setlength{\leftmargini}{1.35em}
+\setlength{\parskip}{0.25em}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\title{Visual Document Retrieval with ColPali}
+\subtitle{A four-task comparison with OCR + BM25}
+\author{Group Stack Overflow}
+\institute{CS419 Seminar}
+\date{December 2026}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+% Report: Introduction and motivation
+\begin{frame}{Why retrieve whole document pages?}
+\begin{itemize}
+\item Many retrieval systems first turn a PDF into text: parse embedded text, OCR scanned pages, detect layout, then split text into searchable chunks.
+\item Those steps work well for ordinary prose, but can alter reading order or lose relationships in a table, chart, diagram, or spatially arranged page.
+\item Layout-aware tools, OCR on visual elements, and captions can recover some evidence; results still depend on what ingestion extracts and preserves.
+\end{itemize}
+\vfill\small Faysse et al., “ColPali: Efficient Document Retrieval with Vision Language Models,” ICLR 2025, Sections 1 and 3.2.
+\end{frame}
+\begin{frame}{Motivation and research question}
+\begin{block}{Motivation}If relevant evidence is missing or rearranged during extraction, a downstream text ranker cannot match it reliably. Can retrieval compare a query directly with the page image and retain visual and spatial cues?\end{block}
+\begin{itemize}
+\item ColPali encodes page images directly and uses late interaction to match query tokens with page regions.
+\item We compare that approach with OCR + BM25 while holding the candidate pages, queries, gold labels, and metric shared.
+\item Scope: four English ViDoRe practical tasks; team measurements, not a reproduction of the paper's full benchmark.
+\end{itemize}
+\end{frame}
+
+% Report: Background
+\begin{frame}{Background: what a text pipeline does}
+\begin{enumerate}
+\item Extract embedded PDF text, or use OCR on scanned pages.
+\item Detect paragraphs, headings, tables, and figures; reconstruct or OCR visual regions where needed.
+\item Split extracted content into chunks, ideally keeping related content and section boundaries together.
+\item Index the text and rank matching chunks; the paper's Unstructured baseline uses the best chunk score for the page.
+\end{enumerate}
+\vfill\small Text-only ingestion can omit visual content; OCR and captions can add some of it. A ranking model cannot use evidence that the chosen ingestion path failed to retain. Our Tesseract baseline is simpler than the paper's layout-aware pipeline.
+\end{frame}
+\begin{frame}{Background: two page representations}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}\textbf{OCR + BM25}\begin{enumerate}\item OCR page image\item Index extracted words, whole page or paragraph chunks\item Score query-word overlap\end{enumerate}
+\column{.48\textwidth}\textbf{ColPali}\begin{enumerate}\item Encode page image directly\item Store many patch-level vectors per page\item Match query vectors to page vectors\end{enumerate}
+\end{columns}
+\vfill\small BM25 is efficient when useful query terms survive extraction. ColPali keeps multiple visual-region representations, with higher index storage and query-scoring cost.
+\end{frame}
+\begin{frame}{ColPali: encode once, compare at query time}
+\begin{center}\includegraphics[width=.88\linewidth,height=.55\textheight,keepaspectratio]{../assets/colpali_paper_figure1.png}\end{center}
+\small The paper contrasts text extraction and chunking with direct page-image encoding and late interaction. The figure's nDCG@5 and latency values are the paper's measurements, not ours.\par\vfill\scriptsize Reproduced from Figure 1, Faysse et al., ICLR 2025, p. 2, arXiv:2407.01449v6.
+\end{frame}
+
+% Report: Method
+\begin{frame}{Method: late interaction with page regions}
+\[
+s(q,d)=\sum_i\max_j\mathbf q_i^\mathsf T\mathbf d_j
+\]
+\begin{itemize}
+\item A page is encoded offline as 1,030 vectors of 128 dimensions; the query is encoded at search time.
+\item Each query vector selects its strongest matching page vector; MaxSim sums these matches into a page score.
+\item Multiple query concepts can match different regions on the same page rather than being collapsed into one page vector.
+\end{itemize}
+\small Team inference uses the released ColPali v1.3 checkpoint; the page vectors are computed once per candidate pool.
+\end{frame}
+
+% Report: Dataset, Experimental setup (report order)
+\begin{frame}{Dataset: four shared ViDoRe task pools}
+\begin{itemize}
+\item Energy, Government reports, Healthcare industry, and Artificial intelligence.
+\item Each task has 100 queries and one labelled gold page per query; candidate pools contain 965--977 distinct pages.
+\item We rank every candidate page for every query: 400 query rankings in total.
+\item Counts and identifiers are from the team's pinned evaluation files; benchmark construction is described by Faysse et al.
+\end{itemize}
+\end{frame}
+\begin{frame}{Experimental setup: a fair shared-pool comparison}
+\begin{itemize}
+\item All systems receive the same task page pool, query text, single gold-page labels, and ranking metric.
+\item Systems: whole-page Tesseract 5.3.4 + BM25; paragraph-chunk BM25 (max chunk score per page); ColPali v1.3.
+\item Primary metric: nDCG@5; uncertainty intervals use 10,000 paired query bootstrap resamples.
+\item Kaggle Tesla T4, float16 for ColPali; BM25 runs on CPU. Timings compare these deployments.
+\end{itemize}
+\small Paragraph chunks are a simple OCR approximation, not the paper's layout-aware Unstructured pipeline.
+\end{frame}
+
+% Report: Results and discussion
+\begin{frame}{Results: ColPali leads the macro average}
+\begin{center}\begin{tabular}{lccc}\toprule
+Task & BM25 page & BM25 chunks & ColPali v1.3\\\midrule
+Energy & 84.6 & 85.3 & \textbf{94.6}\\
+Government & 85.7 & 84.2 & \textbf{96.1}\\
+Healthcare & 87.8 & 88.5 & \textbf{97.9}\\
+Artificial intelligence & 96.1 & 92.8 & \textbf{96.6}\\\midrule
+Macro average & 88.5 & 87.7 & \textbf{96.3}\\\bottomrule
+\end{tabular}\end{center}
+\small nDCG@5 $\times 100$, each task weighted equally. ColPali -- page BM25: +7.8 points [5.2, 10.4], paired 95\% interval.
+\end{frame}
+\begin{frame}{Discussion: gains depend on page content}
+\begin{itemize}
+\item ColPali leads by about 10 points on Energy, Government, and Healthcare; AI is close (96.6 vs 96.1), with interval including zero.
+\item 321/400 queries tie at nDCG@5; among the rest ColPali wins 65 and loses 14. Simple chunking changes macro mean by $-0.8$ points [--2.5, +0.8].
+\item In the team's measured Energy example, query pe038 asks about greenhouse gases in a table. The gold sideways table has garbled OCR; ranks are 894 / 894 / 52 (page BM25 / chunks / ColPali), so none retrieves it in the top five.
+\end{itemize}
+\end{frame}
+\begin{frame}{Measured example: a table query}
+\begin{columns}[T,onlytextwidth]
+\column{.60\textwidth}\centering
+\rotatebox{-90}{\includegraphics[height=.78\textheight,keepaspectratio]{../assets/re07_q008_gold.jpg}}
+\column{.36\textwidth}\textbf{Energy query pe038}\par “What are the major greenhouse gases mentioned in the table?”\par\vspace{.5em}Gold-page rank (page BM25 / chunks / ColPali): \textbf{894 / 894 / 52}. The gold page is a sideways table with garbled OCR; none places it in the top five.
+\end{columns}
+\vfill\scriptsize Team retrieval example from saved rankings; gold-page image from ViDoRe syntheticDocQA Energy, MIT-licensed split.
+\end{frame}
+\begin{frame}{Limitations and resource trade-offs}
+\begin{itemize}
+\item For these four tasks, BM25 remains competitive on dense text; results do not establish performance on other languages, academic tasks, natural queries, or million-page collections.
+\item ColPali query latency: 34--37 ms vs BM25 3.8--4.2 ms; ColPali index: 257.5 KiB/page vs BM25 3.8--4.5 KiB/page.
+\item Whole-page BM25 and ColPali retrieve the labelled page in top five for 373/400 queries. A single gold label can omit plausible alternative pages.
+\item Next: compare stronger OCR on complex layouts, judge alternative relevant pages, and measure pooled ColPali vectors.
+\end{itemize}
+\end{frame}
+\begin{frame}{Conclusion}
+\begin{enumerate}
+\item On four English practical tasks and shared candidate/query pools, ColPali v1.3 reached 96.3 macro nDCG@5 versus 88.5 for whole-page OCR + BM25.
+\item Direct page-image retrieval can help when extraction leaves little usable text; dense text can favor BM25, and simple paragraph chunking did not improve the macro result.
+\item In this setup ColPali indexed faster than parallel OCR, but queried slower and stored a much larger index. The measured trade-off is specific to these pools, checkpoint, and hardware.
+\end{enumerate}
+\vfill\small Team measurements: docs/report/results.tex. Published method: Faysse et al., ICLR 2025, \url{https://arxiv.org/abs/2407.01449v6}.
+\end{frame}
+\end{document}

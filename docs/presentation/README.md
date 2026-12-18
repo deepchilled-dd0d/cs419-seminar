@@ -7,6 +7,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error -cd docs/presentation/prese
 ```
 
 Requires pdfLaTeX, latexmk, Beamer (Madrid theme), Latin Modern and booktabs.
+`latexmk` reruns LaTeX as needed to update cross-references and the frame count.
 Output: `docs/presentation/presentation.pdf` (12 slides: title, ten content
 slides, references). Generated PDFs and auxiliary files are ignored.
 

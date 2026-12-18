@@ -1,29 +1,19 @@
-% Include after content slide 8 with \input{limitations_and_conclusion}.
-% Build from docs/presentation so the relative asset path resolves.
-
-\begin{frame}{Failure Analysis and Limitations}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.55\textwidth}
-    \begin{itemize}
-      \item \textbf{BM25 misses.} Check whether the indexed text retains the relevant words or table labels.
-      \item \textbf{ColPali misses.} Inspect fine text, similar pages, and the relevance labels.
-      \item \textbf{Published result.} ColPali reached 45.6 Recall@1 on DocVQA (0--100 scale).
-    \end{itemize}
-    \column{0.40\textwidth}
-    \centering
-    \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{../assets/colpali_hour_similarity.png}\par
-    \small In the paper's example, the query token \emph{hour} matches text and parts of a chart axis.
-  \end{columns}
-  \vfill
-  {\scriptsize Faysse et al. (ICLR 2025), Figure~3 and Table~6.}
+\begin{frame}{9. Failure analysis and limits}
+\begin{itemize}
+\item OCR failure: Government \texttt{gov010} yields zero OCR tokens; BM25 ranks the gold page 960th, ColPali first.
+\item BM25 can win: AI \texttt{ai058} ranks first with BM25 but eighth with ColPali. Dense text and lexical overlap are plausible explanations.
+\item Four English synthetic tasks and one gold label per query limit generalization; another relevant page can count as a miss.
+\item T4 peak allocated memory: 6.76--6.77 GiB while indexing. Embeddings are 53--69 times larger than the BM25 representation.
+\item Uncommitted run-source changes and missing independent GPU reproduction limit provenance. Timings use separate sessions.
+\end{itemize}
+\source{Team saved rankings, OCR caches and run metadata; report Sections 6--7.}
 \end{frame}
-
-\begin{frame}{Conclusion and Possible Improvements}
-  \begin{itemize}
-    \item \textbf{Published finding.} ColPali averaged 81.3 nDCG@5 on ViDoRe. Unstructured + OCR + BM25 averaged 65.5 (0--100 scale).
-    \item \textbf{Resource trade-off.} Direct image encoding avoids the parsing pipeline used in the paper. The uncompressed ColPali embeddings take 257.5~KiB per page, and MaxSim adds query scoring work.
-    \item \textbf{Follow-up tests.} Try stronger OCR if extraction drops evidence. Test token pooling if storage is a constraint, with a separate check for dense text.
-  \end{itemize}
-  \vfill
-  {\scriptsize Faysse et al. (ICLR 2025), Table~2, \S5.2, Figure~3, and Table~4.}
+\begin{frame}{10. Conclusion and next experiments}
+\begin{itemize}
+\item Team finding: ColPali v1.3 reaches 96.3 macro nDCG@5 versus 88.5 / 87.7 for whole-page / chunked BM25 on four tasks.
+\item Direct page-image retrieval helps in this setting; the AI task shows no clear advantage over whole-page BM25.
+\item Costs: larger index and slower queries in the measured deployments, despite faster GPU indexing than CPU OCR.
+\item Proposed tests: stronger OCR, token pooling, multilingual and larger pools. None is a measured team improvement.
+\end{itemize}
+\source{Team metrics\_all\_tasks.json; Faysse et al., Section 5.2 for pooling motivation.}
 \end{frame}

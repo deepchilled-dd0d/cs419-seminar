@@ -1,3 +1,4 @@
+\FloatBarrier
 \section{Method}
 \label{sec:method}
 
@@ -22,7 +23,7 @@ The query text goes through the same language model and projection layer; the vi
 
 \subsection{Late-interaction scoring}
 \label{sec:method-scoring}
-Let $\mathbf q_i$ be the $i$-th row of $E_q$ and $\mathbf d_j$ the $j$-th row of $E_d$. The score of a page is the late-interaction (MaxSim) operator~\cite{faysse2025colpali}
+Let $\mathbf q_i$ be the $i$-th row of $E_q$ and $\mathbf d_j$ the $j$-th row of $E_d$. The projected vectors are L2-normalized before scoring. The score of a page is the late-interaction (MaxSim) operator~\cite{faysse2025colpali}
 \begin{equation}
     s(q,d)=\sum_{i=1}^{N_q}\max_{1\le j\le N_d}\mathbf q_i^{\mathsf T}\mathbf d_j.
     \label{eq:maxsim}
@@ -33,6 +34,7 @@ Each query vector picks the page vector it matches best, and these best matches 
 The vectors below are a toy example of ours in two dimensions, not model output. The query has two vectors, $\mathbf q_1=(1,0)$ and $\mathbf q_2=(0,1)$, standing for two different pieces of information. Page A has one vector for each piece; page B has two identical vectors that match both only partly.
 
 \begin{center}
+\begin{fittable}
 \begin{tabular}{lcccc}
     \toprule
     Page & Page vectors & $\max_j \mathbf q_1^{\mathsf T}\mathbf d_j$ & $\max_j \mathbf q_2^{\mathsf T}\mathbf d_j$ & $s(q,d)$ \\
@@ -41,6 +43,7 @@ The vectors below are a toy example of ours in two dimensions, not model output.
     B & $(0.7,0.7),\ (0.7,0.7)$ & 0.7 & 0.7 & 1.4 \\
     \bottomrule
 \end{tabular}
+\end{fittable}
 \end{center}
 
 A is ranked first because it has a strong match for \emph{each} query vector. If each side is first averaged into a single vector, the query becomes $(0.5,0.5)$, A becomes $(0.5,0.5)$ and B becomes $(0.7,0.7)$. Their raw dot products are $0.5$ for A and $0.7$ for B, but after normalisation for cosine similarity the pooled page vectors point in the same direction and tie. This toy shows how pooling loses A's distinct matches; it does not reproduce the paper's separately trained BiPali model, which reaches 58.8 average nDCG@5 on ViDoRe against 81.3 for ColPali (paper Table~2).

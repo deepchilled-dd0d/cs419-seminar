@@ -1,24 +1,40 @@
 # Report and presentation review
 
-Initial review of the `main` sources on 30/11/2026, with follow-up owned by Nhi under WR-11. [Task plan](tasks.md)
+WR-09 integration and WR-10/WR-11 artifact review, 18/12/2026, branch `WR-09`.
+This records automated and source review, not approval by named team members.
 
-## Findings and follow-up
+## Findings resolved
 
-| Status | Finding and review action | Dependency |
-| --- | --- | --- |
-| Open | `docs/report/main.tex` is empty. After integration, review the abstract, introduction and background, then read the compiled report for section order, references, figures and consistency. | WR-01–WR-03, WR-09 |
-| Open | `docs/presentation/presentation.tex` is empty. Include the two prepared frames after content slide 8. Review all slides against the report and check the displayed figure and source references. | WR-10 |
-| Open | The evaluation manifest, rankings, metrics, and extraction logs were unavailable at initial review. Cross-check every team claim against the saved artifacts and replace the pending analysis with evidence from the chosen subset. | RE-04–RE-08, WR-05, WR-06 |
-| Open | The shared summary says offline indexing stores each page's “vector” and describes training as widening the gap between the two highest-scoring documents. In the report and slides, use multiple page vectors and identify the training pair as the gold page and the highest-scoring in-batch negative. | WR-04, WR-10; paper §4.1 |
-| Checked in Nhi's drafts | Published ViDoRe figures name the metric, scale, baseline and source. The failure example identifies its published source, and the suggested OCR and pooling changes are framed as follow-up tests. Check the same points again after integration. | WR-07, WR-08, PR-05 |
-| Checked in isolated builds | Compiled and inspected the research note, the two report sections, and both Beamer frames. Check section and slide layout again in the group's assembled report and deck. | WR-09, WR-10 |
+| Finding | Correction and evidence |
+| --- | --- |
+| Report integration and references incomplete | Added abstract, BibTeX database and build README; dataset precedes setup; all section inputs included. `latexmk` resolves citations and cross-references. |
+| Deck main empty | Built title + 10 content slides + references; integrated the two closing frames with team results. |
+| Conclusion and limitations describe a future experiment | Replaced with four-task measurements and real failure cases; separated the 25-query pilot. |
+| Background mentions whole pages only | Describes whole-page and chunked BM25 with maximum chunk-to-page aggregation. |
+| Protocol version falsely described as entirely frozen before runs | Distinguishes frozen pilot and later amendments prompted by pilot ceiling effects. |
+| Unsupported causal and hardware claims | Removed attribution of checkpoint gains as most likely; distinguishes descriptive density results, peak allocation and minimum VRAM; preserves separate-session caveat. |
+| Evaluator credited with runner-only checks | Distinguishes saved processor/stability diagnostics from evaluator checks. |
+| Absent saved demo | Slide 8 embeds the archived rotated-table image and main-pool ranks 894 / 894 / 52; README explains offline fallback and pilot differences. |
+| Notes and Q&A stale, paper links broken | Added all five speaking parts, synchronized closing notes and Q&A, replaced missing local paper links with the versioned paper URL. |
+| Wide tables and build debris | Table-fit environment uses graphicx; auxiliary directories ignored; no generated PDFs staged. |
 
-## Final review gates
+## Completed artifact checks
 
-- [ ] **Accuracy and coverage.** Check page-level retrieval, text extraction and BM25, offline page encoding, online query encoding and MaxSim, ViDoRe, the evaluation setup, findings, limitations, and conclusion. Use figures and equations consistent with the supplied paper.
-- [ ] **Evaluation.** Thịnh verifies candidate and query IDs, relevance conventions, tie handling, nDCG@5 and Recall@5, and displayed values against the fixed manifest and saved runs. Check interpretation of queries with multiple relevant pages and any OCR-only failure claims.
-- [ ] **Resource measurements.** Check GPU/VRAM, dtype, batch size, warmup, timing boundaries, units, and the stated definition of index size. Published and team results must use their own measurement conditions.
-- [ ] **Attribution.** Trace every borrowed figure, table, and numeric result to its source. Confirm `references.bib` includes the ICLR 2025 ColPali paper and citations resolve in the compiled report.
-- [ ] **Formatting and demo.** Open compiled PDFs, check text and captions fit, verify table and chart readability, and try the offline demo backup. Check both Nhi frames after the final deck theme is applied.
-- [ ] **Timing.** Time the rehearsal against the course allocation. The current plan gives Nhi three minutes for slides 9–10, including the closing handoff to Q&A.
-- [ ] **Corrections.** Lạc coordinates fixes. Recheck each changed artifact against the original finding before marking it resolved and note the reviewed commit or PDF build.
+- [x] Coverage: problem, BM25/dense/cross-encoder background, architecture, offline/online paths, MaxSim toy example, authors' training, benchmark, setup, results, resources, failures and conclusion.
+- [x] Published figures checked against [paper v6](https://arxiv.org/html/2407.01449v6), especially Section 4 and Table 2. Published averages cover ten tasks; team averages cover four.
+- [x] Four evaluator runs: `python src/evaluate_retrieval.py --task <task> --check-reference --check-only`, each exits 0. Complete rankings and metric closed form agree for all 1,200 query/system pairs; ten archived hand references agree. Dataset/provenance consistency checks pass; this does not recover dirty source changes.
+- [x] Headline values and confidence interval agree with `metrics_all_tasks.json`; tables follow saved per-task metrics and `comparison.md`. One gold per query, deterministic ties, fixed pools and bootstrap conditions are described.
+- [x] Resource definitions include CPU versus GPU, float16, page batch 4, warmup/repeats, query timing boundaries, embedding bytes versus serialized BM25 plus OCR, and separate sessions.
+- [x] Report and deck compile with pdfLaTeX/latexmk; bibliography uses BibTeX. Final logs have no undefined references/citations or overfull boxes.
+- [x] Rendered and visually inspected all 19 report pages and all 12 slides. Tables, equations, references and embedded example fit. The demo image loads from a local file and requires no online service.
+
+## Remaining external checks
+
+- [ ] Named section owners independently approve their material, including Kaggle notebook versions and executed source differences. These cannot be reconstructed from the saved metadata.
+- [ ] RE-08 independent GPU rerun; evaluator validation of saved outputs does not complete reproduction.
+- [ ] Confirm the course duration and rehearse with all speakers. Notes budget 3 minutes each (15 minutes total), but actual pacing and transitions remain unmeasured.
+
+Local validation logs are `/tmp/wr09_report_build.log`, `/tmp/wr09_deck_build.log`
+and `/tmp/wr09_evaluation.log`; review renders are ignored under `tmp/pdfs/`.
+Rebuild commands and evidence paths are committed in the two build READMEs so
+review does not depend on these temporary logs. Generated PDFs remain local.

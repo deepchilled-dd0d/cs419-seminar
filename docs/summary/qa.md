@@ -21,10 +21,14 @@ macro nDCG@5 (0–100) is 96.3 for ColPali v1.3, 88.5 for whole-page BM25 and
 has no clear difference. The paper's 81.3/65.5 numbers cover ten tasks and a
 different checkpoint and text pipeline.
 
-**Is this independently reproducible?** Saved rankings pass evaluator checks,
-but recorded uncommitted source changes and missing notebook-version provenance
-prevent recovering the exact executed source. An independent GPU rerun is still
-needed. Timings from separate sessions cannot establish a hardware-controlled speedup.
+**Is this independently reproducible?** Saved rankings pass evaluator checks.
+The new versioned Energy full-pool paired rerun records a clean code commit and
+shared session ID, but historical runs still have missing notebook versions
+and dirty-source provenance. This rerun does not recover their exact source.
+The paired Energy timings use one Kaggle session, but BM25 OCR runs on CPU and
+ColPali encoding on GPU with different timing boundaries, so they do not
+establish a hardware-controlled speedup. The other three full-task timings
+remain from separate sessions.
 
 **Does MaxSim require training at query time?** No. The authors train projection
 and LoRA adapters with gold-versus-hardest-in-batch-negative loss. Our experiment

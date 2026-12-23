@@ -33,7 +33,11 @@ Spend about 45 seconds on the protocol: 400 queries, four separate pools,
 one gold each, nDCG rewards rank, Recall@5 only tests inclusion. Spend 75 seconds
 on results: 96.3 versus 88.5 / 87.7, paired +7.8 [5.2, 10.4] against whole-page
 BM25; AI is inconclusive. Separate ten-task published averages from team numbers.
-Describe resource measurements as CPU/GPU deployments in separate sessions.
+Describe the original four-task resource measurements as CPU/GPU deployments in
+separate sessions. A supplemental full-pool Energy pair now ran in one Kaggle
+session: 0.371 s/page ColPali image encoding and 0.843 s/page BM25 OCR plus
+indexing. Emphasize that CPU/GPU timing boundaries differ and do not imply a
+controlled speedup; see `docs/results/paired/energy_full_cf2be6b9cfd44eedaa5d9c76cda4a083/README.md`.
 Use the last minute for the embedded rotated-table example: `pe038`, ranks
 894 / 894 / 52 in 977 pages. Both miss; the pilot's `q008` has different ranks.
 Hand over to Nhi for scope and conclusions. Use the PDF offline if a live demo fails.

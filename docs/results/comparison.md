@@ -270,3 +270,24 @@ Queries where any system's gold page is outside the top 5 (gold rank BM25 / BM25
   | Text | 1.000 | 1.000 |
   | Table / chart / figure | 0.900 | 0.943 |
   | Layout-heavy | 0.800 | 1.000 |
+
+## Supplemental paired Energy rerun (23/12/2026)
+
+A new versioned private Kaggle run (`cs419-re05-paired-smoke`, version 2) ran
+the full 100-query / 977-page Energy pool with BM25 (fresh OCR) and ColPali
+under one session ID. Full ranking files, metadata, logs and evaluator metrics
+are archived at
+[`docs/results/paired/energy_full_cf2be6b9cfd44eedaa5d9c76cda4a083/`](paired/energy_full_cf2be6b9cfd44eedaa5d9c76cda4a083/README.md).
+All three systems validate; quality values agree with the archived Energy
+metrics after rounding (ColPali 94.65 vs whole-page BM25 84.60, paired delta
++10.05 [4.33, 16.11]).
+
+Same-session timing observations: fresh BM25 OCR wall time 0.843 s/page with
+four CPU workers; ColPali page-image encoding 0.371 s/page on T4 fp16, batch
+4; complete query ranking 4.11 ms for whole-page BM25, 7.90 ms for chunked
+BM25 and 35.70 ms for ColPali. BM25 indexing includes OCR and index build;
+ColPali timing excludes JPEG decoding and model loading. These CPU/GPU phases
+have different boundaries; the paired session does not make them a controlled
+speedup experiment. The other three task timings remain the original separate
+session observations. Historical notebook-version/source provenance is not
+recovered by this new run.

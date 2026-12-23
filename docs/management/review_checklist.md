@@ -26,16 +26,18 @@ teammate.
   metadata and logs support the reported 400-query macro metrics and paired
   bootstrap difference. A fresh evaluator run is recorded on this branch.
 - Archived four-task timing observations remain separate-session comparisons.
-  A new full-pool Energy pair now measures both systems in one session, but
-  CPU/GPU execution and phase boundaries differ; no controlled speedup claim
-  is supported.
+  Supplemental full-pool reruns now pair both systems within each of the four
+  task sessions; CPU/GPU phases differ, so no controlled speedup claim is
+  supported.
 - The archived Energy reproduction check reports matching rankings and
   metrics, but it does not resolve missing notebook versions, dirty source at
-  run time, or independent review. A fresh Kaggle Energy smoke run also
-  completed: ColPali ordering/scores match exactly, BM25 q001/q005 match, and
-  BM25 q003 swaps two non-gold pages between ranks 5 and 6. All smoke metrics
-  remain nDCG@5/Recall@5 1.0; the observed difference is disclosed in the
-  [paired smoke output record](../results/paired/energy_smoke_2037022d44864010b1a29a92c165edac/README.md). The full-pool Energy run validates all 100 × 977 rankings and five hand references; its quality matches archived Energy metrics after rounding. Full rankings, metadata, logs and timing notes are in the [versioned full paired record](../results/paired/energy_full_cf2be6b9cfd44eedaa5d9c76cda4a083/README.md).
+  run time, or independent review. A fresh Kaggle Energy smoke run found
+  identical ColPali ordering/scores and a BM25 q003 non-gold rank-5/6 swap.
+  Full-pool Energy and Government/Healthcare/AI reruns validate every ranking
+  and archived hand reference; combined paired quality matches archived
+  four-task macro values after rounding. Full outputs and timings are in the
+  [Energy pair record](../results/paired/energy_full_cf2be6b9cfd44eedaa5d9c76cda4a083/README.md)
+  and [other three task pair record](../results/paired/three_tasks_full_575829bd49034435a78b23cdee437a9a/README.md).
 - Local GPU inspection found an RTX 3050 with 4 GiB VRAM. Kaggle CLI
   authentication works, but available notebooks are unexecuted templates. A new private Energy paired smoke
   kernel was launched as a versioned path check; it cannot recover historical
@@ -45,10 +47,8 @@ teammate.
 
 - [ ] Named owners independently review their report/slide sections and
   resolve executed-source / notebook-version provenance.
-- [x] Full-pool paired Kaggle run completed for Energy; see archived full
-  ranking and metadata outputs.
-- [ ] Full-pool paired Kaggle run for Government, Healthcare and AI is running
-  as private kernel version 3; outputs and status must be added after completion.
+- [x] Full-pool paired Kaggle runs completed for Energy and for Government,
+  Healthcare and AI; archives contain rankings, metadata, logs and metrics.
 - [x] Independent small-slice Kaggle smoke rerun completed and ranking
   differences recorded; it does not reproduce the full archived evaluation.
 - [ ] Confirm course duration, perform group rehearsal, and record actual

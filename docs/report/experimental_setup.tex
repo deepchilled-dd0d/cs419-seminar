@@ -89,7 +89,7 @@ For each task, nDCG@5 is reported with a 95\% percentile bootstrap interval over
   \item \textbf{Query latency.} One query at a time, from the query string to the complete ranking of the pool, including sorting. After 3 warm-up queries, all 100 queries are run 5 times, giving 500 measurements per system and task. ColPali's encoding and scoring are also timed separately.
   \item \textbf{GPU timing and memory.} \texttt{torch.cuda.synchronize()} is called before every timer read. Peak memory (\texttt{max\_memory\_allocated} and \texttt{max\_memory\_reserved}) is reset and read separately for indexing and querying.
   \item \textbf{Index size.} For ColPali, the bytes of the saved page embeddings. For BM25, the serialized index plus the UTF-8 OCR text it needs.
-  \item \textbf{Sessions.} The archived four-task runs used the same machine type but separate notebook sessions, so their timings are per-run observations. A later full-pool Energy paired run places BM25 and ColPali in one Kaggle session; it is recorded separately in the results comparison and is not pooled into the report's four-task tables.
+  \item \textbf{Sessions.} The archived four-task runs used the same machine type but separate notebook sessions, so their timings are per-run observations. Supplemental full-pool pairs now cover all four tasks; within each task, BM25 and ColPali run in one Kaggle session. These pairs are documented separately in the results comparison and are not pooled into the report's four-task tables.
 \end{itemize}
 
 \subsection{Checks before reporting}

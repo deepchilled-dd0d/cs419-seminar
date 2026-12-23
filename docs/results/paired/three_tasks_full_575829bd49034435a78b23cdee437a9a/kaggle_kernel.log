@@ -1,0 +1,321 @@
+[{"stream_name":"stderr","time":7.690074501,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.690127757,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.690132513,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.690134904,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.323757693,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.323791545,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.323795235,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.323797848,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":14.010715382,"data":"repo: /kaggle/working/cs419-seminar\n"}
+,{"stream_name":"stdout","time":18.777901266,"data":"Note: you may need to restart the kernel to use updated packages.\n"}
+,{"stream_name":"stdout","time":25.74508077,"data":"hardware / plan:\n"}
+,{"stream_name":"stdout","time":25.745109188,"data":"platform: kaggle | python 3.13.16 | RAM 31.3 GiB | CPUs 4\n"}
+,{"stream_name":"stdout","time":25.745113834,"data":"GPU 0: Tesla T4 | 14.56 GiB total, 14.46 GiB free | cc 7.5 | native bf16: False\n"}
+,{"stream_name":"stdout","time":25.745117592,"data":"GPU 1: Tesla T4 | 14.56 GiB total, 14.46 GiB free | cc 7.5 | native bf16: False\n"}
+,{"stream_name":"stdout","time":25.745121234,"data":"  try fp16-full            weights ~5.9 GiB, batch sizes [4, 2, 1]\n"}
+,{"stream_name":"stdout","time":25.74513124,"data":"  try bf16-full-emulated   weights ~5.9 GiB, batch sizes [4, 2, 1]\n"}
+,{"stream_name":"stdout","time":25.745134668,"data":"  try int8                 weights ~3.7 GiB, batch sizes [2, 1]\n"}
+,{"stream_name":"stdout","time":25.745138092,"data":"  try nf4                  weights ~2.8 GiB, batch sizes [2, 1]\n"}
+,{"stream_name":"stdout","time":25.745893231,"data":"Hugging Face cache: default cache has \u003e= 8.0 GiB free\n"}
+,{"stream_name":"stdout","time":25.820549637,"data":"########## government_reports ##########\n"}
+,{"stream_name":"stdout","time":25.820576195,"data":"2026-12-23 01:03:51,400 INFO BM25 run: subset=paper_government_reports (100 queries, 972 pages) on kaggle; variants ['bm25', 'bm25_chunk']; OCR workers 4\n"}
+,{"stream_name":"stdout","time":25.821371412,"data":"2026-12-23 01:03:51,401 INFO loading pinned page images (hash-checked)...\n"}
+,{"stream_name":"stderr","time":26.788152506,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":26.788194594,"data":"\n"}
+,{"stream_name":"stderr","time":26.788201341,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":69.510857693,"data":"2026-12-23 01:04:34,887 INFO OCR 25/972 pages, 26s elapsed\n"}
+,{"stream_name":"stdout","time":89.120220903,"data":"2026-12-23 01:04:54,696 INFO OCR 50/972 pages, 46s elapsed\n"}
+,{"stream_name":"stdout","time":112.224738769,"data":"2026-12-23 01:05:17,794 INFO OCR 75/972 pages, 69s elapsed\n"}
+,{"stream_name":"stdout","time":139.906814776,"data":"2026-12-23 01:05:45,486 INFO OCR 100/972 pages, 96s elapsed\n"}
+,{"stream_name":"stdout","time":163.013508741,"data":"2026-12-23 01:06:08,583 INFO OCR 125/972 pages, 120s elapsed\n"}
+,{"stream_name":"stdout","time":193.674498741,"data":"2026-12-23 01:06:39,245 INFO OCR 150/972 pages, 150s elapsed\n"}
+,{"stream_name":"stdout","time":220.745317542,"data":"2026-12-23 01:07:06,323 INFO OCR 175/972 pages, 177s elapsed\n"}
+,{"stream_name":"stdout","time":249.923407866,"data":"2026-12-23 01:07:35,494 INFO OCR 200/972 pages, 206s elapsed\n"}
+,{"stream_name":"stdout","time":274.923735662,"data":"2026-12-23 01:08:00,503 INFO OCR 225/972 pages, 231s elapsed\n"}
+,{"stream_name":"stdout","time":294.885294738,"data":"2026-12-23 01:08:20,454 INFO OCR 250/972 pages, 251s elapsed\n"}
+,{"stream_name":"stdout","time":322.501643462,"data":"2026-12-23 01:08:48,080 INFO OCR 275/972 pages, 279s elapsed\n"}
+,{"stream_name":"stdout","time":343.582473199,"data":"2026-12-23 01:09:09,152 INFO OCR 300/972 pages, 300s elapsed\n"}
+,{"stream_name":"stdout","time":364.80569376,"data":"2026-12-23 01:09:30,384 INFO OCR 325/972 pages, 321s elapsed\n"}
+,{"stream_name":"stdout","time":389.408929573,"data":"2026-12-23 01:09:54,976 INFO OCR 350/972 pages, 346s elapsed\n"}
+,{"stream_name":"stdout","time":409.251395266,"data":"2026-12-23 01:10:14,830 INFO OCR 375/972 pages, 366s elapsed\n"}
+,{"stream_name":"stdout","time":436.66345569,"data":"2026-12-23 01:10:42,230 INFO OCR 400/972 pages, 393s elapsed\n"}
+,{"stream_name":"stdout","time":455.070532013,"data":"2026-12-23 01:11:00,646 INFO OCR 425/972 pages, 412s elapsed\n"}
+,{"stream_name":"stdout","time":485.412833172,"data":"2026-12-23 01:11:30,981 INFO OCR 450/972 pages, 442s elapsed\n"}
+,{"stream_name":"stdout","time":512.946208666,"data":"2026-12-23 01:11:58,525 INFO OCR 475/972 pages, 469s elapsed\n"}
+,{"stream_name":"stdout","time":537.884462638,"data":"2026-12-23 01:12:23,453 INFO OCR 500/972 pages, 494s elapsed\n"}
+,{"stream_name":"stdout","time":561.712132695,"data":"2026-12-23 01:12:47,291 INFO OCR 525/972 pages, 518s elapsed\n"}
+,{"stream_name":"stdout","time":580.889380596,"data":"2026-12-23 01:13:06,455 INFO OCR 550/972 pages, 537s elapsed\n"}
+,{"stream_name":"stdout","time":607.262775274,"data":"2026-12-23 01:13:32,841 INFO OCR 575/972 pages, 564s elapsed\n"}
+,{"stream_name":"stdout","time":636.324398406,"data":"2026-12-23 01:14:01,893 INFO OCR 600/972 pages, 593s elapsed\n"}
+,{"stream_name":"stdout","time":659.199771848,"data":"2026-12-23 01:14:24,778 INFO OCR 625/972 pages, 616s elapsed\n"}
+,{"stream_name":"stdout","time":684.633439925,"data":"2026-12-23 01:14:50,201 INFO OCR 650/972 pages, 641s elapsed\n"}
+,{"stream_name":"stdout","time":705.000029411,"data":"2026-12-23 01:15:10,576 INFO OCR 675/972 pages, 661s elapsed\n"}
+,{"stream_name":"stdout","time":725.623708283,"data":"2026-12-23 01:15:31,190 INFO OCR 700/972 pages, 682s elapsed\n"}
+,{"stream_name":"stdout","time":754.430152636,"data":"2026-12-23 01:16:00,010 INFO OCR 725/972 pages, 711s elapsed\n"}
+,{"stream_name":"stdout","time":784.200672079,"data":"2026-12-23 01:16:29,769 INFO OCR 750/972 pages, 741s elapsed\n"}
+,{"stream_name":"stdout","time":813.951427402,"data":"2026-12-23 01:16:59,527 INFO OCR 775/972 pages, 770s elapsed\n"}
+,{"stream_name":"stdout","time":843.559709108,"data":"2026-12-23 01:17:29,127 INFO OCR 800/972 pages, 800s elapsed\n"}
+,{"stream_name":"stdout","time":866.840226016,"data":"2026-12-23 01:17:52,420 INFO OCR 825/972 pages, 823s elapsed\n"}
+,{"stream_name":"stdout","time":888.649462708,"data":"2026-12-23 01:18:14,215 INFO OCR 850/972 pages, 845s elapsed\n"}
+,{"stream_name":"stdout","time":913.802745642,"data":"2026-12-23 01:18:39,381 INFO OCR 875/972 pages, 870s elapsed\n"}
+,{"stream_name":"stdout","time":938.444324547,"data":"2026-12-23 01:19:04,008 INFO OCR 900/972 pages, 895s elapsed\n"}
+,{"stream_name":"stdout","time":962.126578636,"data":"2026-12-23 01:19:27,700 INFO OCR 925/972 pages, 919s elapsed\n"}
+,{"stream_name":"stdout","time":980.07679254,"data":"2026-12-23 01:19:45,643 INFO OCR 950/972 pages, 937s elapsed\n"}
+,{"stream_name":"stdout","time":998.757924302,"data":"2026-12-23 01:20:04,337 INFO OCR 972/972 pages, 955s elapsed\n"}
+,{"stream_name":"stdout","time":998.809196195,"data":"2026-12-23 01:20:04,378 INFO OCR done: 972 fresh pages in 955s, 0 from cache (tesseract 5.3.4)\n"}
+,{"stream_name":"stdout","time":998.955546695,"data":"2026-12-23 01:20:04,519 INFO extraction failures (\u003c20 tokens): 22\n"}
+,{"stream_name":"stdout","time":998.956667346,"data":"2026-12-23 01:20:04,536 INFO chunking: 2.68 chunks/page (paper: 2.1)\n"}
+,{"stream_name":"stdout","time":1001.936078627,"data":"2026-12-23 01:20:07,511 INFO bm25: 972 BM25 documents over 972 pages\n"}
+,{"stream_name":"stdout","time":1002.268012184,"data":"2026-12-23 01:20:07,848 INFO bm25: sanity only (official metric = RE-06): {'ndcg@5': 0.8568, 'recall@5': 0.92, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":1002.300251929,"data":"2026-12-23 01:20:07,849 INFO wrote /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/rankings_bm25_paper_government_reports.json and /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/run_metadata_bm25_paper_government_reports.json\n"}
+,{"stream_name":"stdout","time":1008.725372156,"data":"2026-12-23 01:20:14,266 INFO bm25_chunk: 2604 BM25 documents over 972 pages\n"}
+,{"stream_name":"stdout","time":1009.057316071,"data":"2026-12-23 01:20:14,637 INFO bm25_chunk: sanity only (official metric = RE-06): {'ndcg@5': 0.8421, 'recall@5': 0.91, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":1009.082221212,"data":"2026-12-23 01:20:14,638 INFO wrote /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/rankings_bm25_chunk_paper_government_reports.json and /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/run_metadata_bm25_chunk_paper_government_reports.json\n"}
+,{"stream_name":"stdout","time":1009.287349585,"data":"hardware / plan:\n"}
+,{"stream_name":"stdout","time":1009.287384646,"data":"platform: kaggle | python 3.13.16 | RAM 31.3 GiB | CPUs 4\n"}
+,{"stream_name":"stdout","time":1009.287389616,"data":"GPU 0: Tesla T4 | 14.56 GiB total, 14.46 GiB free | cc 7.5 | native bf16: False\n"}
+,{"stream_name":"stdout","time":1009.287407339,"data":"GPU 1: Tesla T4 | 14.56 GiB total, 14.46 GiB free | cc 7.5 | native bf16: False\n"}
+,{"stream_name":"stdout","time":1009.287412913,"data":"  try fp16-full            weights ~5.9 GiB, batch sizes [4, 2, 1]\n"}
+,{"stream_name":"stdout","time":1009.287417928,"data":"  try bf16-full-emulated   weights ~5.9 GiB, batch sizes [4, 2, 1]\n"}
+,{"stream_name":"stdout","time":1009.287422713,"data":"  try int8                 weights ~3.7 GiB, batch sizes [2, 1]\n"}
+,{"stream_name":"stdout","time":1009.287427605,"data":"  try nf4                  weights ~2.8 GiB, batch sizes [2, 1]\n"}
+,{"stream_name":"stdout","time":1009.288345654,"data":"Hugging Face cache: default cache has \u003e= 8.0 GiB free\n"}
+,{"stream_name":"stdout","time":1009.289131014,"data":"loading pinned page images (hash-checked)...\n"}
+,{"stream_name":"stdout","time":1057.872724763,"data":"loading vidore/colpali-v1.3-hf@133a9eb0 as fp16-full ...\n"}
+,{"stream_name":"stdout","time":1104.760956869,"data":"selected fp16-full with page batch size 4\n"}
+,{"stream_name":"stdout","time":1104.773562341,"data":"2026-12-23 01:21:50,343 INFO run_class=official; deviations: ['float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol']\n"}
+,{"stream_name":"stdout","time":1105.157469929,"data":"2026-12-23 01:21:50,737 INFO indexing repetition 1/3 (972 pages, batch 4)\n"}
+,{"stream_name":"stdout","time":1176.627121246,"data":"2026-12-23 01:23:02,198 INFO   encoded 200/972 pages\n"}
+,{"stream_name":"stdout","time":1249.060289964,"data":"2026-12-23 01:24:14,632 INFO   encoded 400/972 pages\n"}
+,{"stream_name":"stdout","time":1322.501419803,"data":"2026-12-23 01:25:28,073 INFO   encoded 600/972 pages\n"}
+,{"stream_name":"stdout","time":1395.237183796,"data":"2026-12-23 01:26:40,808 INFO   encoded 800/972 pages\n"}
+,{"stream_name":"stdout","time":1457.77150282,"data":"2026-12-23 01:27:43,346 INFO   encoded 972/972 pages\n"}
+,{"stream_name":"stdout","time":1458.882283713,"data":"2026-12-23 01:27:44,457 INFO indexing repetition 2/3 (972 pages, batch 4)\n"}
+,{"stream_name":"stdout","time":1530.32923809,"data":"2026-12-23 01:28:55,900 INFO   encoded 200/972 pages\n"}
+,{"stream_name":"stdout","time":1603.133036461,"data":"2026-12-23 01:30:08,703 INFO   encoded 400/972 pages\n"}
+,{"stream_name":"stdout","time":1675.986219828,"data":"2026-12-23 01:31:21,557 INFO   encoded 600/972 pages\n"}
+,{"stream_name":"stdout","time":1748.840613066,"data":"2026-12-23 01:32:34,412 INFO   encoded 800/972 pages\n"}
+,{"stream_name":"stdout","time":1811.496487876,"data":"2026-12-23 01:33:37,071 INFO   encoded 972/972 pages\n"}
+,{"stream_name":"stdout","time":1812.598346752,"data":"2026-12-23 01:33:38,174 INFO indexing repetition 3/3 (972 pages, batch 4)\n"}
+,{"stream_name":"stdout","time":1884.33618344,"data":"2026-12-23 01:34:49,908 INFO   encoded 200/972 pages\n"}
+,{"stream_name":"stdout","time":1957.21520085,"data":"2026-12-23 01:36:02,786 INFO   encoded 400/972 pages\n"}
+,{"stream_name":"stdout","time":2030.048290447,"data":"2026-12-23 01:37:15,619 INFO   encoded 600/972 pages\n"}
+,{"stream_name":"stdout","time":2102.735659035,"data":"2026-12-23 01:38:28,307 INFO   encoded 800/972 pages\n"}
+,{"stream_name":"stdout","time":2165.28052792,"data":"2026-12-23 01:39:30,852 INFO   encoded 972/972 pages\n"}
+,{"stream_name":"stdout","time":2185.276590033,"data":"2026-12-23 01:39:50,856 INFO sanity only (official metric = RE-06): {'ndcg@5': 0.9609, 'recall@5': 1.0, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":2185.277428514,"data":"2026-12-23 01:39:50,857 INFO wrote /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/rankings_colpali_paper_government_reports.json and /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/run_metadata_colpali_paper_government_reports.json\n"}
+,{"stream_name":"stdout","time":2185.476965333,"data":"########## healthcare_industry ##########\n"}
+,{"stream_name":"stdout","time":2185.51654001,"data":"2026-12-23 01:39:51,096 INFO BM25 run: subset=paper_healthcare_industry (100 queries, 965 pages) on kaggle; variants ['bm25', 'bm25_chunk']; OCR workers 4\n"}
+,{"stream_name":"stdout","time":2185.517461306,"data":"2026-12-23 01:39:51,097 INFO loading pinned page images (hash-checked)...\n"}
+,{"stream_name":"stdout","time":2218.642436876,"data":"2026-12-23 01:40:24,201 INFO OCR 25/965 pages, 17s elapsed\n"}
+,{"stream_name":"stdout","time":2241.807825278,"data":"2026-12-23 01:40:47,383 INFO OCR 50/965 pages, 41s elapsed\n"}
+,{"stream_name":"stdout","time":2264.825417638,"data":"2026-12-23 01:41:10,381 INFO OCR 75/965 pages, 64s elapsed\n"}
+,{"stream_name":"stdout","time":2292.222089868,"data":"2026-12-23 01:41:37,800 INFO OCR 100/965 pages, 91s elapsed\n"}
+,{"stream_name":"stdout","time":2320.044256547,"data":"2026-12-23 01:42:05,602 INFO OCR 125/965 pages, 119s elapsed\n"}
+,{"stream_name":"stdout","time":2339.707395197,"data":"2026-12-23 01:42:25,284 INFO OCR 150/965 pages, 139s elapsed\n"}
+,{"stream_name":"stdout","time":2364.088591319,"data":"2026-12-23 01:42:49,644 INFO OCR 175/965 pages, 163s elapsed\n"}
+,{"stream_name":"stdout","time":2381.379870566,"data":"2026-12-23 01:43:06,958 INFO OCR 200/965 pages, 180s elapsed\n"}
+,{"stream_name":"stdout","time":2400.578786867,"data":"2026-12-23 01:43:26,138 INFO OCR 225/965 pages, 199s elapsed\n"}
+,{"stream_name":"stdout","time":2420.864221985,"data":"2026-12-23 01:43:46,444 INFO OCR 250/965 pages, 220s elapsed\n"}
+,{"stream_name":"stdout","time":2438.868787437,"data":"2026-12-23 01:44:04,427 INFO OCR 275/965 pages, 238s elapsed\n"}
+,{"stream_name":"stdout","time":2467.599878163,"data":"2026-12-23 01:44:33,178 INFO OCR 300/965 pages, 266s elapsed\n"}
+,{"stream_name":"stdout","time":2492.015474388,"data":"2026-12-23 01:44:57,573 INFO OCR 325/965 pages, 291s elapsed\n"}
+,{"stream_name":"stdout","time":2515.921658386,"data":"2026-12-23 01:45:21,500 INFO OCR 350/965 pages, 315s elapsed\n"}
+,{"stream_name":"stdout","time":2541.826445792,"data":"2026-12-23 01:45:47,381 INFO OCR 375/965 pages, 341s elapsed\n"}
+,{"stream_name":"stdout","time":2561.245058881,"data":"2026-12-23 01:46:06,822 INFO OCR 400/965 pages, 360s elapsed\n"}
+,{"stream_name":"stdout","time":2585.818481881,"data":"2026-12-23 01:46:31,376 INFO OCR 425/965 pages, 385s elapsed\n"}
+,{"stream_name":"stdout","time":2616.938451303,"data":"2026-12-23 01:47:02,495 INFO OCR 450/965 pages, 416s elapsed\n"}
+,{"stream_name":"stdout","time":2635.940225219,"data":"2026-12-23 01:47:21,517 INFO OCR 475/965 pages, 435s elapsed\n"}
+,{"stream_name":"stdout","time":2659.979421643,"data":"2026-12-23 01:47:45,535 INFO OCR 500/965 pages, 459s elapsed\n"}
+,{"stream_name":"stdout","time":2693.14284939,"data":"2026-12-23 01:48:18,697 INFO OCR 525/965 pages, 492s elapsed\n"}
+,{"stream_name":"stdout","time":2715.454871687,"data":"2026-12-23 01:48:41,033 INFO OCR 550/965 pages, 514s elapsed\n"}
+,{"stream_name":"stdout","time":2737.882434121,"data":"2026-12-23 01:49:03,439 INFO OCR 575/965 pages, 537s elapsed\n"}
+,{"stream_name":"stdout","time":2761.267786062,"data":"2026-12-23 01:49:26,847 INFO OCR 600/965 pages, 560s elapsed\n"}
+,{"stream_name":"stdout","time":2786.526414957,"data":"2026-12-23 01:49:52,084 INFO OCR 625/965 pages, 585s elapsed\n"}
+,{"stream_name":"stdout","time":2815.128476026,"data":"2026-12-23 01:50:20,707 INFO OCR 650/965 pages, 614s elapsed\n"}
+,{"stream_name":"stdout","time":2847.430433289,"data":"2026-12-23 01:50:52,987 INFO OCR 675/965 pages, 646s elapsed\n"}
+,{"stream_name":"stdout","time":2879.161630716,"data":"2026-12-23 01:51:24,717 INFO OCR 700/965 pages, 678s elapsed\n"}
+,{"stream_name":"stdout","time":2916.059579354,"data":"2026-12-23 01:52:01,615 INFO OCR 725/965 pages, 715s elapsed\n"}
+,{"stream_name":"stdout","time":2950.032442942,"data":"2026-12-23 01:52:35,580 INFO OCR 750/965 pages, 749s elapsed\n"}
+,{"stream_name":"stdout","time":2967.90106759,"data":"2026-12-23 01:52:53,479 INFO OCR 775/965 pages, 767s elapsed\n"}
+,{"stream_name":"stdout","time":2988.147426666,"data":"2026-12-23 01:53:13,705 INFO OCR 800/965 pages, 787s elapsed\n"}
+,{"stream_name":"stdout","time":3007.076997272,"data":"2026-12-23 01:53:32,655 INFO OCR 825/965 pages, 806s elapsed\n"}
+,{"stream_name":"stdout","time":3033.861493691,"data":"2026-12-23 01:53:59,416 INFO OCR 850/965 pages, 833s elapsed\n"}
+,{"stream_name":"stdout","time":3048.581025075,"data":"2026-12-23 01:54:14,159 INFO OCR 875/965 pages, 847s elapsed\n"}
+,{"stream_name":"stdout","time":3072.985747548,"data":"2026-12-23 01:54:38,539 INFO OCR 900/965 pages, 872s elapsed\n"}
+,{"stream_name":"stdout","time":3096.654429733,"data":"2026-12-23 01:55:02,232 INFO OCR 925/965 pages, 896s elapsed\n"}
+,{"stream_name":"stdout","time":3110.123558456,"data":"2026-12-23 01:55:15,676 INFO OCR 950/965 pages, 909s elapsed\n"}
+,{"stream_name":"stdout","time":3121.71034,"data":"2026-12-23 01:55:27,290 INFO OCR 965/965 pages, 921s elapsed\n"}
+,{"stream_name":"stdout","time":3121.775864594,"data":"2026-12-23 01:55:27,324 INFO OCR done: 965 fresh pages in 921s, 0 from cache (tesseract 5.3.4)\n"}
+,{"stream_name":"stdout","time":3121.883699634,"data":"2026-12-23 01:55:27,448 INFO extraction failures (\u003c20 tokens): 29\n"}
+,{"stream_name":"stdout","time":3121.884687441,"data":"2026-12-23 01:55:27,464 INFO chunking: 2.58 chunks/page (paper: 2.1)\n"}
+,{"stream_name":"stdout","time":3124.882609901,"data":"2026-12-23 01:55:30,452 INFO bm25: 965 BM25 documents over 965 pages\n"}
+,{"stream_name":"stdout","time":3125.183312962,"data":"2026-12-23 01:55:30,763 INFO bm25: sanity only (official metric = RE-06): {'ndcg@5': 0.8777, 'recall@5': 0.95, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":3125.184137775,"data":"2026-12-23 01:55:30,764 INFO wrote /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/rankings_bm25_paper_healthcare_industry.json and /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/run_metadata_bm25_paper_healthcare_industry.json\n"}
+,{"stream_name":"stdout","time":3131.098965441,"data":"2026-12-23 01:55:36,645 INFO bm25_chunk: 2485 BM25 documents over 965 pages\n"}
+,{"stream_name":"stdout","time":3131.416041695,"data":"2026-12-23 01:55:36,995 INFO bm25_chunk: sanity only (official metric = RE-06): {'ndcg@5': 0.8849, 'recall@5': 0.96, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":3131.433040995,"data":"2026-12-23 01:55:36,996 INFO wrote /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/rankings_bm25_chunk_paper_healthcare_industry.json and /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/run_metadata_bm25_chunk_paper_healthcare_industry.json\n"}
+,{"stream_name":"stdout","time":3131.818014315,"data":"hardware / plan:\n"}
+,{"stream_name":"stdout","time":3131.818046633,"data":"platform: kaggle | python 3.13.16 | RAM 31.3 GiB | CPUs 4\n"}
+,{"stream_name":"stdout","time":3131.818050068,"data":"GPU 0: Tesla T4 | 14.56 GiB total, 8.98 GiB free | cc 7.5 | native bf16: False\n"}
+,{"stream_name":"stdout","time":3131.818052637,"data":"GPU 1: Tesla T4 | 14.56 GiB total, 14.46 GiB free | cc 7.5 | native bf16: False\n"}
+,{"stream_name":"stdout","time":3131.818054898,"data":"  try fp16-full            weights ~5.9 GiB, batch sizes [4, 2, 1]\n"}
+,{"stream_name":"stdout","time":3131.818057193,"data":"  try bf16-full-emulated   weights ~5.9 GiB, batch sizes [4, 2, 1]\n"}
+,{"stream_name":"stdout","time":3131.818059363,"data":"  try int8                 weights ~3.7 GiB, batch sizes [2, 1]\n"}
+,{"stream_name":"stdout","time":3131.818061642,"data":"  try nf4                  weights ~2.8 GiB, batch sizes [2, 1]\n"}
+,{"stream_name":"stdout","time":3131.819056341,"data":"Hugging Face cache: default cache has \u003e= 8.0 GiB free\n"}
+,{"stream_name":"stdout","time":3131.81992784,"data":"loading pinned page images (hash-checked)...\n"}
+,{"stream_name":"stdout","time":3149.576820873,"data":"loading vidore/colpali-v1.3-hf@133a9eb0 as fp16-full ...\n"}
+,{"stream_name":"stdout","time":3157.155223165,"data":"selected fp16-full with page batch size 4\n"}
+,{"stream_name":"stdout","time":3157.160257615,"data":"2026-12-23 01:56:02,737 INFO run_class=official; deviations: ['float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol']\n"}
+,{"stream_name":"stdout","time":3157.519936889,"data":"2026-12-23 01:56:03,100 INFO indexing repetition 1/3 (965 pages, batch 4)\n"}
+,{"stream_name":"stdout","time":3226.532438891,"data":"2026-12-23 01:57:12,102 INFO   encoded 200/965 pages\n"}
+,{"stream_name":"stdout","time":3293.956095788,"data":"2026-12-23 01:58:19,519 INFO   encoded 400/965 pages\n"}
+,{"stream_name":"stdout","time":3361.226794176,"data":"2026-12-23 01:59:26,796 INFO   encoded 600/965 pages\n"}
+,{"stream_name":"stdout","time":3429.129647197,"data":"2026-12-23 02:00:34,692 INFO   encoded 800/965 pages\n"}
+,{"stream_name":"stdout","time":3485.786014217,"data":"2026-12-23 02:01:31,359 INFO   encoded 965/965 pages\n"}
+,{"stream_name":"stdout","time":3486.022112976,"data":"2026-12-23 02:01:31,598 INFO indexing repetition 2/3 (965 pages, batch 4)\n"}
+,{"stream_name":"stdout","time":3552.292189612,"data":"2026-12-23 02:02:37,861 INFO   encoded 200/965 pages\n"}
+,{"stream_name":"stdout","time":3619.480262986,"data":"2026-12-23 02:03:45,043 INFO   encoded 400/965 pages\n"}
+,{"stream_name":"stdout","time":3686.847881905,"data":"2026-12-23 02:04:52,417 INFO   encoded 600/965 pages\n"}
+,{"stream_name":"stdout","time":3754.288997133,"data":"2026-12-23 02:05:59,858 INFO   encoded 800/965 pages\n"}
+,{"stream_name":"stdout","time":3810.770330609,"data":"2026-12-23 02:06:56,339 INFO   encoded 965/965 pages\n"}
+,{"stream_name":"stdout","time":3811.008095802,"data":"2026-12-23 02:06:56,582 INFO indexing repetition 3/3 (965 pages, batch 4)\n"}
+,{"stream_name":"stdout","time":3877.401999236,"data":"2026-12-23 02:08:02,970 INFO   encoded 200/965 pages\n"}
+,{"stream_name":"stdout","time":3944.766987039,"data":"2026-12-23 02:09:10,337 INFO   encoded 400/965 pages\n"}
+,{"stream_name":"stdout","time":4012.118235521,"data":"2026-12-23 02:10:17,687 INFO   encoded 600/965 pages\n"}
+,{"stream_name":"stdout","time":4079.468332698,"data":"2026-12-23 02:11:25,037 INFO   encoded 800/965 pages\n"}
+,{"stream_name":"stdout","time":4135.839691419,"data":"2026-12-23 02:12:21,412 INFO   encoded 965/965 pages\n"}
+,{"stream_name":"stdout","time":4154.587923656,"data":"2026-12-23 02:12:40,167 INFO sanity only (official metric = RE-06): {'ndcg@5': 0.9789, 'recall@5': 1.0, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":4154.588770434,"data":"2026-12-23 02:12:40,168 INFO wrote /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/rankings_colpali_paper_healthcare_industry.json and /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/run_metadata_colpali_paper_healthcare_industry.json\n"}
+,{"stream_name":"stdout","time":4154.789063791,"data":"########## artificial_intelligence ##########\n"}
+,{"stream_name":"stdout","time":4154.80694725,"data":"2026-12-23 02:12:40,387 INFO BM25 run: subset=paper_artificial_intelligence (100 queries, 968 pages) on kaggle; variants ['bm25', 'bm25_chunk']; OCR workers 4\n"}
+,{"stream_name":"stdout","time":4154.807777368,"data":"2026-12-23 02:12:40,388 INFO loading pinned page images (hash-checked)...\n"}
+,{"stream_name":"stdout","time":4189.286429338,"data":"2026-12-23 02:13:14,836 INFO OCR 25/968 pages, 21s elapsed\n"}
+,{"stream_name":"stdout","time":4206.237575272,"data":"2026-12-23 02:13:31,816 INFO OCR 50/968 pages, 38s elapsed\n"}
+,{"stream_name":"stdout","time":4227.050518466,"data":"2026-12-23 02:13:52,600 INFO OCR 75/968 pages, 59s elapsed\n"}
+,{"stream_name":"stdout","time":4254.946458754,"data":"2026-12-23 02:14:20,523 INFO OCR 100/968 pages, 87s elapsed\n"}
+,{"stream_name":"stdout","time":4287.162475314,"data":"2026-12-23 02:14:52,712 INFO OCR 125/968 pages, 119s elapsed\n"}
+,{"stream_name":"stdout","time":4307.025408828,"data":"2026-12-23 02:15:12,601 INFO OCR 150/968 pages, 139s elapsed\n"}
+,{"stream_name":"stdout","time":4329.127315216,"data":"2026-12-23 02:15:34,677 INFO OCR 175/968 pages, 161s elapsed\n"}
+,{"stream_name":"stdout","time":4354.1487764,"data":"2026-12-23 02:15:59,727 INFO OCR 200/968 pages, 186s elapsed\n"}
+,{"stream_name":"stdout","time":4381.543445832,"data":"2026-12-23 02:16:27,092 INFO OCR 225/968 pages, 214s elapsed\n"}
+,{"stream_name":"stdout","time":4413.008409145,"data":"2026-12-23 02:16:58,560 INFO OCR 250/968 pages, 245s elapsed\n"}
+,{"stream_name":"stdout","time":4442.909213458,"data":"2026-12-23 02:17:28,487 INFO OCR 275/968 pages, 275s elapsed\n"}
+,{"stream_name":"stdout","time":4468.5712996,"data":"2026-12-23 02:17:54,121 INFO OCR 300/968 pages, 301s elapsed\n"}
+,{"stream_name":"stdout","time":4479.546570845,"data":"2026-12-23 02:18:05,125 INFO OCR 325/968 pages, 312s elapsed\n"}
+,{"stream_name":"stdout","time":4488.105413782,"data":"2026-12-23 02:18:13,685 INFO OCR 350/968 pages, 320s elapsed\n"}
+,{"stream_name":"stdout","time":4496.142251946,"data":"2026-12-23 02:18:21,720 INFO OCR 375/968 pages, 328s elapsed\n"}
+,{"stream_name":"stdout","time":4519.318417857,"data":"2026-12-23 02:18:44,868 INFO OCR 400/968 pages, 352s elapsed\n"}
+,{"stream_name":"stdout","time":4540.605588295,"data":"2026-12-23 02:19:06,184 INFO OCR 425/968 pages, 373s elapsed\n"}
+,{"stream_name":"stdout","time":4564.146418189,"data":"2026-12-23 02:19:29,692 INFO OCR 450/968 pages, 396s elapsed\n"}
+,{"stream_name":"stdout","time":4583.682120786,"data":"2026-12-23 02:19:49,260 INFO OCR 475/968 pages, 416s elapsed\n"}
+,{"stream_name":"stdout","time":4611.062304785,"data":"2026-12-23 02:20:16,604 INFO OCR 500/968 pages, 443s elapsed\n"}
+,{"stream_name":"stdout","time":4636.121857816,"data":"2026-12-23 02:20:41,698 INFO OCR 525/968 pages, 468s elapsed\n"}
+,{"stream_name":"stdout","time":4665.285626973,"data":"2026-12-23 02:21:10,835 INFO OCR 550/968 pages, 497s elapsed\n"}
+,{"stream_name":"stdout","time":4694.489999558,"data":"2026-12-23 02:21:40,069 INFO OCR 575/968 pages, 527s elapsed\n"}
+,{"stream_name":"stdout","time":4722.026468435,"data":"2026-12-23 02:22:07,570 INFO OCR 600/968 pages, 554s elapsed\n"}
+,{"stream_name":"stdout","time":4755.548467468,"data":"2026-12-23 02:22:41,097 INFO OCR 625/968 pages, 588s elapsed\n"}
+,{"stream_name":"stdout","time":4769.808507282,"data":"2026-12-23 02:22:55,388 INFO OCR 650/968 pages, 602s elapsed\n"}
+,{"stream_name":"stdout","time":4783.984824331,"data":"2026-12-23 02:23:09,564 INFO OCR 675/968 pages, 616s elapsed\n"}
+,{"stream_name":"stdout","time":4809.106812725,"data":"2026-12-23 02:23:34,655 INFO OCR 700/968 pages, 641s elapsed\n"}
+,{"stream_name":"stdout","time":4821.789059169,"data":"2026-12-23 02:23:47,367 INFO OCR 725/968 pages, 654s elapsed\n"}
+,{"stream_name":"stdout","time":4834.481568678,"data":"2026-12-23 02:24:00,061 INFO OCR 750/968 pages, 667s elapsed\n"}
+,{"stream_name":"stdout","time":4847.544245637,"data":"2026-12-23 02:24:13,087 INFO OCR 775/968 pages, 680s elapsed\n"}
+,{"stream_name":"stdout","time":4866.257640974,"data":"2026-12-23 02:24:31,835 INFO OCR 800/968 pages, 698s elapsed\n"}
+,{"stream_name":"stdout","time":4900.026210639,"data":"2026-12-23 02:25:05,574 INFO OCR 825/968 pages, 732s elapsed\n"}
+,{"stream_name":"stdout","time":4932.733424891,"data":"2026-12-23 02:25:38,283 INFO OCR 850/968 pages, 765s elapsed\n"}
+,{"stream_name":"stdout","time":4959.700000459,"data":"2026-12-23 02:26:05,278 INFO OCR 875/968 pages, 792s elapsed\n"}
+,{"stream_name":"stdout","time":4979.297444665,"data":"2026-12-23 02:26:24,844 INFO OCR 900/968 pages, 811s elapsed\n"}
+,{"stream_name":"stdout","time":4997.9588424,"data":"2026-12-23 02:26:43,537 INFO OCR 925/968 pages, 830s elapsed\n"}
+,{"stream_name":"stdout","time":5016.031506071,"data":"2026-12-23 02:27:01,579 INFO OCR 950/968 pages, 848s elapsed\n"}
+,{"stream_name":"stdout","time":5037.73035637,"data":"2026-12-23 02:27:23,310 INFO OCR 968/968 pages, 870s elapsed\n"}
+,{"stream_name":"stdout","time":5037.796653508,"data":"2026-12-23 02:27:23,344 INFO OCR done: 968 fresh pages in 870s, 0 from cache (tesseract 5.3.4)\n"}
+,{"stream_name":"stdout","time":5037.914308642,"data":"2026-12-23 02:27:23,478 INFO extraction failures (\u003c20 tokens): 33\n"}
+,{"stream_name":"stdout","time":5037.915343305,"data":"2026-12-23 02:27:23,494 INFO chunking: 2.41 chunks/page (paper: 2.1)\n"}
+,{"stream_name":"stdout","time":5040.957182155,"data":"2026-12-23 02:27:26,499 INFO bm25: 968 BM25 documents over 968 pages\n"}
+,{"stream_name":"stdout","time":5041.249697235,"data":"2026-12-23 02:27:26,829 INFO bm25: sanity only (official metric = RE-06): {'ndcg@5': 0.961, 'recall@5': 1.0, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":5041.276122796,"data":"2026-12-23 02:27:26,830 INFO wrote /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/rankings_bm25_paper_artificial_intelligence.json and /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/run_metadata_bm25_paper_artificial_intelligence.json\n"}
+,{"stream_name":"stdout","time":5046.679923987,"data":"2026-12-23 02:27:32,222 INFO bm25_chunk: 2329 BM25 documents over 968 pages\n"}
+,{"stream_name":"stdout","time":5046.999699081,"data":"2026-12-23 02:27:32,579 INFO bm25_chunk: sanity only (official metric = RE-06): {'ndcg@5': 0.928, 'recall@5': 0.97, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":5047.017095137,"data":"2026-12-23 02:27:32,580 INFO wrote /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/rankings_bm25_chunk_paper_artificial_intelligence.json and /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/run_metadata_bm25_chunk_paper_artificial_intelligence.json\n"}
+,{"stream_name":"stdout","time":5047.420995879,"data":"hardware / plan:\n"}
+,{"stream_name":"stdout","time":5047.421031221,"data":"platform: kaggle | python 3.13.16 | RAM 31.3 GiB | CPUs 4\n"}
+,{"stream_name":"stdout","time":5047.421037743,"data":"GPU 0: Tesla T4 | 14.56 GiB total, 8.98 GiB free | cc 7.5 | native bf16: False\n"}
+,{"stream_name":"stdout","time":5047.421043692,"data":"GPU 1: Tesla T4 | 14.56 GiB total, 8.98 GiB free | cc 7.5 | native bf16: False\n"}
+,{"stream_name":"stdout","time":5047.421049717,"data":"  try fp16-full            weights ~5.9 GiB, batch sizes [4, 2, 1]\n"}
+,{"stream_name":"stdout","time":5047.421055053,"data":"  try bf16-full-emulated   weights ~5.9 GiB, batch sizes [4, 2, 1]\n"}
+,{"stream_name":"stdout","time":5047.421060738,"data":"  try int8                 weights ~3.7 GiB, batch sizes [2, 1]\n"}
+,{"stream_name":"stdout","time":5047.421066306,"data":"  try nf4                  weights ~2.8 GiB, batch sizes [2, 1]\n"}
+,{"stream_name":"stdout","time":5047.422225188,"data":"Hugging Face cache: default cache has \u003e= 8.0 GiB free\n"}
+,{"stream_name":"stdout","time":5047.423010018,"data":"loading pinned page images (hash-checked)...\n"}
+,{"stream_name":"stdout","time":5066.40899535,"data":"loading vidore/colpali-v1.3-hf@133a9eb0 as fp16-full ...\n"}
+,{"stream_name":"stdout","time":5073.903735409,"data":"selected fp16-full with page batch size 4\n"}
+,{"stream_name":"stdout","time":5073.909697359,"data":"2026-12-23 02:27:59,485 INFO run_class=official; deviations: ['float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol']\n"}
+,{"stream_name":"stdout","time":5074.265803204,"data":"2026-12-23 02:27:59,845 INFO indexing repetition 1/3 (968 pages, batch 4)\n"}
+,{"stream_name":"stdout","time":5145.906921422,"data":"2026-12-23 02:29:11,474 INFO   encoded 200/968 pages\n"}
+,{"stream_name":"stdout","time":5218.64216356,"data":"2026-12-23 02:30:24,211 INFO   encoded 400/968 pages\n"}
+,{"stream_name":"stdout","time":5291.675194553,"data":"2026-12-23 02:31:37,241 INFO   encoded 600/968 pages\n"}
+,{"stream_name":"stdout","time":5364.559422166,"data":"2026-12-23 02:32:50,126 INFO   encoded 800/968 pages\n"}
+,{"stream_name":"stdout","time":5426.000509712,"data":"2026-12-23 02:33:51,571 INFO   encoded 968/968 pages\n"}
+,{"stream_name":"stdout","time":5427.10566834,"data":"2026-12-23 02:33:52,685 INFO indexing repetition 2/3 (968 pages, batch 4)\n"}
+,{"stream_name":"stdout","time":5499.431085592,"data":"2026-12-23 02:35:04,999 INFO   encoded 200/968 pages\n"}
+,{"stream_name":"stdout","time":5572.768580116,"data":"2026-12-23 02:36:18,336 INFO   encoded 400/968 pages\n"}
+,{"stream_name":"stdout","time":5646.073251761,"data":"2026-12-23 02:37:31,631 INFO   encoded 600/968 pages\n"}
+,{"stream_name":"stdout","time":5719.12799915,"data":"2026-12-23 02:38:44,694 INFO   encoded 800/968 pages\n"}
+,{"stream_name":"stdout","time":5780.380560217,"data":"2026-12-23 02:39:45,950 INFO   encoded 968/968 pages\n"}
+,{"stream_name":"stdout","time":5781.480886798,"data":"2026-12-23 02:39:47,060 INFO indexing repetition 3/3 (968 pages, batch 4)\n"}
+,{"stream_name":"stdout","time":5853.388095248,"data":"2026-12-23 02:40:58,954 INFO   encoded 200/968 pages\n"}
+,{"stream_name":"stdout","time":5926.267428766,"data":"2026-12-23 02:42:11,835 INFO   encoded 400/968 pages\n"}
+,{"stream_name":"stdout","time":5999.13199223,"data":"2026-12-23 02:43:24,699 INFO   encoded 600/968 pages\n"}
+,{"stream_name":"stdout","time":6072.00478714,"data":"2026-12-23 02:44:37,571 INFO   encoded 800/968 pages\n"}
+,{"stream_name":"stdout","time":6133.107691022,"data":"2026-12-23 02:45:38,678 INFO   encoded 968/968 pages\n"}
+,{"stream_name":"stdout","time":6153.039844941,"data":"2026-12-23 02:45:58,619 INFO sanity only (official metric = RE-06): {'ndcg@5': 0.9663, 'recall@5': 0.97, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6153.040698403,"data":"2026-12-23 02:45:58,620 INFO wrote /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/rankings_colpali_paper_artificial_intelligence.json and /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a/run_metadata_colpali_paper_artificial_intelligence.json\n"}
+,{"stream_name":"stdout","time":6153.220102169,"data":"results: /kaggle/working/cs419-seminar/docs/results/paired/575829bd49034435a78b23cdee437a9a\n"}
+,{"stream_name":"stdout","time":6153.267151363,"data":"=== government_reports\n"}
+,{"stream_name":"stdout","time":6153.267193465,"data":"run_class : official\n"}
+,{"stream_name":"stdout","time":6153.267199469,"data":"deviations:\n"}
+,{"stream_name":"stdout","time":6153.267204208,"data":"  - float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol\n"}
+,{"stream_name":"stdout","time":6153.267208725,"data":"config    : fp16-full | dtype fp16 | quant None | page batch 4 | device cuda:0\n"}
+,{"stream_name":"stdout","time":6153.267213993,"data":"indexing  : 0.364 s/page  (peak GPU {'max_allocated_gib': 6.769, 'max_reserved_gib': 7.068})\n"}
+,{"stream_name":"stdout","time":6153.267218375,"data":"query     : 35.6 ms mean  (encode 30.2, score 5.4)\n"}
+,{"stream_name":"stdout","time":6153.267222796,"data":"index size: 257.5 KiB/page (paper: 257.5)\n"}
+,{"stream_name":"stdout","time":6153.267227004,"data":"sanity metrics (official metric is RE-06): {'ndcg@5': 0.9609, 'recall@5': 1.0, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6153.267231557,"data":"queries whose gold page is tied with another page: 0\n"}
+,{"stream_name":"stdout","time":6153.267236341,"data":"bm25      : run_class official | sanity {'ndcg@5': 0.8568, 'recall@5': 0.92, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6153.267241249,"data":"bm25_chunk: run_class official | sanity {'ndcg@5': 0.8421, 'recall@5': 0.91, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6153.2672572,"data":"=== healthcare_industry\n"}
+,{"stream_name":"stdout","time":6153.267260657,"data":"run_class : official\n"}
+,{"stream_name":"stdout","time":6153.267263852,"data":"deviations:\n"}
+,{"stream_name":"stdout","time":6153.26726691,"data":"  - float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol\n"}
+,{"stream_name":"stdout","time":6153.267271812,"data":"config    : fp16-full | dtype fp16 | quant None | page batch 4 | device cuda:1\n"}
+,{"stream_name":"stdout","time":6153.267280016,"data":"indexing  : 0.338 s/page  (peak GPU {'max_allocated_gib': 6.759, 'max_reserved_gib': 7.088})\n"}
+,{"stream_name":"stdout","time":6153.267282807,"data":"query     : 35.0 ms mean  (encode 29.7, score 5.2)\n"}
+,{"stream_name":"stdout","time":6153.267285022,"data":"index size: 257.5 KiB/page (paper: 257.5)\n"}
+,{"stream_name":"stdout","time":6153.267287142,"data":"sanity metrics (official metric is RE-06): {'ndcg@5': 0.9789, 'recall@5': 1.0, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6153.267289451,"data":"queries whose gold page is tied with another page: 0\n"}
+,{"stream_name":"stdout","time":6153.267291594,"data":"bm25      : run_class official | sanity {'ndcg@5': 0.8777, 'recall@5': 0.95, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6153.267293859,"data":"bm25_chunk: run_class official | sanity {'ndcg@5': 0.8849, 'recall@5': 0.96, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6153.267296091,"data":"=== artificial_intelligence\n"}
+,{"stream_name":"stdout","time":6153.267298202,"data":"run_class : official\n"}
+,{"stream_name":"stdout","time":6153.267300366,"data":"deviations:\n"}
+,{"stream_name":"stdout","time":6153.267302399,"data":"  - float16 instead of bfloat16 (GPU has no native bf16); allowed by the protocol\n"}
+,{"stream_name":"stdout","time":6153.267304592,"data":"config    : fp16-full | dtype fp16 | quant None | page batch 4 | device cuda:0\n"}
+,{"stream_name":"stdout","time":6153.267306838,"data":"indexing  : 0.365 s/page  (peak GPU {'max_allocated_gib': 6.759, 'max_reserved_gib': 7.062})\n"}
+,{"stream_name":"stdout","time":6153.267309083,"data":"query     : 35.7 ms mean  (encode 30.3, score 5.4)\n"}
+,{"stream_name":"stdout","time":6153.267311228,"data":"index size: 257.5 KiB/page (paper: 257.5)\n"}
+,{"stream_name":"stdout","time":6153.267313361,"data":"sanity metrics (official metric is RE-06): {'ndcg@5': 0.9663, 'recall@5': 0.97, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6153.2673156,"data":"queries whose gold page is tied with another page: 0\n"}
+,{"stream_name":"stdout","time":6153.267319367,"data":"bm25      : run_class official | sanity {'ndcg@5': 0.961, 'recall@5': 1.0, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6153.267321671,"data":"bm25_chunk: run_class official | sanity {'ndcg@5': 0.928, 'recall@5': 0.97, 'n_queries': 100}\n"}
+,{"stream_name":"stdout","time":6155.254530532,"data":"/kaggle/working/paired_re05_paper_575829bd49034435a78b23cdee437a9a.zip\n"}
+,{"stream_name":"stderr","time":6162.450836414,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":6162.45087419,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":6162.632984836,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":6162.633026187,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":6163.429582278,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":6163.563861441,"data":"[NbConvertApp] Writing 265268 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":6166.124048401,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":6166.705265519,"data":"[NbConvertApp] Writing 518570 bytes to __results__.html\n"}
+]

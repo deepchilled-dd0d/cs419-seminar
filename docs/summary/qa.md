@@ -22,13 +22,14 @@ has no clear difference. The paper's 81.3/65.5 numbers cover ten tasks and a
 different checkpoint and text pipeline.
 
 **Is this independently reproducible?** Saved rankings pass evaluator checks.
-The new versioned Energy full-pool paired rerun records a clean code commit and
-shared session ID, but historical runs still have missing notebook versions
-and dirty-source provenance. This rerun does not recover their exact source.
-The paired Energy timings use one Kaggle session, but BM25 OCR runs on CPU and
+New versioned full-pool paired reruns cover all four tasks and record clean
+code commits and shared session IDs per task, but historical runs still have
+missing notebook versions and dirty-source provenance. These reruns do not
+recover their exact historical source.
+Each task's paired timing uses one Kaggle session, but BM25 OCR runs on CPU and
 ColPali encoding on GPU with different timing boundaries, so they do not
-establish a hardware-controlled speedup. The other three full-task timings
-remain from separate sessions.
+establish a hardware-controlled speedup. The new runs do not recover the
+historical source provenance.
 
 **Does MaxSim require training at query time?** No. The authors train projection
 and LoRA adapters with gold-versus-hardest-in-batch-negative loss. Our experiment

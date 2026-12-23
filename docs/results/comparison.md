@@ -288,6 +288,27 @@ four CPU workers; ColPali page-image encoding 0.371 s/page on T4 fp16, batch
 BM25 and 35.70 ms for ColPali. BM25 indexing includes OCR and index build;
 ColPali timing excludes JPEG decoding and model loading. These CPU/GPU phases
 have different boundaries; the paired session does not make them a controlled
-speedup experiment. The other three task timings remain the original separate
-session observations. Historical notebook-version/source provenance is not
+speedup experiment. Historical notebook-version/source provenance is not
 recovered by this new run.
+
+## Supplemental paired Government, Healthcare and AI reruns (23/12/2026)
+
+Kaggle kernel version 3 ran the full Government reports, Healthcare industry,
+and Artificial intelligence task pools with fresh BM25 OCR. Each task's two
+systems shared a session ID. Full result archive and per-task timing details:
+[`three task pair record`](paired/three_tasks_full_575829bd49034435a78b23cdee437a9a/README.md).
+The evaluator verified every task against its saved hand references and
+closed-form metric check. Combining these results with the Energy paired run
+preserves the report's 4-task macro quality numbers exactly after rounding.
+
+| Task | Pages | BM25 OCR + build (s/page) | ColPali encoding (s/page) | BM25 query (ms) | Chunk query (ms) | ColPali query (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Government reports | 972 | 0.983 | 0.364 | 4.25 | 10.97 | 35.62 |
+| Healthcare industry | 965 | 0.954 | 0.338 | 4.36 | 10.06 | 34.98 |
+| Artificial intelligence | 968 | 0.899 | 0.365 | 4.43 | 9.20 | 35.66 |
+
+Each pair ran on the same Kaggle session with BM25 on CPU and ColPali on a
+Tesla T4 GPU. BM25 indexing includes fresh OCR and index construction; ColPali
+page encoding excludes image decoding and model loading. These paired
+deployment timings still have different hardware and phase boundaries and do
+not establish a hardware-controlled speedup.

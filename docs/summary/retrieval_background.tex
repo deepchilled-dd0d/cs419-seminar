@@ -12,8 +12,8 @@ split text into passages, and add OCR or captions for visual regions. Errors
 at this stage affect what a later ranker can find: a table cell omitted by
 extraction cannot contribute a matching term. The ColPali paper evaluates
 Unstructured text pipelines with whole-page scores aggregated from their
-retrieved chunks (\citeauthor{faysse2025colpali}, \citeyear{faysse2025colpali},
-Section 3.2).
+retrieved chunks (Faysse et al., 2025, Section 3.2; the paper link and full
+reference appear in the shared summary's resources section).
 
 \paragraph{Lexical and dense text retrieval.}
 TF--IDF and BM25 score overlap between query and document terms. BM25 weights
@@ -45,4 +45,4 @@ either the whole extracted page or paragraph-aligned chunks, taking each
 page's highest chunk score. This is a practical text baseline, not the paper's
 layout-aware Unstructured pipeline. Comparing it with ColPali therefore
 compares two end-to-end retrieval pipelines, including the information each
-ingestion stage preserves (see \cref{sec:background} in the report).
+ingestion stage preserves. The report background section gives the detailed pipeline comparison.

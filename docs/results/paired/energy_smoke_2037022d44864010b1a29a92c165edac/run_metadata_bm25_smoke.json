@@ -1,0 +1,170 @@
+{
+  "system": "bm25",
+  "subset": "smoke",
+  "n_queries": 3,
+  "n_pages": 10,
+  "run_class": "dev_smoke",
+  "deviations_from_protocol": [
+    "subset 'smoke' instead of the full subset; must be labelled as such",
+    "4 OCR workers, each Tesseract limited to one thread: per-page OCR time is a single-thread latency under parallel load; indexing time is OCR wall time / pages"
+  ],
+  "started_utc": "2026-12-23T00:11:38+00:00",
+  "notebook_version": "Kaggle kernel cs419-re05-paired-smoke, version 1",
+  "session_id": "2037022d44864010b1a29a92c165edac",
+  "git": {
+    "commit": "5bf210a295000903cfb83cab9d4361f038c251ed",
+    "dirty": false
+  },
+  "manifest": {
+    "version": "1.1.0",
+    "dataset_revision": "a2f2f358463b03b84506849460ab5094a358526c",
+    "dataset_file_sha256": "2b690d4b00123ca92700c84ef6ac091f4f10473b3b90c5551e0ad897db98d7cd",
+    "seed": 419
+  },
+  "environment": {
+    "platform": "kaggle",
+    "kaggle_kernel_run_type": "Batch",
+    "os": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "cpu_count": 4,
+    "ram_gib": 31.3,
+    "disk_free_gib_at_cache": 2499.3,
+    "torch": "2.11.0+cu130",
+    "cuda_runtime": "13.0",
+    "cuda_driver_version": "580.178.04",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "total_gib": 14.56,
+        "free_gib": 14.46,
+        "compute_capability": [
+          7,
+          5
+        ],
+        "bf16_native": false
+      }
+    ],
+    "libs": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.51.0",
+      "rank_bm25": "0.2.2",
+      "pytesseract": "0.3.13",
+      "pillow": "13.0.0",
+      "numpy": "2.1.3",
+      "pyarrow": "23.0.1",
+      "huggingface_hub": "1.33.0",
+      "psutil": "5.9.5"
+    }
+  },
+  "ocr": {
+    "engine": "tesseract 5.3.4",
+    "pytesseract": "0.3.13",
+    "config": "--oem 1 --psm 3",
+    "lang": "eng",
+    "workers": 4,
+    "fresh_pages": 10,
+    "cache_hit_pages": 0,
+    "cache_file": "docs/results/paired/2037022d44864010b1a29a92c165edac/ocr_text_tesseract.json",
+    "min_tokens_for_success": 20,
+    "extraction_failures": []
+  },
+  "bm25": {
+    "library": "rank_bm25",
+    "version": "0.2.2",
+    "class": "BM25Okapi",
+    "k1": 1.5,
+    "b": 0.75,
+    "epsilon": 0.25,
+    "tokenizer": "[^\\W_]+ on lower-cased text",
+    "unit": "whole page",
+    "corpus_size": 10,
+    "average_idf": 1.7293978389461315,
+    "terms_with_negative_raw_idf": 9,
+    "negative_idf_handling": "rank_bm25 replaces idf<0 by epsilon * average_idf"
+  },
+  "chunking": null,
+  "timing": {
+    "indexing": {
+      "ocr_seconds_total": 32.62279913500004,
+      "ocr_wall_seconds": 9.64599614499997,
+      "ocr_workers": 4,
+      "ocr_seconds_per_page": {
+        "n": 10,
+        "mean": 3.2622799135000036,
+        "std": 1.312598074957095,
+        "median": 3.157686180000013,
+        "p95": 5.722252878000006,
+        "min": 1.517606289000014,
+        "max": 5.722252878000006
+      },
+      "ocr_wall_seconds_per_page": 0.964599614499997,
+      "ocr_repetitions": 1,
+      "ocr_timing_valid": true,
+      "tokenize_and_build_seconds": {
+        "n": 3,
+        "mean": 0.0027726749999980407,
+        "std": 0.00030311175074410247,
+        "median": 0.0027559679999740183,
+        "p95": 0.003151981000030446,
+        "min": 0.002410075999989658,
+        "max": 0.003151981000030446
+      },
+      "tokenize_and_build_repetitions": 3,
+      "per_page_seconds_total": 0.9648768819999967,
+      "boundary": "encoded page bytes -> decode (untimed) -> OCR text -> tokens -> BM25 index; OCR is shared by both BM25 variants (model/data loading excluded)"
+    },
+    "query": {
+      "n_measurements": 15,
+      "passes": 5,
+      "batch_size": 1,
+      "seconds": {
+        "n": 15,
+        "mean": 0.00020291200000504734,
+        "std": 3.186175510079091e-05,
+        "median": 0.00020504899998741166,
+        "p95": 0.00026492900002494935,
+        "min": 0.00015583399999741232,
+        "max": 0.00026492900002494935
+      },
+      "boundary": "query string -> complete ranking of the pool (tokenize + score + page max + sort)"
+    },
+    "device": "cpu"
+  },
+  "index_size_bytes": {
+    "ocr_text_utf8": 19810,
+    "bm25_pickle": 35111
+  },
+  "ties": {
+    "queries_with_gold_tied": 0,
+    "query_ids": []
+  },
+  "gold_ranks": {
+    "q001": 1,
+    "q003": 1,
+    "q005": 1
+  },
+  "sanity_metrics_not_official": {
+    "ndcg@5": 1.0,
+    "recall@5": 1.0,
+    "n_queries": 3
+  },
+  "outputs": {
+    "rankings": "docs/results/paired/2037022d44864010b1a29a92c165edac/rankings_bm25_smoke.json",
+    "log": "docs/results/paired/2037022d44864010b1a29a92c165edac/logs/bm25_smoke_run.txt",
+    "rankings_sha256": "81fa15be9f3aac10d77ac2a7ab40fda1c590958f35a2bf90f42dd9ec895c4efb"
+  }
+}

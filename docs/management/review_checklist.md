@@ -12,7 +12,7 @@ teammate.
 | --- | --- |
 | RE-02 summary deliverable absent | Added `docs/summary/retrieval_background.tex`; report background remains in `docs/report/background.tex`. |
 | Stale branch statuses | `tasks.md` now identifies merged PR #12/#13 artifacts, WR-11 additions, and owner-review status. |
-| Ambiguous “independent” reproduction status | `tasks.md` distinguishes the prior Energy rerun artifact from an independent GPU rerun, which remains open. |
+| Ambiguous reproduction status | `tasks.md` now records the fresh Kaggle smoke rerun and its BM25 rank-5/6 swap; archived full-run source provenance remains missing. |
 | Team identity in final artifacts | Replaced “Buffer Overflow” with “Stack Overflow” in report and deck title metadata. |
 | Rehearsal gap | Added `docs/summary/rehearsal_notes.md` with provisional run-of-show and blank fields; no rehearsal is claimed. |
 | Audit evidence too general | Added [item-by-item closeout audit](closeout_audit.md) with inspected files, findings, and unresolved steps. |
@@ -29,7 +29,11 @@ teammate.
   claim is supported.
 - The archived Energy reproduction check reports matching rankings and
   metrics, but it does not resolve missing notebook versions, dirty source at
-  run time, or independent review.
+  run time, or independent review. A fresh Kaggle Energy smoke run also
+  completed: ColPali ordering/scores match exactly, BM25 q001/q005 match, and
+  BM25 q003 swaps two non-gold pages between ranks 5 and 6. All smoke metrics
+  remain nDCG@5/Recall@5 1.0; the observed difference is disclosed in the
+  [paired output record](../results/paired/energy_smoke_2037022d44864010b1a29a92c165edac/README.md).
 - Local GPU inspection found an RTX 3050 with 4 GiB VRAM. Kaggle CLI
   authentication works, but available notebooks are unexecuted templates. A new private Energy paired smoke
   kernel was launched as a versioned path check; it cannot recover historical
@@ -39,9 +43,10 @@ teammate.
 
 - [ ] Named owners independently review their report/slide sections and
   resolve executed-source / notebook-version provenance.
-- [ ] Run a fresh, versioned paired Kaggle GPU job and save outputs, if the
-  owner wants same-session timing; do not substitute the local 4 GiB GPU.
-- [ ] Independent GPU reproduction of the archived evaluation.
+- [ ] Run a full-pool paired Kaggle GPU job; current pair is only 3 queries ×
+  10 pages and does not establish comparable full-run timing.
+- [x] Independent small-slice Kaggle smoke rerun completed and ranking
+  differences recorded; it does not reproduce the full archived evaluation.
 - [ ] Confirm course duration, perform group rehearsal, and record actual
   speaker/demo timing in `rehearsal_notes.md`.
 - [ ] Deliver presentation and answer course questions on the scheduled date.

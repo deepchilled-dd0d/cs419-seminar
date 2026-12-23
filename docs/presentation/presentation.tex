@@ -5,7 +5,7 @@
 \setbeamertemplate{navigation symbols}{}
 \title[ColPali]{ColPali: Efficient Document Retrieval\\with Vision Language Models}
 \subtitle{CS419 seminar: paper explanation and team evaluation}
-\author{Buffer Overflow}
+\author{Stack Overflow}
 \date{18 December 2026}
 \newcommand{\source}[1]{\vfill{\tiny Source: #1\par}}
 \begin{document}
@@ -91,7 +91,7 @@ Macro &88.5&87.7&96.3\\\bottomrule
 \begin{itemize}
 \item Gain over whole-page BM25: +7.8 [5.2, 10.4]; AI difference includes zero. These four tasks differ from the paper's ten-task average.
 \item ColPali: 0.31--0.39 s/page indexing, 34--37 ms/query, 257.5 KiB/page; BM25 queries: 3.8--9.1 ms.
-\item CPU OCR: 0.84--1.00 s/page with four workers; deployment comparison from separate sessions.
+\item Full-pool pairs per task: ColPali 0.338--0.371, BM25 0.843--0.983 s/page; GPU/CPU boundaries differ.
 \end{itemize}
 \source{docs/results/metrics\_all\_tasks.json and run metadata; report results tables.}
 \end{frame}

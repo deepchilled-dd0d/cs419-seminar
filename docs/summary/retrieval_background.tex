@@ -1,0 +1,48 @@
+% RE-02 retrieval background, prepared from the ColPali paper and integrated
+% report background. See docs/report/references.bib for the cited paper.
+\section{Retrieval background}
+\label{sec:retrieval-background}
+
+\paragraph{Page retrieval and text extraction.}
+In document retrieval, a system ranks pages from a collection in response to a
+text query. A text-based system first needs an indexable text representation.
+PDF parsers can extract embedded text; scanned pages require optical character
+recognition (OCR). A layout-aware pipeline can also detect blocks and tables,
+split text into passages, and add OCR or captions for visual regions. Errors
+at this stage affect what a later ranker can find: a table cell omitted by
+extraction cannot contribute a matching term. The ColPali paper evaluates
+Unstructured text pipelines with whole-page scores aggregated from their
+retrieved chunks (Faysse et al., 2025, Section 3.2; the paper link and full
+reference appear in the shared summary's resources section).
+
+\paragraph{Lexical and dense text retrieval.}
+TF--IDF and BM25 score overlap between query and document terms. BM25 weights
+rare terms, applies diminishing returns to repeated terms, and normalizes for
+document length. It is efficient and interpretable, but a relevant concept
+must be represented in the extracted text. Dense bi-encoders instead map a
+query and each text passage to vectors and compare those vectors, allowing
+semantic matches with less exact word overlap. Cross-encoders read a query and
+candidate together for a richer comparison, at the cost of processing each
+candidate at query time. ColBERT-style late interaction encodes query and
+document tokens separately, retaining token vectors for a more detailed
+comparison than one pooled vector (paper Section 2.1).
+
+\paragraph{Why preserve page appearance?}
+Text extraction can lose information in diagrams, spatial relationships,
+colors, and dense tables. Captioning and OCR can represent some of that
+content, but require additional processing and may omit details. Visual
+retrieval encodes page images directly. A single-vector vision-language
+bi-encoder compares one vector per query and page; ColPali instead retains
+multiple page-patch vectors and uses late interaction to match query vectors
+to the most similar page vectors (paper Sections 3 and 4). This design can
+retain local visual evidence, while increasing index storage and query-time
+matching work. It does not eliminate evaluation limits: retrieval quality
+still depends on the queries, labels, page pool, and model.
+
+\paragraph{Connection to our baseline.}
+Our BM25 pipeline applies Tesseract OCR to candidate page images and indexes
+either the whole extracted page or paragraph-aligned chunks, taking each
+page's highest chunk score. This is a practical text baseline, not the paper's
+layout-aware Unstructured pipeline. Comparing it with ColPali therefore
+compares two end-to-end retrieval pipelines, including the information each
+ingestion stage preserves. The report background section gives the detailed pipeline comparison.

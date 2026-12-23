@@ -1,40 +1,62 @@
 # Report and presentation review
 
-WR-09 integration and WR-10/WR-11 artifact review, 18/12/2026, branch `WR-09`.
-This records automated and source review, not approval by named team members.
+Artifact audit refreshed on WR-11_review-closeout, 23/12/2026. PRs #12 and
+#13 are merged into `main`; this branch adds the RE-02 summary, item-by-item
+audit, preparation worksheet, status corrections, and group-name correction.
+Review is by source and saved artifacts. This is not approval by any named
+teammate.
 
-## Findings resolved
+## Resolved findings and current evidence
 
 | Finding | Correction and evidence |
 | --- | --- |
-| Report integration and references incomplete | Added abstract, BibTeX database and build README; dataset precedes setup; all section inputs included. `latexmk` resolves citations and cross-references. |
-| Deck main empty | Built title + 10 content slides + references; integrated the two closing frames with team results. |
-| Conclusion and limitations describe a future experiment | Replaced with four-task measurements and real failure cases; separated the 25-query pilot. |
-| Background mentions whole pages only | Describes whole-page and chunked BM25 with maximum chunk-to-page aggregation. |
-| Protocol version falsely described as entirely frozen before runs | Distinguishes frozen pilot and later amendments prompted by pilot ceiling effects. |
-| Unsupported causal and hardware claims | Removed attribution of checkpoint gains as most likely; distinguishes descriptive density results, peak allocation and minimum VRAM; preserves separate-session caveat. |
-| Evaluator credited with runner-only checks | Distinguishes saved processor/stability diagnostics from evaluator checks. |
-| Absent saved demo | Slide 8 embeds the archived rotated-table image and main-pool ranks 894 / 894 / 52; README explains offline fallback and pilot differences. |
-| Notes and Q&A stale, paper links broken | Added all five speaking parts, synchronized closing notes and Q&A, replaced missing local paper links with the versioned paper URL. |
-| Wide tables and build debris | Table-fit environment uses graphicx; auxiliary directories ignored; no generated PDFs staged. |
+| RE-02 summary deliverable absent | Added `docs/summary/retrieval_background.tex`; report background remains in `docs/report/background.tex`. |
+| Stale branch statuses | `tasks.md` now identifies merged PR #12/#13 artifacts, WR-11 additions, and owner-review status. |
+| Ambiguous reproduction status | `tasks.md` now records the fresh Kaggle smoke rerun and its BM25 rank-5/6 swap; archived full-run source provenance remains missing. |
+| Team identity in final artifacts | Replaced “Buffer Overflow” with “Stack Overflow” in report and deck title metadata. |
+| Rehearsal gap | Added `docs/summary/rehearsal_notes.md` with provisional run-of-show and blank fields; no rehearsal is claimed. |
+| Audit evidence too general | Added [item-by-item closeout audit](closeout_audit.md) with inspected files, findings, and unresolved steps. |
+| Report/deck integration | Report inputs and bibliography compile; deck is title + ten content slides + references. Rendered PDFs have 19 and 12 pages. |
+| Paper vs team values | Report and deck separately label published ten-task 81.3/65.5 and team four-task 96.3/88.5/87.7. |
+| Saved example and demo fallback | Slide 8 contains the local ViDoRe `pe038` image, main-pool ranks 894/894/52 and offline instructions in the presentation README. |
 
-## Completed artifact checks
+## Quantitative evidence reviewed
 
-- [x] Coverage: problem, BM25/dense/cross-encoder background, architecture, offline/online paths, MaxSim toy example, authors' training, benchmark, setup, results, resources, failures and conclusion.
-- [x] Published figures checked against [paper v6](https://arxiv.org/html/2407.01449v6), especially Section 4 and Table 2. Published averages cover ten tasks; team averages cover four.
-- [x] Four evaluator runs: `python src/evaluate_retrieval.py --task <task> --check-reference --check-only`, each exits 0. Complete rankings and metric closed form agree for all 1,200 query/system pairs; ten archived hand references agree. Dataset/provenance consistency checks pass; this does not recover dirty source changes.
-- [x] Headline values and confidence interval agree with `metrics_all_tasks.json`; tables follow saved per-task metrics and `comparison.md`. One gold per query, deterministic ties, fixed pools and bootstrap conditions are described.
-- [x] Resource definitions include CPU versus GPU, float16, page batch 4, warmup/repeats, query timing boundaries, embedding bytes versus serialized BM25 plus OCR, and separate sessions.
-- [x] Report and deck compile with pdfLaTeX/latexmk; bibliography uses BibTeX. Final logs have no undefined references/citations or overfull boxes.
-- [x] Rendered and visually inspected all 19 report pages and all 12 slides. Tables, equations, references and embedded example fit. The demo image loads from a local file and requires no online service.
+- `metrics_all_tasks.json`, per-task metric files, `comparison.md`, rankings,
+  metadata and logs support the reported 400-query macro metrics and paired
+  bootstrap difference. A fresh evaluator run is recorded on this branch.
+- Archived four-task timing observations remain separate-session comparisons.
+  Supplemental full-pool reruns now pair both systems within each of the four
+  task sessions; CPU/GPU phases differ, so no controlled speedup claim is
+  supported.
+- The archived Energy reproduction check reports matching rankings and
+  metrics, but it does not resolve missing notebook versions, dirty source at
+  run time, or independent review. A fresh Kaggle Energy smoke run found
+  identical ColPali ordering/scores and a BM25 q003 non-gold rank-5/6 swap.
+  Full-pool Energy and Government/Healthcare/AI reruns validate every ranking
+  and archived hand reference; combined paired quality matches archived
+  four-task macro values after rounding. Full outputs and timings are in the
+  [Energy pair record](../results/paired/energy_full_cf2be6b9cfd44eedaa5d9c76cda4a083/README.md)
+  and [other three task pair record](../results/paired/three_tasks_full_575829bd49034435a78b23cdee437a9a/README.md).
+- Local GPU inspection found an RTX 3050 with 4 GiB VRAM. Kaggle CLI
+  authentication works, but available notebooks are unexecuted templates. A new private Energy paired smoke
+  kernel was launched as a versioned path check; it cannot recover historical
+  source provenance or replace a full-pool paired run.
 
-## Remaining external checks
+## Still open
 
-- [ ] Named section owners independently approve their material, including Kaggle notebook versions and executed source differences. These cannot be reconstructed from the saved metadata.
-- [ ] RE-08 independent GPU rerun; evaluator validation of saved outputs does not complete reproduction.
-- [ ] Confirm the course duration and rehearse with all speakers. Notes budget 3 minutes each (15 minutes total), but actual pacing and transitions remain unmeasured.
+- [ ] Named owners independently review their report/slide sections and
+  resolve executed-source / notebook-version provenance.
+- [x] Full-pool paired Kaggle runs completed for Energy and for Government,
+  Healthcare and AI; archives contain rankings, metadata, logs and metrics.
+- [x] Independent small-slice Kaggle smoke rerun completed and ranking
+  differences recorded; it does not reproduce the full archived evaluation.
+- [ ] Confirm course duration, perform group rehearsal, and record actual
+  speaker/demo timing in `rehearsal_notes.md`.
+- [ ] Deliver presentation and answer course questions on the scheduled date.
 
-Local validation logs are `/tmp/wr09_report_build.log`, `/tmp/wr09_deck_build.log`
-and `/tmp/wr09_evaluation.log`; review renders are ignored under `tmp/pdfs/`.
-Rebuild commands and evidence paths are committed in the two build READMEs so
-review does not depend on these temporary logs. Generated PDFs remain local.
+## Local validation
+
+See the reproducible commands and current inspection scope in
+[`closeout_audit.md`](closeout_audit.md). Generated PDFs and renders remain
+local; the PR contains source, evidence instructions and the audit, not PDFs.

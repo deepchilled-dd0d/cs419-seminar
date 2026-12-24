@@ -28,6 +28,10 @@ remain the machine-readable backup.
 
 ## Speaking plan
 
+For a shorter delivery, use the [10-minute script](presentation_script.md),
+split across all five members with slide cues and handoffs. The schedule below
+is the original 15-minute plan.
+
 Fifteen minutes of content plus Q&A is provisional; confirm the course allocation.
 Lạc: slides 1–2 (3 min); Kỳ: slide 3 (3 min); Duyên: slides 4–5 (3 min);
 Thịnh: slides 6–8 including the demo (3 min); Nhi: slides 9–10 (3 min).

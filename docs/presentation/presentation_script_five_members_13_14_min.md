@@ -12,13 +12,14 @@ separate. Italic text gives stage directions. Bold phrases mark the key ideas.
 | Speaker | Content | Target |
 | --- | --- | --- |
 | Lạc | Title and slides 1–2: problem and contributions | 0:00–2:05 |
-| Kỳ | Slide 3: retrieval background and BM25 | 2:05–5:50 |
-| Duyên | Slides 4–5: architecture and MaxSim | 5:50–8:20 |
-| Thịnh | Slides 6–8: evaluation, results and example | 8:20–11:10 |
-| Nhi | Slides 9–10: limits and conclusion | 11:10–13:30 |
+| Thịnh | Slide 3: retrieval background and BM25 | 2:05–4:35 |
+| Duyên | Slides 4–5: architecture and MaxSim | 4:35–7:00 |
+| Kỳ | Slides 6–8: evaluation, results and retrieval example | 7:00–11:00 |
+| Nhi | Slides 9–10: limits and conclusion | 11:00–13:30 |
 
-**Kỳ has the longest section: about 3 minutes 45 seconds.** The other four
-speakers each have about two to three minutes.
+**Kỳ covers three content slides, more than any other speaker, and has the
+longest turn at about four minutes.** Speaking order: Lạc → Thịnh → Duyên →
+Kỳ → Nhi. Thịnh takes the baseline slide so everyone still has a clear role.
 
 Use the embedded page example during the talk. The separate 2:05 demo video
 is available for the demo or Q&A; playing it in full would exceed this schedule
@@ -56,9 +57,9 @@ metric shortly.
 We tested a released checkpoint against OCR and BM25 on four English tasks.
 Our question was: what retrieval quality and resource trade-offs do we observe?
 
-Kỳ will explain the text baseline first.
+Thịnh will explain the text baseline first.
 
-## Kỳ — slide 3
+## Thịnh — slide 3
 
 Thanks, Lạc. Before comparing the systems, let’s look at what the text
 pipeline has to do.
@@ -81,23 +82,6 @@ The idea is that a relevant paragraph should still stand out inside a long page.
 For instance, a page may discuss several topics, but only one paragraph contains
 the query terms. Chunking gives that paragraph its own score. However, it can
 also separate related evidence, so we need to measure whether it actually helps.
-
-*Pause and point to the two baseline variants on the slide.*
-
-Both versions use exactly the same OCR text. That matters because we want
-to compare how the text is indexed, without changing the extraction engine
-at the same time. We also keep the BM25 settings fixed across the tasks.
-
-The paper’s baseline uses Unstructured with layout processing. Our simpler
-paragraph chunks do not reconstruct tables or identify figures. So matching
-the page-level scoring rule does not make the two pipelines identical.
-We need to keep that difference in mind when comparing our results with
-the published numbers.
-
-**Using the same candidate pages makes the inputs comparable, but the whole
-retrieval pipeline still matters.** A gap against our OCR baseline cannot,
-on its own, tell us how much came from extraction quality and how much came
-from the retrieval model. Testing stronger OCR would help separate those effects.
 
 There are also neural alternatives. A dense bi-encoder compresses each text
 chunk into one vector. A cross-encoder reads the query and candidate together,
@@ -150,11 +134,14 @@ hardest wrong page in the same batch. They train LoRA adapters and the
 projection while keeping the vision encoder frozen.
 
 Our group uses an existing checkpoint for inference; we don’t train it.
-Thịnh will now explain how we evaluated it.
+Kỳ will now explain how we evaluated it.
 
-## Thịnh — slides 6–8
+## Kỳ — slides 6–8
 
-*Slide 6.*
+*Slide 6. Start around 7:00; move to slide 7 around 8:20.*
+
+Thanks, Duyên. Now let’s see what happens when we apply that method to our
+fixed evaluation setting.
 
 We used four English ViDoRe tasks: Energy, Government reports, Healthcare
 and AI. Each has 100 queries searching roughly 970 pages. All systems rank
@@ -171,12 +158,19 @@ page appears anywhere in the first five results.
 
 *Pause briefly before changing to the results slide.*
 
-*Slide 7; point to the macro row.*
+*Slide 7; point to the macro row. Spend about 1 minute 50 seconds here.*
 
 The headline result is **96.3 for ColPali, versus 88.5 for whole-page BM25
 and 87.7 for chunked BM25**, on a zero-to-100 scale. The gain over whole-page
 BM25 is 7.8 points, with a paired confidence interval from 5.2 to 10.4.
 But on AI alone, the difference is too uncertain to claim a clear advantage.
+
+The macro average gives each task equal weight. Our paired comparison uses
+the same queries for both systems, so the interval describes uncertainty in
+their difference. It does not establish the same gain on a new collection.
+Simple chunking also did not improve BM25 overall. Our paragraph chunks
+are simpler than the paper’s layout-aware pipeline, so that result should
+not be treated as a test of every chunking strategy.
 
 ColPali queries took about 34 to 37 milliseconds, and its embeddings used
 257.5 kibibytes per page. BM25 queries were faster. The GPU image pipeline
@@ -188,12 +182,17 @@ clean source records. They measured about 0.34 to 0.37 seconds per page for
 ColPali encoding and 0.84 to 0.98 seconds for OCR plus BM25 indexing. The
 CPU/GPU difference still matters when interpreting those numbers.
 
-*Slide 8; point to the rotated table.*
+*Slide 8; point to the rotated table. Aim to reach this slide around 10:10.*
 
 Here’s a useful failure. The query asks about greenhouse gases in this table.
 BM25 ranks the correct page 894th, while ColPali ranks it 52nd. ColPali is
 closer, but **both miss the top five**. Garbled OCR and small rotated text
 suggest difficulties; they don’t prove the cause.
+
+This is why we inspect examples as well as averages: getting closer to the
+correct page is still a failure when the application only keeps five results.
+The earlier pilot used a smaller pool and different ranks, so we keep that
+setting separate from the full-pool example shown here.
 
 Nhi will close with what these results support and where they stop.
 
@@ -237,14 +236,13 @@ Thank you. We’re happy to take questions.
 
 ## Rehearsal cues
 
-Keep handoffs to one sentence. Leave a few seconds for the MaxSim example,
-the macro-average row and the rotated table. Kỳ has the longest section,
-with time to explain the two baseline variants and comparison fairness.
-Kỳ should hand over around 5:50. Thịnh should reach the example without
-reading every number or software version. Nhi begins around 11:10 and
-finishes around 13:30.
+Keep handoffs to one sentence. Thịnh presents slide 3, then Duyên explains
+the architecture and MaxSim on slides 4–5. Kỳ takes over at slide 6 around
+7:00, covers results on slide 7 around 8:20, and reaches the example on slide
+8 around 10:10. Nhi begins slide 9 around 11:00 and closes around 13:30.
 
-If running late, shorten the chunking example and the explanation of paired timing runs.
-Keep the main finding, the AI caveat, the resource trade-off and the scope
-limitations. If finishing early, let the audience inspect the table instead
-of adding new claims. The schedule excludes the separate video and Q&A.
+Kỳ now has more slides, rather than a longer explanation of just the baseline.
+Pause at the MaxSim toy table, macro-average row and rotated page. If running
+late, shorten the chunking example and paired-timing details. Keep the main
+finding, AI caveat, resource trade-off and scope limitations. The schedule
+excludes the separate video and Q&A; confirm it with a spoken rehearsal.

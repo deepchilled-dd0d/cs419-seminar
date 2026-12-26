@@ -5,3 +5,6 @@
 .aux/
 /build/
 /tmp/pdfs/
+
+# Local submission bundles
+/output/

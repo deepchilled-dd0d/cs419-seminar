@@ -224,6 +224,9 @@ AI & 0.91 s & 3.8 / 8.1 ms & 0.388 s & 36.8 ms (30.9 + 5.8) & 6.76 / 6.34 GiB \\
   \item \textbf{Paper reference.} The paper reports 0.39 s per page for ColPali indexing on an L4, about 30 ms per query encoding, about 1 ms of late interaction per 1,000 pages, and 257.5 KB per page (Faysse et al., 2025, \S5.2, Table~4 and Table~5). Our indexing and encoding times are of the same order on a different GPU. Our scoring time includes Python sorting of the ranking, so it is not comparable with the paper's 1 ms.
 \end{itemize}
 
+\paragraph{Supplemental paired reruns.}
+Fresh versioned Kaggle runs subsequently executed both systems within one session per task. ColPali page encoding took 0.371, 0.364, 0.338 and 0.365 s/page for Energy, Government, Healthcare and AI; fresh BM25 OCR plus index construction took 0.843, 0.983, 0.954 and 0.899 s/page respectively. These runs reproduce the headline quality after rounding and record clean source commits and notebook versions. They supplement the archived table rather than replace it. The shared sessions reduce cross-session variation, but CPU/GPU execution and different phase boundaries still prevent a hardware-controlled speedup claim. Full rankings, metadata and execution logs are archived under \texttt{docs/results/paired/}.
+
 \subsection{Pilot run on a 100-page pool (team measurement)}
 \label{sec:results_pilot}
 

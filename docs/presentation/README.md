@@ -37,3 +37,17 @@ Lạc: slides 1–2 (3 min); Kỳ: slide 3 (3 min); Duyên: slides 4–5 (3 min)
 Thịnh: slides 6–8 including the demo (3 min); Nhi: slides 9–10 (3 min).
 Notes: `../summary/speaker_notes.md`. Actual rehearsal, transitions and timings
 must be recorded by the speakers; they are not established by a PDF build.
+
+## Silent video demo
+
+`build_demo.py` renders a roughly two-minute walkthrough of saved Energy
+rankings and four-task metrics. It reads the JSON artifacts directly; it does
+not run OCR or model inference. Requires Pillow, DejaVu Sans and ffmpeg with
+the OpenH264 encoder.
+
+```sh
+python docs/presentation/build_demo.py
+```
+
+Default output: `output/submission/cs419_colpali/demo.mp4` (silent H.264, 720p).
+Use `--out <path>` to choose another location.

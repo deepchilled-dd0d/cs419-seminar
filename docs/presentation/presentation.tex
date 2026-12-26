@@ -6,26 +6,35 @@
 \title[ColPali]{ColPali: Efficient Document Retrieval\\with Vision Language Models}
 \subtitle{CS419 seminar: paper explanation and team evaluation}
 \author{Stack Overflow}
-\date{18 December 2026}
+\date{December 2026}
 \newcommand{\source}[1]{\vfill{\tiny Source: #1\par}}
 \begin{document}
 \begin{frame}\titlepage\end{frame}
 \begin{frame}{1. Why retrieve whole pages?}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
 \begin{itemize}
 \item A document page conveys information through text, charts, tables and layout.
 \item OCR can lose evidence before a text retriever sees the page.
 \item Guiding question: how does direct image retrieval compare with OCR + BM25 on the same pages and queries?
 \end{itemize}
-\source{Faysse et al. (2025), Sections 1--3.}
+\column{0.50\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{../assets/colpali_hour_similarity.png}
+\par\vspace{0.25em}
+{\scriptsize Paper Figure 3 (right): similarity of image patches for the query token ``hour''.}
+\end{columns}
+\source{Faysse et al. (2025), Figure 3 (right) and Sections 1--3. Image reproduced from the paper.}
 \end{frame}
 \begin{frame}{2. Paper contributions and scope}
 \begin{itemize}
 \item ViDoRe: page retrieval across ten academic and practical tasks, including English and French.
 \item ColPali: image-page embeddings with multiple vectors and late interaction.
-\item Published ten-task average nDCG@5: 81.3 versus 65.5 for Unstructured + OCR + BM25 (0--100).
+\item Training: 118,695 English query--page pairs (63\% academic datasets, 37\% synthetic pages with Claude-3 Sonnet questions).
+\item Paper claims: better retrieval (R1), fast queries (R2), fast indexing (R3) than text pipelines.
 \item Team experiment: four English practical tasks, inference with a later v1.3 checkpoint; no training.
 \end{itemize}
-\source{Faysse et al., Tables 1--2; team manifests and run metadata in docs/results/.}
+\source{Faysse et al., Sections 1, 2 and 4.2, Tables 1--2; team manifests and run metadata in docs/results/.}
 \end{frame}
 \begin{frame}{3. Background and the team baseline}
 \begin{itemize}
@@ -38,17 +47,16 @@
 \source{Paper Sections 2--3; src/bm25\_pipeline.py and run metadata.}
 \end{frame}
 \begin{frame}{4. Offline indexing and online retrieval}
-\begin{block}{Offline: once per page}
-Page image $\rightarrow$ SigLIP $\rightarrow$ Gemma-2B $\rightarrow$ 128-dimensional projection and normalization $\rightarrow$ stored page matrix.
-\end{block}
-\begin{block}{Online: once per query}
-Text query $\rightarrow$ same language model and projection $\rightarrow$ query matrix $\rightarrow$ MaxSim over stored pages $\rightarrow$ ranking.
-\end{block}
+\begin{center}
+\includegraphics[width=0.92\linewidth,height=0.56\textheight,keepaspectratio]{../assets/colpali_pipeline.png}
+\end{center}
+\footnotesize
 \begin{itemize}
-\item PaliGemma-3B backbone; 1,024 patch + 6 instruction positions = 1,030 page vectors.
+\item PaliGemma-3B backbone; 1,024 patch + 6 instruction positions = 1,030 page vectors of dimension 128.
+\item Pages are encoded once offline; only the short query passes through the model online.
 \item Authors train projection and LoRA adapters with the vision encoder frozen; team uses checkpoint inference only.
 \end{itemize}
-\source{Faysse et al., Section 4; team method section. Diagram is a team schematic.}
+\source{Faysse et al., Section 4; diagram is a team schematic of the paper's description.}
 \end{frame}
 \begin{frame}{5. MaxSim preserves separate matches}
 \[s(q,d)=\sum_{i=1}^{N_q}\max_{1\le j\le N_d}\mathbf q_i^\mathsf{T}\mathbf d_j\]
@@ -66,49 +74,116 @@ Toy query: $(1,0),(0,1)$; illustrative vectors, not model output.
 Authors' loss: $\log(1+\exp(s^- - s^+))$, averaged over pairs; $s^-$ is the hardest in-batch negative, $s^+$ the gold page.
 \source{Faysse et al., Section 4.1; toy example by the team.}
 \end{frame}
-\begin{frame}{6. Team evaluation protocol}
+\begin{frame}{6. Published results: quality and indexing speed}
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.52\textheight,keepaspectratio]{../assets/colpali_paper_figure1.png}
+\par{\scriptsize Paper Figure 1: standard pipeline versus ColPali.}
+\par\vspace{0.4em}
+\footnotesize
+Indexing on an L4, s/page (Table 5): Unstructured 7.22 = layout 0.81 + OCR 2.67 + captioning 3.71 + encoding 0.03; ColPali 0.39.
+\column{0.46\textwidth}
+\footnotesize
+\centering
+Ten-task average nDCG@5 (Table 2)\par\vspace{0.3em}
+\begin{tabular}{lr}
+\toprule
+System & Avg.\\\midrule
+Unstructured + OCR, BM25 & 65.5\\
+Unstructured + captioning, BGE-M3 & 67.0\\
+SigLIP (vanilla) & 51.4\\
+BiSigLIP (+ fine-tuning) & 58.6\\
+BiPali (+ LLM, one vector) & 58.8\\
+\textbf{ColPali (+ late interaction)} & \textbf{81.3}\\\bottomrule
+\end{tabular}
+\par\vspace{0.4em}
+\raggedright
 \begin{itemize}
-\item Energy / Government / Healthcare / AI: 100 queries each, with 977 / 972 / 965 / 968 distinct candidate pages.
-\item One source-page gold label per query; complete rankings, ties by page ID ascending. Pinned datasets and image hashes.
-\item nDCG@5 primary; Recall@5 secondary. With one gold at rank $r\le5$, nDCG@5 is $1/\log_2(r+1)$; otherwise zero.
-\item 95\% paired bootstrap over queries, 10,000 resamples, seed 419. Macro average weights tasks equally.
-\item Kaggle T4, float16, page batch 4; CPU OCR. Archived timings: separate sessions and dirty source; later paired reruns record clean commits.
+\item The big step comes from multiple vectors with late interaction, not from the LLM alone.
+\item Cost: 257.5 KB per page; about 30 ms to encode a query.
+\end{itemize}
+\end{columns}
+\source{Faysse et al., Figure 1, Table 2, Section 5 and Appendix B.4 (Table 5). Figure reproduced from the paper.}
+\end{frame}
+\begin{frame}{7. Team evaluation protocol}
+\begin{itemize}
+\item Energy / Government / Healthcare / AI: 100 queries each, ranked over all 977 / 972 / 965 / 968 distinct pages of the task.
+\item Why the full pool: a first 25-query, 100-page pilot was too easy (ColPali Recall@5 = 1.00; the gap rested on two queries). Random top-5 chance falls from 5\% to about 0.5\%.
+\item One source-page gold label per query; complete rankings, ties by page ID ascending; pinned datasets and image hashes.
+\item nDCG@5 primary, Recall@5 secondary; 95\% paired bootstrap over queries (10,000 resamples, seed 419); macro average weights tasks equally.
+\item Kaggle T4, float16, page batch 4; CPU OCR. Archived quality runs; supplemental same-session reruns for timing.
 \end{itemize}
 \source{Team manifests, run metadata, src/evaluate\_retrieval.py; report Sections 4--5.}
 \end{frame}
-\begin{frame}{7. Team quality and resource costs}
-\begin{center}
-\begin{tabular}{lrrr}
+\begin{frame}{8. Team quality versus the paper}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccc}
 \toprule
-nDCG@5 $\times100$ & BM25 page & BM25 chunks & ColPali v1.3\\\midrule
-Energy &84.6&85.3&94.6\\
-Government &85.7&84.2&96.1\\
-Healthcare &87.8&88.5&97.9\\
-AI &96.1&92.8&96.6\\\midrule
-Macro &88.5&87.7&96.3\\\bottomrule
+ & \multicolumn{3}{c}{Team} & Team gap vs & Paper\\
+nDCG@5 $\times100$ & BM25 page & chunks & ColPali & BM25 page [95\% CI] & BM25 / ColPali\\\midrule
+Energy & 84.6 & 85.3 & \textbf{94.6} & +10.0 [+4.3, +16.1] & 85.9 / 91.0\\
+Government & 85.7 & 84.2 & \textbf{96.1} & +10.4 [+5.0, +16.3] & 83.9 / 92.7\\
+Healthcare & 87.8 & 88.5 & \textbf{97.9} & +10.1 [+5.0, +15.6] & 87.2 / 94.4\\
+AI & 96.1 & 92.8 & \textbf{96.6} & +0.5 [$-$3.5, +4.2] & 92.8 / 96.2\\\midrule
+Macro & 88.5 & 87.7 & \textbf{96.3} & \textbf{+7.8 [+5.2, +10.4]} & 87.5 / 93.6\\\bottomrule
 \end{tabular}
-\end{center}
+\raggedright
 \begin{itemize}
-\item Gain over whole-page BM25: +7.8 [5.2, 10.4]; AI difference includes zero. These four tasks differ from the paper's ten-task average.
-\item ColPali: 0.31--0.39 s/page indexing, 34--37 ms/query, 257.5 KiB/page; BM25 queries: 3.8--9.1 ms.
-\item Full-pool pairs per task: ColPali 0.338--0.371, BM25 0.843--0.983 s/page; GPU/CPU boundaries differ.
+\item Same direction as the paper on the same four tasks: gap +7.8 (+8.6 vs chunks) against the paper's +6.1.
+\item Our BM25 is as strong as the paper's (88.5 vs 87.5), so the gap is not a weak baseline.
+\item AI: no clear difference (CI contains 0). Chunking gave no gain overall and $-$3.3 on AI.
+\item Not identical systems: Tesseract vs Unstructured, v1.3 vs paper checkpoint, T4 float16 vs L4 bfloat16.
 \end{itemize}
-\source{docs/results/metrics\_all\_tasks.json and run metadata; report results tables.}
+\source{docs/results/metrics\_all\_tasks.json; Faysse et al., Table 2 (Unstructured + OCR / BM25 and ColPali rows).}
 \end{frame}
-\begin{frame}{8. Offline example: a rotated table}
+\begin{frame}{9. Where ColPali wins: little text on the page}
 \begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
-\includegraphics[width=\linewidth,height=0.65\textheight,keepaspectratio]{../assets/re07_q008_gold.jpg}
-\column{0.49\textwidth}
-Energy \texttt{pe038}: ``What are the major greenhouse gases mentioned in the table?''
+\column{0.62\textwidth}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+OCR tokens on gold page & BM25 & ColPali & Wins BM25 / ColPali\\\midrule
+0--245 (least text) & 0.768 & 0.938 & 3 / 27\\
+246--364 & 0.914 & 0.976 & 1 / 15\\
+364--478 & 0.930 & 0.988 & 1 / 12\\
+478--938 (most text) & 0.930 & 0.952 & 9 / 11\\\bottomrule
+\end{tabular}
+\par\vspace{0.2em}{\scriptsize nDCG@5, 100 queries per quartile, four tasks pooled; descriptive, no test.}
 \begin{itemize}
-\item Gold ranks: BM25 page 894; chunks 894; ColPali 52, over 977 pages.
-\item Both systems miss the top five.
-\item OCR is garbled; rotation and fine text are possible difficulties, not proven causes.
-\item Pilot \texttt{q008}: ranks 91 / 4 in its smaller 100-page pool. Do not mix these settings.
+\item ColPali gains 17 points on low-text pages, only 2 on dense text.
+\item Gold rank BM25 / ColPali: \texttt{pe020} chart 604 / 1; \texttt{hc099} flowchart 411 / 1.
+\item BM25 wins on dense text: \texttt{ai058} 1 / 8; \texttt{pe024} 1 / 15.
 \end{itemize}
+\column{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{../assets/re07_gov010_gold.jpg}
+\par{\tiny \texttt{gov010} ``What kind of countries face challenges in public financial management according to the image?'' 0 OCR tokens: BM25 rank 960, ColPali rank 1.}
 \end{columns}
-\source{Team rankings and error\_analysis.md; image from pinned ViDoRe Energy split (MIT).}
+\source{Team rankings, OCR caches, metrics\_all\_tasks.json; image: pinned ViDoRe Government reports split (MIT).}
+\end{frame}
+\begin{frame}{10. Costs: team measurements and the paper}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+\toprule
+ & Team BM25 & Team ColPali & \multicolumn{2}{c}{Paper (L4, bf16)}\\
+ & (CPU) & (T4, fp16) & Unstructured & ColPali\\\midrule
+Indexing, s/page & 0.84--0.98 & 0.34--0.37 & 7.22 & 0.39\\
+Query, ms & 4.1--4.4 (chunks 7.9--11.0) & 35.0--35.7 & -- & $\approx$30 + 1/1k pages\\
+Storage per page & 3.8--4.9 KiB & 257.5 KiB & -- & 257.5 KB\\
+Peak GPU memory & -- & 6.8 GiB & -- & --\\\bottomrule
+\end{tabular}
+\raggedright
+\begin{itemize}
+\item ColPali indexes 2.3--2.8$\times$ faster than parallel OCR here, but each query is about 8$\times$ slower than whole-page BM25 and the index 53--69$\times$ larger.
+\item BM25 indexing = OCR + build, storage includes OCR text. Same-session reruns per task; CPU and GPU phases differ, so this is a deployment comparison.
+\item Paper's remedy for storage: token pooling with factor 3 removes 66.7\% of vectors and keeps 97.8\% of performance (text-dense Shift degrades most). Not tested by the team.
+\end{itemize}
+\source{Paired run records in docs/results/paired/ and comparison.md; Faysse et al., Section 5.2, Table 5, Figure 3 (left).}
 \end{frame}
 \input{limitations_and_conclusion}
 \begin{frame}{References and reproducibility}

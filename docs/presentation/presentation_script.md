@@ -1,31 +1,34 @@
 # Presentation script — 15 minutes, two speakers
 
-Lạc (you) opens and explains the method; Kỳ takes the longer section on the
-experiment, results and conclusion. Aim for **about 95–100 spoken words per
-minute**, with pauses for the equation, table and page image. The schedule
-includes slide changes and pauses; Q&A is separate. Timing is a rehearsal
-target, not a measured duration.
+Lạc (you) opens, explains the method and the paper's results; Kỳ takes the
+longer section on the experiment, results and conclusion. Updated on
+26/12/2026 for the twelve-content-slide deck. Aim for **about 95–100 spoken
+words per minute**, with pauses for the equation, tables and page images. The
+schedule includes slide changes and pauses; Q&A is separate. Timing is a
+rehearsal target, not a measured duration.
 
 “Slide 1” below means the content slide numbered 1 in its title, after the
 opening title page. Italic instructions are stage cues, not spoken text.
 
 | Speaker | Content | Target |
 | --- | --- | --- |
-| Lạc | Title and slides 1–2: motivation and contributions | 0:00–2:15 |
-| Lạc | Slide 3: background and baseline | 2:15–3:20 |
-| Lạc | Slides 4–5: architecture and MaxSim | 3:20–6:00 |
-| Kỳ | Slide 6: evaluation protocol | 6:00–7:50 |
-| Kỳ | Slide 7: quality and resource costs | 7:50–10:40 |
-| Kỳ | Slide 8: saved retrieval example | 10:40–12:10 |
-| Kỳ | Slides 9–10: limits and conclusion | 12:10–14:40 |
+| Lạc | Title and slides 1–2: motivation and contributions | 0:00–1:50 |
+| Lạc | Slide 3: background and baseline | 1:50–2:50 |
+| Lạc | Slides 4–5: architecture and MaxSim | 2:50–5:20 |
+| Lạc | Slide 6: published results | 5:20–6:40 |
+| Kỳ | Slide 7: evaluation protocol | 6:40–8:00 |
+| Kỳ | Slide 8: quality versus the paper | 8:00–9:40 |
+| Kỳ | Slide 9: where ColPali wins | 9:40–11:00 |
+| Kỳ | Slide 10: costs | 11:00–12:10 |
+| Kỳ | Slides 11–12: failure case, limits and conclusion | 12:10–14:40 |
 | — | Buffer for handoff, slide changes or a slower explanation | 14:40–15:00 |
 
-**Split: Lạc about 6 minutes; Kỳ about 8 minutes 40 seconds, plus a shared
-20-second buffer.** Use the embedded example on slide 8 during this talk.
-Playing the full 2:05 demo video as well would require cutting other material
+**Split: Lạc about 6 minutes 40 seconds; Kỳ about 8 minutes, plus a shared
+20-second buffer.** Use the embedded examples on slides 9 and 11 during this
+talk. Playing the full demo video as well would require cutting other material
 or extending the window; keep it for the separate demo or Q&A.
 
-## Lạc — title and slides 1–5 · 0:00–6:00
+## Lạc — title and slides 1–6 · 0:00–6:40
 
 ### Title and slide 1 · Why retrieve whole pages?
 
@@ -33,15 +36,16 @@ Hello everyone. We’re Stack Overflow. Today we’ll present ColPali, a method
 for finding relevant document pages directly from their images, and share
 what happened when we tested it against OCR and BM25.
 
+*Point to the highlighted chart.*
+
 Imagine searching an energy report for the hour when electricity generation
 was highest. The answer might be the peak of a chart. Extracted text could
-contain the chart labels but lose how the values relate to the hours.
+contain the chart labels but lose how the values relate to the hours. This
+figure from the paper shows ColPali focusing on the chart for the word “hour”.
 
-That gives us the motivation: **a page contains more than words**. Charts,
-tables and layout can all carry information that matters for retrieval.
-If extraction loses that information, the search system starts at a disadvantage.
-
-Our task is to find the relevant page. Producing an answer from that page
+That gives us the motivation: **a page contains more than words**. If
+extraction loses charts, tables or layout, the search system starts at a
+disadvantage. Our task is to find the relevant page; producing an answer
 would be a separate step.
 
 *Pause briefly, then move to slide 2.*
@@ -51,15 +55,11 @@ would be a separate step.
 The paper makes two contributions. ViDoRe is a benchmark for retrieving
 pages across different document types, topics and languages. ColPali is a
 model that represents page images using multiple vectors and compares them
-with a text query.
+with a text query. It was trained on about 119,000 English query–page pairs.
 
-Across the paper’s ten tasks, ColPali achieved average nDCG at five of
-81.3, compared with 65.5 for its OCR and BM25 baseline, on a scale of 100.
-Kỳ will explain the metric when we reach our experiment.
-
-Our group tested a later released checkpoint on four English tasks. We
-wanted to see how the quality gain compares with the memory and time costs
-when the systems search the same pages.
+The authors claim better quality, fast queries and fast indexing than text
+pipelines. Our group tested a later released checkpoint on four English tasks,
+to see how the quality gain compares with the memory and time costs.
 
 ### Slide 3 · Background and baseline
 
@@ -79,13 +79,14 @@ vectors and compares them at search time.
 
 ### Slide 4 · Offline and online stages
 
-*Point to each path and leave a short pause between them.*
+*Point to each row of the diagram and leave a short pause between them.*
 
-Offline, ColPali processes each page through a vision encoder and language
-model, using PaliGemma. It stores 1,030 vectors per page, each with 128 dimensions.
+Offline, ColPali cuts each page image into 1,024 patches with a vision
+encoder and passes them through a language model, using PaliGemma. It stores
+1,030 vectors per page, each with 128 dimensions.
 
-Online, it encodes the text query and compares its vectors with those stored
-page vectors. We don’t encode the page image again for every search.
+Online, it encodes only the text query and compares its vectors with those
+stored page vectors. We don’t encode the page image again for every search.
 
 Keeping separate vectors lets different query tokens match different parts
 of the page.
@@ -108,111 +109,114 @@ hardest wrong page in the same batch. They train LoRA adapters and the
 projection while keeping the vision encoder frozen. Our group uses a released
 checkpoint for inference; we don’t train it.
 
-Kỳ will now take us through the experiment and what the results mean.
+### Slide 6 · Published results
 
-## Kỳ — slides 6–10 · 6:00–14:40
+*Point to the table, then to the indexing line under the figure.*
 
-### Slide 6 · Team evaluation protocol
+Across the paper’s ten tasks, ColPali achieved average nDCG at five of
+**81.3, compared with 65.5 for its OCR and BM25 baseline**, on a scale of 100.
+Kỳ will explain the metric when we reach our experiment.
+
+The table shows where the gain comes from. A fine-tuned image model reaches
+58.6, and adding the language model with a single vector gives 58.8. **The
+jump to 81.3 comes from keeping many vectors with late interaction.**
+
+ColPali is also faster to index: 0.39 seconds per page, against 7.22 for the
+paper’s pipeline with layout detection, OCR and captioning. The price is
+257.5 kilobytes per page and about 30 milliseconds per query.
+
+Kỳ will now take us through our experiment and what the results mean.
+
+## Kỳ — slides 7–12 · 6:40–14:40
+
+### Slide 7 · Team evaluation protocol
 
 Thanks, Lạc. The first thing we wanted was a fair comparison of the inputs.
 We used four English ViDoRe tasks: Energy, Government reports, Healthcare
 and AI. Each has 100 queries, so there are 400 in total.
 
-A query searches only its own task’s pool of roughly 970 pages. Every system
-ranks the same pages, and we evaluate those rankings against the same labels.
-Each query has one labelled source page.
+A query searches only its own task’s pool of roughly 970 pages, as in the
+paper. A smaller pilot with 100 pages was too easy: ColPali put every correct
+page in its top five, and the difference rested on two queries.
 
-Our main metric is nDCG at five. With one labelled page, placing it first
-gives full credit. A lower position in the top five gets less credit, and
-anything outside the top five gets zero.
+Every system ranks the same pages against the same labels, with one labelled
+source page per query. Our main metric is nDCG at five: first place gives full
+credit, a lower position in the top five gets less, and anything outside the
+top five gets zero. Recall at five only asks whether the page appears in the
+top five.
 
-Recall at five asks a simpler question: did the labelled page appear anywhere
-in those five results? It does not distinguish first place from fifth place.
+ColPali runs on a Kaggle T4 GPU, while OCR and BM25 use the CPU. Keep that
+hardware difference in mind when we discuss timing.
 
-*Pause before moving to the results table.*
-
-We use the same evaluator for every system. ColPali runs on a Kaggle T4 GPU,
-while OCR and BM25 use the CPU. Keep that hardware difference in mind when
-we discuss timing.
-
-### Slide 7 · What improved, and what did it cost?
+### Slide 8 · Quality versus the paper
 
 *Point to the macro-average row; give the audience a few seconds to read it.*
 
 The main result is **96.3 for ColPali, compared with 88.5 for whole-page
 BM25 and 87.7 for chunked BM25**. These are averages across our four tasks,
-on a zero-to-100 scale. Each task has equal weight.
+each with equal weight. Against whole-page BM25, the gain is about 7.8 points,
+with a paired confidence interval from 5.2 to 10.4.
 
-Against whole-page BM25, the gain is about 7.8 points. The paired confidence
-interval runs from 5.2 to 10.4 points. We compare the systems on the same
-queries, which helps us describe uncertainty in their difference.
+*Point to the paper column.*
 
-Look at the individual rows, though. The gap is clear on Energy, Government
-and Healthcare. On AI, whole-page BM25 already reaches 96.1, compared with
-96.6 for ColPali. That difference is too uncertain to claim a clear advantage.
+On the same four tasks the paper reports a gap of 6.1, so **our result points
+in the same direction**. Our BM25 is as strong as the paper’s, 88.5 against
+87.5, so the gap is not a weak-baseline effect.
 
-Simple chunking also did not improve BM25 on average. This does not tell us
-that all chunking is ineffective: our paragraph chunks are simpler than the
-paper’s layout-aware pipeline.
+On AI, whole-page BM25 already reaches 96.1, compared with 96.6 for ColPali.
+That difference is too uncertain to claim a clear advantage. Simple chunking
+also did not improve BM25; our paragraph chunks are simpler than the paper’s
+layout-aware pipeline.
 
-*Pause, then point to the resource measurements below the table.*
+### Slide 9 · Where ColPali wins
 
-The extra retrieval quality has a cost. ColPali queries took about 34 to
-37 milliseconds, while the BM25 variants were faster. ColPali’s stored
-embeddings also use 257.5 kibibytes per page.
+*Point to the first and last rows of the table.*
 
-The newer paired runs measured roughly 0.34 to 0.37 seconds per page for
-ColPali encoding and 0.84 to 0.98 seconds for OCR plus BM25 index construction.
-Those systems ran in the same session for each task. But one uses a GPU
-and the other uses CPUs, with different timing boundaries. These are useful
-deployment measurements, rather than a hardware-controlled speedup.
+We split the 400 queries by how much OCR text their correct page has.
+**On pages with the least text, ColPali gains 17 points; on the densest pages,
+only 2.**
 
-### Slide 8 · A failure worth looking at
+*Point to the page image.*
 
-*Point to the rotated table. Pause so the audience can inspect its orientation.*
+For this Government query, the labelled page produced no OCR tokens. BM25
+ranked it 960th, while ColPali ranked it first. But on an AI example with
+dense text, BM25 ranked the labelled page first and ColPali put it eighth.
+Matching query terms can still favour BM25.
 
-The query asks: “What are the major greenhouse gases mentioned in the table?”
+### Slide 10 · What does it cost?
 
-Among 977 candidates, whole-page and chunked BM25 both rank the labelled
-page 894th. ColPali ranks it 52nd.
+*Point to each row of the table.*
 
-ColPali is closer, but **all three systems miss the top five**. Under our
-metrics, all three get zero for this query. A better rank can still be an
-unsuccessful retrieval at the chosen cutoff.
+In same-session reruns, ColPali encoded pages in roughly 0.34 to 0.37 seconds,
+against 0.84 to 0.98 seconds for OCR plus BM25. One uses a GPU and the other
+CPUs, so these are deployment measurements, not a hardware-controlled speedup.
 
-The OCR is garbled, and the page contains small, sideways text. Those are
-plausible difficulties, but this example alone cannot prove what caused
-either system to fail.
+Queries go the other way: about 35 milliseconds for ColPali against about 4
+for BM25. ColPali’s embeddings use 257.5 kibibytes per page, 53 to 69 times
+the BM25 index. The paper’s token pooling could cut that by two thirds, but
+we did not test it.
 
-The slide also shows an earlier pilot with only 100 candidates. Its ranks
-are different. We keep that pilot separate because success in a smaller
-pool does not establish success when more distractors are added.
+### Slide 11 · A failure and our limits
 
-### Slide 9 · Limits and contrasting cases
+*Point to the upright page number, then the sideways table.*
 
-The averages also hide cases where each system wins.
-
-For one Government query, the labelled page produced no OCR tokens. BM25
-ranked it 960th, while ColPali ranked it first. That illustrates how losing
-text can make lexical retrieval difficult.
-
-But on an AI example, BM25 ranked the labelled page first and ColPali put
-it eighth. Dense text with matching query terms can still favour BM25.
+This is the original page as both systems saw it: the table is printed
+sideways. The query asks for the greenhouse gases in the table. Among 977
+candidates, both BM25 variants rank the labelled page 894th; ColPali ranks it
+52nd. **All systems miss the top five.** Garbled OCR and small rotated text
+are plausible difficulties, but this example alone cannot prove the cause.
 
 Our scope matters too. These are four English tasks with generated queries
-and one source-page label each. Another useful page could count as a miss
-because it is not the labelled source.
+and one source-page label each, so another useful page could count as a miss.
+Our systems also differ from the paper’s: a different OCR pipeline, a later
+checkpoint and a T4 GPU.
 
-ColPali’s embeddings were also about 53 to 69 times larger than the BM25
-representation. New paired runs improve the execution records, but cannot
-recover every detail of the older runs.
-
-### Slide 10 · Conclusion
+### Slide 12 · Conclusion
 
 Our conclusion is that **direct image retrieval worked well on these four
-tasks**, with the strongest average quality. The gain comes with a larger
-index and slower queries in our measured deployments. BM25 remains a useful
-option, particularly when text extraction works well.
+tasks**, in the same direction as the paper. It helps most where OCR cannot
+read the evidence. The gain comes with slower queries, a GPU and a larger
+index, and BM25 remains a useful option on text-heavy pages.
 
 Next, we would test stronger OCR, pooling page vectors to reduce storage,
 and larger or multilingual collections. Those are proposed experiments,
@@ -224,13 +228,15 @@ Thank you. We’re happy to take questions.
 
 ## Rehearsal notes
 
-Aim to hand over at 6:00. Kỳ should reach the results table around 7:50 and
-the rotated-table example around 10:40. Speak numbers slowly and pause after
-the three macro scores; there is no need to read every row or software version.
+Aim to hand over at 6:40. Kỳ should reach the results table around 8:00, the
+page examples around 9:40 and the sideways table around 12:10. Speak numbers
+slowly and pause after the three macro scores; there is no need to read every
+row or software version.
 
-If running late, shorten the explanation of chunking and omit the pilot-pool
-paragraph. Keep the main quality result, resource trade-off and limitations.
-If finishing early, let the audience inspect the table and image instead of
-adding new claims. Time a spoken rehearsal before treating this as a firm
-15-minute fit. If the 15-minute allocation includes Q&A, reserve time for it
-by shortening the spoken material further.
+If running late, shorten the bi-encoder sentence on slide 3, the pilot sentence
+on slide 7 and the pooling sentence on slide 10. Keep the main quality result,
+the paper comparison, the text-density pattern, the resource trade-off and the
+limitations. If finishing early, let the audience inspect the tables and images
+instead of adding new claims. Time a spoken rehearsal before treating this as
+a firm 15-minute fit. If the 15-minute allocation includes Q&A, reserve time for
+it by shortening the spoken material further.

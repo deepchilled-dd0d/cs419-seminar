@@ -1,19 +1,29 @@
-\begin{frame}{9. Failure analysis and limits}
+\begin{frame}{11. Failure cases and limits}
+\begin{columns}[T,onlytextwidth]
+\column{0.30\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{../assets/re07_q008_gold.jpg}
+\par{\scriptsize \texttt{pe038}: sideways table, garbled OCR. Gold rank BM25 894, ColPali 52 of 977.}
+\column{0.66\textwidth}
+\small
 \begin{itemize}
-\item OCR failure: Government \texttt{gov010} yields zero OCR tokens; BM25 ranks the gold page 960th, ColPali first.
-\item BM25 can win: AI \texttt{ai058} ranks first with BM25 but eighth with ColPali. Dense text and lexical overlap are plausible explanations.
-\item Four English synthetic tasks and one gold label per query limit generalization; another relevant page can count as a miss.
-\item T4 peak allocated memory: 6.76--6.77 GiB while indexing. Embeddings are 53--69 times larger than the BM25 representation.
-\item Historical run-source provenance remains incomplete; new full-pool paired reruns record clean commits and versioned notebooks.
+\item Both can fail: on \texttt{pe038} neither system reaches the top five. Rotation and fine print are possible causes, not proven ones.
+\item Scope: four English synthetic tasks; no academic tasks, no French, no real user queries.
+\item One gold page per query: another page that also answers counts as a miss.
+\item Not the paper's systems: Tesseract instead of Unstructured, later v1.3 checkpoint, T4 float16.
+\item Cost: about 6.8 GiB GPU memory while indexing; embeddings 53--69$\times$ the BM25 representation.
+\item Archived quality runs lack full source provenance; same-session reruns record clean commits and reproduce the quality numbers.
 \end{itemize}
-\source{Team saved rankings, OCR caches and run metadata; report Sections 6--7.}
+\end{columns}
+\source{Team saved rankings, OCR caches and run metadata; error\_analysis.md; report Sections 6--7.}
 \end{frame}
-\begin{frame}{10. Conclusion and next experiments}
+\begin{frame}{12. Conclusion and next experiments}
 \begin{itemize}
-\item Team finding: ColPali v1.3 reaches 96.3 macro nDCG@5 versus 88.5 / 87.7 for whole-page / chunked BM25 on four tasks.
-\item Direct page-image retrieval helps in this setting; the AI task shows no clear advantage over whole-page BM25.
-\item Costs: larger index and slower queries in the measured deployments, despite faster GPU indexing than CPU OCR.
-\item Proposed tests: stronger OCR, token pooling, multilingual and larger pools. None is a measured team improvement.
+\item \textbf{Paper:} ColPali reaches 81.3 average nDCG@5 versus 65.5 for OCR + BM25 on ViDoRe, and indexes 0.39 s/page versus 7.22 s/page.
+\item \textbf{Team:} ColPali v1.3 reaches 96.3 macro nDCG@5 versus 88.5 / 87.7 for whole-page / chunked BM25 on four tasks; gain +7.8 [+5.2, +10.4], same direction as the paper's +6.1.
+\item \textbf{When it helps:} pages whose evidence OCR cannot read (charts, diagrams, image-only pages); on dense text BM25 stays competitive (AI task: no clear difference).
+\item \textbf{Trade-off:} faster indexing than OCR in our setup, but slower queries, a GPU, and a 53--69$\times$ larger index.
+\item \textbf{Proposed tests:} stronger OCR, token pooling, multilingual tasks and larger pools. None is a measured team improvement.
 \end{itemize}
-\source{Team metrics\_all\_tasks.json; Faysse et al., Section 5.2 for pooling motivation.}
+\source{Team metrics\_all\_tasks.json and paired run records; Faysse et al., Table 2, Table 5 and Section 5.2.}
 \end{frame}

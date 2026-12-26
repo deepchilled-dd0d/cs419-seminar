@@ -1,29 +1,31 @@
 # Presentation script — 13–14 minutes, five speakers
 
-Expanded from the original five-member script. This is a separate version;
+Expanded from the original five-member script and updated on 26/12/2026 for
+the twelve-content-slide deck. This is a separate version;
 `presentation_script.md` remains the two-speaker version. Q&A is separate.
 Aim for about **115–120 spoken words per minute**, with short pauses at the
-equation, results table and page example. The target is about 13 minutes
-30 seconds including handoffs; confirm the timing in a spoken rehearsal.
+equation, results table and page examples. The target is about 14 minutes
+including handoffs; confirm the timing in a spoken rehearsal.
 
 “Slide 1” means the content slide numbered 1 in its title; the title page is
 separate. Italic text gives stage directions. Bold phrases mark the key ideas.
 
 | Speaker | Content | Target |
 | --- | --- | --- |
-| Lạc | Title and slides 1–2: problem and contributions | 0:00–2:05 |
-| Thịnh | Slide 3: retrieval background and BM25 | 2:05–4:35 |
-| Duyên | Slides 4–5: architecture and MaxSim | 4:35–7:00 |
-| Kỳ | Slides 6–8: evaluation, results and retrieval example | 7:00–11:00 |
-| Nhi | Slides 9–10: limits and conclusion | 11:00–13:30 |
+| Lạc | Title and slides 1–2: problem and contributions | 0:00–1:50 |
+| Thịnh | Slide 3: retrieval background and BM25 | 1:50–3:40 |
+| Duyên | Slides 4–6: architecture, MaxSim and published results | 3:40–6:50 |
+| Kỳ | Slides 7–10: protocol, quality, where ColPali wins, costs | 6:50–11:40 |
+| Nhi | Slides 11–12: failure cases, limits and conclusion | 11:40–14:00 |
 
-**Kỳ covers three content slides, more than any other speaker, and has the
-longest turn at about four minutes.** Speaking order: Lạc → Thịnh → Duyên →
-Kỳ → Nhi. Thịnh takes the baseline slide so everyone still has a clear role.
+**Kỳ covers four content slides, more than any other speaker, and has the
+longest turn at about five minutes.** Speaking order: Lạc → Thịnh → Duyên →
+Kỳ → Nhi. Duyên now also presents the paper's results on slide 6, because the
+ablation follows directly from the method.
 
-Use the embedded page example during the talk. The separate 2:05 demo video
-is available for the demo or Q&A; playing it in full would exceed this schedule
-unless other material is cut.
+Use the embedded page examples during the talk (slides 9 and 11). The separate
+demo video is available for the demo or Q&A; playing it in full would exceed
+this schedule unless other material is cut.
 
 ## Lạc — opening, slides 1–2
 
@@ -32,11 +34,13 @@ unless other material is cut.
 Hello everyone. We’re Stack Overflow, and today we’re presenting ColPali, a
 method for finding relevant document pages directly from their images.
 
+*Slide 1; point to the highlighted chart.*
+
 Imagine searching an energy report for the hour when electricity generation
 was highest. The answer might be the peak of a chart. A search system that
 only reads extracted text may find the chart labels, but lose the relationship
-between the values and the hours. By the time retrieval starts, useful
-information may already be missing.
+between the values and the hours. This figure from the paper shows ColPali
+attending to the chart region for the query word “hour”.
 
 That is our starting point: **a page contains more than words**. Tables,
 figures and layout can all help us decide whether a page answers a question.
@@ -48,11 +52,11 @@ a separate step.
 The paper makes two main contributions. First, ViDoRe provides a benchmark
 for page retrieval across different topics, document types and languages.
 Second, ColPali represents page images using multiple vectors, then matches
-those vectors against the query.
+those vectors against the query. The authors trained it on about 119,000
+English query–page pairs.
 
-Across the paper’s ten tasks, ColPali achieved an average nDCG at five of
-81.3, compared with 65.5 for its OCR and BM25 baseline. We’ll explain that
-metric shortly.
+They claim three things: better retrieval quality, fast queries and fast
+indexing compared with text pipelines. Duyên will show their numbers.
 
 We tested a released checkpoint against OCR and BM25 on four English tasks.
 Our question was: what retrieval quality and resource trade-offs do we observe?
@@ -77,11 +81,8 @@ misses a table heading, BM25 never gets to use that heading.
 We tested two versions. The first treats each whole page as one document.
 The second splits the same OCR text into smaller paragraph-based chunks.
 Each chunk gets a score, and the page receives its highest chunk score.
-The idea is that a relevant paragraph should still stand out inside a long page.
-
-For instance, a page may discuss several topics, but only one paragraph contains
-the query terms. Chunking gives that paragraph its own score. However, it can
-also separate related evidence, so we need to measure whether it actually helps.
+Chunking can let one relevant paragraph stand out, but it can also separate
+related evidence, so we need to measure whether it actually helps.
 
 There are also neural alternatives. A dense bi-encoder compresses each text
 chunk into one vector. A cross-encoder reads the query and candidate together,
@@ -94,18 +95,18 @@ complete systems we implemented.
 
 Duyên will show how the image approach works.
 
-## Duyên — slides 4–5
+## Duyên — slides 4–6
 
-*Slide 4; point to the offline and online paths.*
+*Slide 4; point to the offline row, then the online row.*
 
 ColPali separates the work into two stages.
 
-Offline, each page image passes through a vision encoder and a language
-model, using the PaliGemma backbone. A projection produces vectors with
-128 dimensions. In this setup, a page has 1,030 vectors, mostly corresponding
-to image patches. We compute and store them once.
+Offline, each page image is cut into 1,024 patches by a vision encoder, then
+passed through a language model, using the PaliGemma backbone. A projection
+produces vectors with 128 dimensions. In this setup, a page has 1,030 vectors,
+mostly corresponding to image patches. We compute and store them once.
 
-Online, we encode the text query and compare its vectors with the stored
+Online, we encode only the text query and compare its vectors with the stored
 page vectors. We don’t run the page images through the model again for each search.
 
 **Keeping separate page vectors is the key idea.** Different parts of a
@@ -125,31 +126,44 @@ not outputs from the trained model.
 
 *Pause for a few seconds so the audience can compare the rows.*
 
-The cost of keeping these separate matches is that we store many vectors
-and compare more of them during search. That is why the method’s retrieval
-quality and its resource use need to be considered together.
-
 During training, the authors encourage the correct page to score above the
 hardest wrong page in the same batch. They train LoRA adapters and the
-projection while keeping the vision encoder frozen.
+projection while keeping the vision encoder frozen. Our group uses an existing
+checkpoint for inference; we don’t train it.
 
-Our group uses an existing checkpoint for inference; we don’t train it.
-Kỳ will now explain how we evaluated it.
+*Slide 6; point to the table, then to the indexing line under the figure.*
 
-## Kỳ — slides 6–8
+So what did the paper find? Across its ten tasks, ColPali averaged an nDCG at
+five of **81.3, compared with 65.5 for OCR and BM25**. We’ll explain the
+metric in a moment.
 
-*Slide 6. Start around 7:00; move to slide 7 around 8:20.*
+The table shows where the gain comes from. A plain image model, SigLIP, scores
+51.4. Fine-tuning it gives 58.6. Feeding the image through the language model
+but keeping one vector gives about the same, 58.8. **The big jump, to 81.3,
+comes from keeping many vectors and using late interaction.**
 
-Thanks, Duyên. Now let’s see what happens when we apply that method to our
+It is also faster to index. The paper’s text pipeline needs 7.22 seconds per
+page for layout detection, OCR and captioning; ColPali needs 0.39. The cost is
+storage, 257.5 kilobytes per page, and about 30 milliseconds to encode a query.
+
+Kỳ will now explain how we tested these claims ourselves.
+
+## Kỳ — slides 7–10
+
+*Slide 7. Start around 6:50; move to slide 8 around 8:00.*
+
+Thanks, Duyên. Now let’s see what happens when we apply the method to our
 fixed evaluation setting.
 
 We used four English ViDoRe tasks: Energy, Government reports, Healthcare
-and AI. Each has 100 queries searching roughly 970 pages. All systems rank
-the same candidates against the same labels.
+and AI. Each has 100 queries searching all of its roughly 970 pages, the same
+setting as the paper. Each task has its own candidate pool; an Energy query
+does not search Healthcare pages.
 
-That gives 400 queries in total. Each task has its own candidate pool; an
-Energy query does not search Healthcare pages. We save complete rankings,
-so the results can be checked later without rerunning the models.
+We started with a smaller pilot: 25 queries and 100 pages. It was too easy.
+ColPali found every page in its top five, and the difference between the
+systems rested on just two queries. With the full pool, picking a page at
+random lands in the top five only about 0.5% of the time.
 
 Our main metric is nDCG at five. It rewards putting the labelled page near
 the top: first place gets full credit, lower places get less, and anything
@@ -158,77 +172,90 @@ page appears anywhere in the first five results.
 
 *Pause briefly before changing to the results slide.*
 
-*Slide 7; point to the macro row. Spend about 1 minute 50 seconds here.*
+*Slide 8; point to the macro row, then the paper column. About 1 minute 30 seconds.*
 
 The headline result is **96.3 for ColPali, versus 88.5 for whole-page BM25
 and 87.7 for chunked BM25**, on a zero-to-100 scale. The gain over whole-page
 BM25 is 7.8 points, with a paired confidence interval from 5.2 to 10.4.
-But on AI alone, the difference is too uncertain to claim a clear advantage.
 
-The macro average gives each task equal weight. Our paired comparison uses
-the same queries for both systems, so the interval describes uncertainty in
-their difference. It does not establish the same gain on a new collection.
-Simple chunking also did not improve BM25 overall. Our paragraph chunks
-are simpler than the paper’s layout-aware pipeline, so that result should
-not be treated as a test of every chunking strategy.
+Now compare with the paper on the same four tasks. The paper’s gap is 6.1
+points; ours is 7.8, so **the result points in the same direction**. Our BM25
+scores 88.5 against the paper’s 87.5, so the gap is not caused by a weak
+baseline.
 
-ColPali queries took about 34 to 37 milliseconds, and its embeddings used
-257.5 kibibytes per page. BM25 queries were faster. The GPU image pipeline
-also indexed faster than CPU OCR in the measured deployments; that is not
-a comparison on identical processing hardware.
+On AI alone, the difference is too uncertain to claim a clear advantage.
+Simple chunking also did not improve BM25 overall, and it was worse on AI.
+Our paragraph chunks are simpler than the paper’s layout-aware pipeline, so
+that result should not be treated as a test of every chunking strategy.
 
-Newer paired runs put both systems in the same session for each task, with
-clean source records. They measured about 0.34 to 0.37 seconds per page for
-ColPali encoding and 0.84 to 0.98 seconds for OCR plus BM25 indexing. The
-CPU/GPU difference still matters when interpreting those numbers.
+*Slide 9; point to the first and last rows of the table, then to the page image.*
 
-*Slide 8; point to the rotated table. Aim to reach this slide around 10:10.*
+So where does ColPali win? We split the 400 queries by how much OCR text
+their correct page has. **On pages with the least text, ColPali gains 17
+points; on the densest pages, only 2**, and BM25 wins almost half of the
+queries where the two systems differ.
 
-Here’s a useful failure. The query asks about greenhouse gases in this table.
+This Government page is an example. Its title is stylised white text on a
+picture, and OCR extracted nothing. BM25 ranked it 960th; ColPali ranked it
+first. A chart about hourly generation and a hospital flowchart show the same
+pattern.
+
+But on dense running text, BM25 can win. For an AI query about representing
+mental objects, BM25 ranked the correct page first and ColPali eighth.
+Dense text with matching query terms can still favour a lexical system.
+
+*Slide 10; point to each row of the table.*
+
+What does the quality cost? We reran both systems in one session per task.
+ColPali indexed pages in about 0.34 to 0.37 seconds, while OCR plus BM25
+took 0.84 to 0.98 seconds. That matches the paper’s message that skipping OCR
+speeds up indexing, although our GPU and CPU timings are not a
+hardware-controlled comparison.
+
+Queries are the other way round: about 35 milliseconds for ColPali against
+4 for BM25. ColPali’s embeddings use 257.5 kibibytes per page, 53 to 69 times
+the BM25 index. The paper suggests pooling similar patch vectors, which removes
+two thirds of the vectors while keeping about 98% of the quality. We did not
+test that.
+
+Nhi will close with what these results support and where they stop.
+
+## Nhi — slides 11–12
+
+*Slide 11; point to the page number at the bottom, then to the sideways table.*
+
+Averages don’t tell us everything, so let’s look at a failure. This is the
+original page, as both systems saw it: the page number is upright, but the
+table is printed sideways. The query asks about the greenhouse gases in this
+table.
+
 BM25 ranks the correct page 894th, while ColPali ranks it 52nd. ColPali is
 closer, but **both miss the top five**. Garbled OCR and small rotated text
 suggest difficulties; they don’t prove the cause.
 
-This is why we inspect examples as well as averages: getting closer to the
-correct page is still a failure when the application only keeps five results.
-The earlier pilot used a smaller pool and different ranks, so we keep that
-setting separate from the full-pool example shown here.
+Our scope also limits the claims. We cover four English tasks with generated
+questions, and no academic or French tasks. Each query has one labelled source
+page, which means another useful page can still count as a miss. And our
+systems are not exactly the paper’s: a different OCR pipeline, a later
+checkpoint, and a different GPU.
 
-Nhi will close with what these results support and where they stop.
+ColPali also needs about 7 gigabytes of GPU memory while indexing. New paired
+reruns improve our execution records, but they don’t recover every detail of
+the historical runs.
 
-## Nhi — slides 9–10
+*Slide 12.*
 
-*Slide 9.*
+To conclude: the paper reports a large gain over OCR and BM25, and faster
+indexing. **Our experiment supports that direction** on four tasks: ColPali
+reached 96.3 against 88.5.
 
-That example matters because the average score doesn’t tell us everything.
-
-There are cases where the visual approach helps a lot. For one Government
-query, the correct page produced no OCR text. BM25 ranked it 960th, while
-ColPali ranked it first. But we also found an AI example where BM25 ranked
-the correct page first and ColPali put it eighth. Dense text with matching
-query terms can still favour a lexical system.
-
-So **the benefit depends on the pages and the queries**. Our evaluation
-covers four English tasks with generated questions. Each query has one
-labelled source page, which means another useful page can still count as a miss.
-We cannot extend these findings to every language or a much larger collection.
-
-Storage is another practical limit. ColPali’s embeddings were about 53 to
-69 times larger than the BM25 representation. New paired reruns improve
-our execution records, but they don’t recover every detail of the historical runs.
-
-*Slide 10.*
-
-Our conclusion is that direct image retrieval worked well in this setting.
-ColPali had the strongest average retrieval quality, while BM25 remained
-competitive on AI and used less storage and query time.
+The benefit is largest on pages whose evidence OCR cannot read, such as
+charts, diagrams and image-only pages. On dense text, BM25 remains competitive.
+And the gain costs slower queries, a GPU and a much larger index.
 
 The next experiments would be stronger OCR, pooling the page vectors to
 reduce storage, and testing larger or multilingual collections. Those are
 proposals, not improvements we have already demonstrated.
-
-The main takeaway is that preserving visual information can improve page
-retrieval, but the quality gain comes with resource costs we need to measure.
 
 Thank you. We’re happy to take questions.
 
@@ -237,12 +264,14 @@ Thank you. We’re happy to take questions.
 ## Rehearsal cues
 
 Keep handoffs to one sentence. Thịnh presents slide 3, then Duyên explains
-the architecture and MaxSim on slides 4–5. Kỳ takes over at slide 6 around
-7:00, covers results on slide 7 around 8:20, and reaches the example on slide
-8 around 10:10. Nhi begins slide 9 around 11:00 and closes around 13:30.
+the architecture, MaxSim and the paper's results on slides 4–6. Kỳ takes over
+at slide 7 around 6:50, reaches the results on slide 8 around 8:00, the text
+breakdown on slide 9 around 9:30 and costs on slide 10 around 10:40. Nhi begins
+slide 11 around 11:40 and closes around 14:00.
 
-Kỳ now has more slides, rather than a longer explanation of just the baseline.
-Pause at the MaxSim toy table, macro-average row and rotated page. If running
-late, shorten the chunking example and paired-timing details. Keep the main
-finding, AI caveat, resource trade-off and scope limitations. The schedule
-excludes the separate video and Q&A; confirm it with a spoken rehearsal.
+Pause at the MaxSim toy table, the ablation table, the macro-average row and
+the two page images. If running late, shorten the dense/cross-encoder paragraph
+on slide 3, the pilot paragraph on slide 7 and the pooling sentence on slide 10.
+Keep the main finding, the paper comparison, the text-density pattern, the AI
+caveat, the resource trade-off and the scope limits. The schedule excludes the
+separate video and Q&A; confirm it with a spoken rehearsal.

@@ -11,11 +11,14 @@ separate. Italic text gives stage directions. Bold phrases mark the key ideas.
 
 | Speaker | Content | Target |
 | --- | --- | --- |
-| Lạc | Title and slides 1–2: problem and contributions | 0:00–2:30 |
-| Kỳ | Slide 3: retrieval background and BM25 | 2:30–5:00 |
-| Duyên | Slides 4–5: architecture and MaxSim | 5:00–7:35 |
-| Thịnh | Slides 6–8: evaluation, results and example | 7:35–10:55 |
-| Nhi | Slides 9–10: limits and conclusion | 10:55–13:30 |
+| Lạc | Title and slides 1–2: problem and contributions | 0:00–2:05 |
+| Kỳ | Slide 3: retrieval background and BM25 | 2:05–5:50 |
+| Duyên | Slides 4–5: architecture and MaxSim | 5:50–8:20 |
+| Thịnh | Slides 6–8: evaluation, results and example | 8:20–11:10 |
+| Nhi | Slides 9–10: limits and conclusion | 11:10–13:30 |
+
+**Kỳ has the longest section: about 3 minutes 45 seconds.** The other four
+speakers each have about two to three minutes.
 
 Use the embedded page example during the talk. The separate 2:05 demo video
 is available for the demo or Q&A; playing it in full would exceed this schedule
@@ -50,14 +53,8 @@ Across the paper’s ten tasks, ColPali achieved an average nDCG at five of
 81.3, compared with 65.5 for its OCR and BM25 baseline. We’ll explain that
 metric shortly.
 
-Our group then tested a released ColPali checkpoint against our own OCR and
-BM25 pipeline on four English tasks. Those are separate results from the
-paper’s numbers. Our question was: when both systems search the same pages,
-what quality and resource trade-offs do we actually observe?
-
-One detail to keep in mind is that the paper’s average covers ten tasks,
-while ours covers four. A higher team score does not mean we improved on the
-paper: the datasets covered, checkpoint and text pipeline differ.
+We tested a released checkpoint against OCR and BM25 on four English tasks.
+Our question was: what retrieval quality and resource trade-offs do we observe?
 
 Kỳ will explain the text baseline first.
 
@@ -84,6 +81,23 @@ The idea is that a relevant paragraph should still stand out inside a long page.
 For instance, a page may discuss several topics, but only one paragraph contains
 the query terms. Chunking gives that paragraph its own score. However, it can
 also separate related evidence, so we need to measure whether it actually helps.
+
+*Pause and point to the two baseline variants on the slide.*
+
+Both versions use exactly the same OCR text. That matters because we want
+to compare how the text is indexed, without changing the extraction engine
+at the same time. We also keep the BM25 settings fixed across the tasks.
+
+The paper’s baseline uses Unstructured with layout processing. Our simpler
+paragraph chunks do not reconstruct tables or identify figures. So matching
+the page-level scoring rule does not make the two pipelines identical.
+We need to keep that difference in mind when comparing our results with
+the published numbers.
+
+**Using the same candidate pages makes the inputs comparable, but the whole
+retrieval pipeline still matters.** A gap against our OCR baseline cannot,
+on its own, tell us how much came from extraction quality and how much came
+from the retrieval model. Testing stronger OCR would help separate those effects.
 
 There are also neural alternatives. A dense bi-encoder compresses each text
 chunk into one vector. A cross-encoder reads the query and candidate together,
@@ -155,10 +169,6 @@ the top: first place gets full credit, lower places get less, and anything
 outside the top five gets zero. Recall at five simply checks whether that
 page appears anywhere in the first five results.
 
-For example, moving the correct page from first to fifth leaves Recall at
-five unchanged, but lowers nDCG because the user has to look further down.
-That is why we report both metrics.
-
 *Pause briefly before changing to the results slide.*
 
 *Slide 7; point to the macro row.*
@@ -204,10 +214,6 @@ covers four English tasks with generated questions. Each query has one
 labelled source page, which means another useful page can still count as a miss.
 We cannot extend these findings to every language or a much larger collection.
 
-So a low score can reflect a missed source page without proving that every
-retrieved page is useless. This is a limitation of the relevance labels,
-and one reason to inspect examples alongside the aggregate metrics.
-
 Storage is another practical limit. ColPali’s embeddings were about 53 to
 69 times larger than the BM25 representation. New paired reruns improve
 our execution records, but they don’t recover every detail of the historical runs.
@@ -232,9 +238,11 @@ Thank you. We’re happy to take questions.
 ## Rehearsal cues
 
 Keep handoffs to one sentence. Leave a few seconds for the MaxSim example,
-the macro-average row and the rotated table. Thịnh has the longest section
-because it includes three slides; avoid reading every number or software
-version. Nhi should begin by about 10:55 and finish around 13:30.
+the macro-average row and the rotated table. Kỳ has the longest section,
+with time to explain the two baseline variants and comparison fairness.
+Kỳ should hand over around 5:50. Thịnh should reach the example without
+reading every number or software version. Nhi begins around 11:10 and
+finishes around 13:30.
 
 If running late, shorten the chunking example and the explanation of paired timing runs.
 Keep the main finding, the AI caveat, the resource trade-off and the scope

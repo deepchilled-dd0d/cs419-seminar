@@ -28,15 +28,18 @@ remain the machine-readable backup.
 
 ## Speaking plan
 
-For a shorter delivery, use the [10-minute script](presentation_script.md),
-split across all five members with slide cues and handoffs. The schedule below
-is the original 15-minute plan.
+Use the [15-minute script](presentation_script.md) for the current two-speaker
+plan: Lạc covers the title and content slides 1–5 in about six minutes; Kỳ
+covers slides 6–10 in about nine minutes. It assumes slower delivery with
+pauses and keeps Q&A separate. Use the slide 8 example during the talk; the
+full silent video is available separately.
 
-Fifteen minutes of content plus Q&A is provisional; confirm the course allocation.
-Lạc: slides 1–2 (3 min); Kỳ: slide 3 (3 min); Duyên: slides 4–5 (3 min);
-Thịnh: slides 6–8 including the demo (3 min); Nhi: slides 9–10 (3 min).
-Notes: `../summary/speaker_notes.md`. Actual rehearsal, transitions and timings
-must be recorded by the speakers; they are not established by a PDF build.
+An expanded [five-member script for 13–14 minutes](presentation_script_five_members_13_14_min.md)
+is also available, with the original speaker assignments.
+
+The [earlier five-member notes](../summary/speaker_notes.md) are retained as
+background. The two-speaker script is the current speaking assignment.
+Actual timing must be checked in a spoken rehearsal.
 
 ## Silent video demo
 
